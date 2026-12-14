@@ -4752,7 +4752,7 @@
                       },
                       {
                         "name": "list_items",
-                        "value": "[{\"id\":\"6605ff71f75f5c76607839\",\"params\":[{\"name\":\"title\",\"value\":\"Education award achived\"},{\"name\":\"description\",\"value\":\"\"},{\"name\":\"icon_type\",\"value\":\"fontawesome\"},{\"name\":\"fa_icon\",\"value\":\"fas fa-check\"},{\"name\":\"custom_icon\",\"value\":\"\"},{\"name\":\"icon_color_item\",\"value\":\"{\\\"light\\\":\\\"rgba(74, 27, 184, 1)\\\",\\\"dark\\\":\\\"\\\"}\"},{\"name\":\"icon_bg_item\",\"value\":\"\"}]},{\"id\":\"66060007d2241441464551\",\"params\":[{\"name\":\"title\",\"value\":\"Available courses online\"},{\"name\":\"description\",\"value\":\"\"},{\"name\":\"icon_type\",\"value\":\"fontawesome\"},{\"name\":\"fa_icon\",\"value\":\"fas fa-check\"},{\"name\":\"custom_icon\",\"value\":\"\"},{\"name\":\"icon_color_item\",\"value\":\"{\\\"light\\\":\\\"rgba(74, 27, 184, 1)\\\",\\\"dark\\\":\\\"\\\"}\"},{\"name\":\"icon_bg_item\",\"value\":\"\"}]},{\"id\":\"66060008ef4d8c54065276\",\"params\":[{\"name\":\"title\",\"value\":\"Learn from anywhere\"},{\"name\":\"description\",\"value\":\"\"},{\"name\":\"icon_type\",\"value\":\"fontawesome\"},{\"name\":\"fa_icon\",\"value\":\"fas fa-check\"},{\"name\":\"custom_icon\",\"value\":\"\"},{\"name\":\"icon_color_item\",\"value\":\"{\\\"light\\\":\\\"rgba(74, 27, 184, 1)\\\",\\\"dark\\\":\\\"\\\"}\"},{\"name\":\"icon_bg_item\",\"value\":\"\"}]}]"
+                        "value": "[{\"id\":\"6605ff71f75f5c76607839\",\"params\":[{\"name\":\"title\",\"value\":\"Education award achieved\"},{\"name\":\"description\",\"value\":\"\"},{\"name\":\"icon_type\",\"value\":\"fontawesome\"},{\"name\":\"fa_icon\",\"value\":\"fas fa-check\"},{\"name\":\"custom_icon\",\"value\":\"\"},{\"name\":\"icon_color_item\",\"value\":\"{\\\"light\\\":\\\"rgba(74, 27, 184, 1)\\\",\\\"dark\\\":\\\"\\\"}\"},{\"name\":\"icon_bg_item\",\"value\":\"\"}]},{\"id\":\"66060007d2241441464551\",\"params\":[{\"name\":\"title\",\"value\":\"Available courses online\"},{\"name\":\"description\",\"value\":\"\"},{\"name\":\"icon_type\",\"value\":\"fontawesome\"},{\"name\":\"fa_icon\",\"value\":\"fas fa-check\"},{\"name\":\"custom_icon\",\"value\":\"\"},{\"name\":\"icon_color_item\",\"value\":\"{\\\"light\\\":\\\"rgba(74, 27, 184, 1)\\\",\\\"dark\\\":\\\"\\\"}\"},{\"name\":\"icon_bg_item\",\"value\":\"\"}]},{\"id\":\"66060008ef4d8c54065276\",\"params\":[{\"name\":\"title\",\"value\":\"Learn from anywhere\"},{\"name\":\"description\",\"value\":\"\"},{\"name\":\"icon_type\",\"value\":\"fontawesome\"},{\"name\":\"fa_icon\",\"value\":\"fas fa-check\"},{\"name\":\"custom_icon\",\"value\":\"\"},{\"name\":\"icon_color_item\",\"value\":\"{\\\"light\\\":\\\"rgba(74, 27, 184, 1)\\\",\\\"dark\\\":\\\"\\\"}\"},{\"name\":\"icon_bg_item\",\"value\":\"\"}]}]"
                       },
                       {
                         "name": "title_heading",
@@ -9758,6 +9758,10 @@
                           "font_style": [],
                           "text_transform": "none"
                         }
+                      },
+                      {
+                        "name": "title_html_element",
+                        "value": "h3"
                       },
                       {
                         "name": "title_padding",
