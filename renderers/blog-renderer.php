@@ -39,305 +39,180 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
      * @return string The table HTML
      */
     public function render_blog_entry(blog_entry $entry) {
-
-        global $CFG;
-
-        $syscontext = context_system::instance();
-
-        $stredit = get_string('edit');
-        $strdelete = get_string('delete');
-        $actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
-        $isdetailpage = (optional_param('entryid', 0, PARAM_INT) == $entry->id);
-
         // BL1–BL5: the list page uses compact cards (image, date, title, excerpt).
-        if (!$isdetailpage) {
+        if (optional_param('entryid', 0, PARAM_INT) != $entry->id) {
             return $this->render_blog_card($entry);
         }
+        // BE3–BE8: the entry page follows the "Single blog" design (theme_unilearn/blog_entry).
+        return $this->render_from_template('theme_unilearn/blog_entry', $this->blog_entry_context($entry));
+    }
 
-        // Header.
-        $mainclass = 'forumpost blog_entry blog clearfix w-100 ';
-        if (!$isdetailpage) {
-            // Header.
-            $col_class = 'col-lg-4 col-sm-6 ';
+    /**
+     * BE3–BE8: context for the theme_unilearn/blog_entry template (blog entry page).
+     *
+     * @param blog_entry $entry
+     * @return array
+     */
+    protected function blog_entry_context(blog_entry $entry): array {
+        global $CFG;
 
-            if ($entry->renderable->unassociatedentry) {
-                $col_class .= 'draft';
-            } else {
-                $col_class .= $entry->publishstate;
+        $entryurl = new moodle_url('/blog/index.php', ['entryid' => $entry->id]);
+        $title = format_string($entry->subject);
+        $state = $entry->renderable->unassociatedentry ? 'draft' : $entry->publishstate;
+
+        // First image attachment = the large picture; other attachments are listed as files.
+        $imageurl = '';
+        $files = [];
+        foreach ($entry->renderable->attachments ?? [] as $attachment) {
+            $url = $attachment->url instanceof moodle_url ? $attachment->url->out(false) : (string) $attachment->url;
+            if ($imageurl === '' && !empty($attachment->file) && $attachment->file->is_valid_image()) {
+                $imageurl = $url;
+                continue;
             }
-            $get_column = isset($_GET['column']) ? $_GET['column'] : $col_class;
-            if($get_column){
-                if($get_column == 1){
-                    $col_class = 'col-lg-12 col-sm-12 ';
-                }elseif($get_column == 2){
-                    $col_class = 'col-lg-6 col-sm-12 ';
-                }elseif($get_column == 3){
-                    $col_class = 'col-lg-4 col-sm-12 ';
-                }
-            }
-            $o = $this->output->container_start($col_class);
-        } else {
-            $o = $this->output->container_start('col-12');
+            $files[] = ['url' => $url, 'name' => s($attachment->filename)];
         }
 
-        if ($entry->renderable->unassociatedentry) {
-            $mainclass .= 'draft';
-        } else {
-            $mainclass .= $entry->publishstate;
-        }
-        $o .= $this->output->container_start($mainclass, 'b' . $entry->id);
-
-        // Attachments.
-        $attachmentsoutputs = array();
-        if ($entry->renderable->attachments) {
-            foreach ($entry->renderable->attachments as $attachment) {
-                $o .= $this->render($attachment, false);
-            }
+        // Only entries that are not visible to everyone get an audience label.
+        $audience = '';
+        if ($state === 'draft') {
+            $audience = get_string('publishtonoone', 'blog');
+        } else if ($state === 'site') {
+            $audience = get_string('publishtosite', 'blog');
         }
 
-        $o .= $this->output->container_start('header clearfix');
-
-
-
-        $o .= $this->output->container_start('topic starter header clearfix');
-
-        // Post by.
-        $by = new stdClass();
-        $fullname = fullname($entry->renderable->user, has_capability('moodle/site:viewfullnames', $syscontext));
-        $userurlparams = array('id' => $entry->renderable->user->id, 'course' => $this->page->course->id);
-        $by->name = html_writer::link(new moodle_url('/user/view.php', $userurlparams), $fullname);
-
-        $by->date = userdate($entry->created);
-        $o .= $this->output->container(get_string('bynameondate', 'forum', $by), 'author');
-
-        // Title.
-        $titlelink = html_writer::tag('h3', html_writer::link(new moodle_url('/blog/index.php',
-            array('entryid' => $entry->id)),
-            format_string($entry->subject)));
-        $o .= $this->output->container($titlelink, 'subject');
-
-
-        // Adding external blog link.
-        if (!empty($entry->renderable->externalblogtext)) {
-            $o .= $this->output->container($entry->renderable->externalblogtext, 'externalblog');
-        }
-
-        // Closing subject tag and header tag.
-        $o .= $this->output->container_end();
-        $o .= $this->output->container_end();
-
-        // Post content.
-        $o .= $this->output->container_start('maincontent clearfix');
-
-        // Entry.
-        $o .= $this->output->container_start('no-overflow content ');
-
-        // Determine text for publish state.
-        switch ($entry->publishstate) {
-            case 'draft':
-                $blogtype = get_string('publishtonoone', 'blog');
-                break;
-            case 'site':
-                $blogtype = get_string('publishtosite', 'blog');
-                break;
-            case 'public':
-                $blogtype = get_string('publishtoworld', 'blog');
-                break;
-            default:
-                $blogtype = '';
-                break;
-
-        }
-        $o .= $this->output->container($blogtype, 'audience');
-
-        // Body.
-        if ( strpos($actual_link, '/index.php?entryid') == false ) {
-            $summary = isset($entry->summary) ? strip_tags($entry->summary) : '';
-            $words = $summary !== '' ? preg_split('/\s+/', trim($summary)) : [];
-            $excerpttxt = !empty($words) ? implode(' ', array_slice($words, 0, 15)) : '';
-            $o .= $excerpttxt;
-        } else {
-            $o .= format_text($entry->summary, $entry->summaryformat, array('overflowdiv' => true));
-        }
-
+        $content = format_text($entry->summary, $entry->summaryformat, ['overflowdiv' => true]);
+        $externallink = '';
         if (!empty($entry->uniquehash)) {
             // Uniquehash is used as a link to an external blog.
-            $url = clean_param($entry->uniquehash, PARAM_URL);
-            if (!empty($url)) {
-                $o .= $this->output->container_start('externalblog');
-                $o .= html_writer::link($url, get_string('linktooriginalentry', 'blog'));
-                $o .= $this->output->container_end();
-            }
+            $externallink = clean_param($entry->uniquehash, PARAM_URL);
         }
 
-
-
-        // User picture.
-        $o .= $this->output->container_start('left picture header');
-        $o .= $this->output->user_picture($entry->renderable->user);
-        $o .= $this->output->container_end();
-
-        // Links to tags.
-        $o .= $this->output->tag_list(core_tag_tag::get_item_tags('core', 'post', $entry->id));
-
-        // Add associations.
-        if (!empty($CFG->useblogassociations) && !empty($entry->renderable->blogassociations)) {
-
-            // First find and show the associated course.
-            $assocstr = '';
-            $coursesarray = array();
-            foreach ($entry->renderable->blogassociations as $assocrec) {
-                if ($assocrec->contextlevel == CONTEXT_COURSE) {
-                    $coursesarray[] = $this->output->action_icon($assocrec->url, $assocrec->icon, null, array(), true);
-                }
-            }
-            if (!empty($coursesarray)) {
-                $assocstr .= get_string('associated', 'blog', get_string('course')) . ': ' . implode(', ', $coursesarray);
-            }
-
-            // Now show mod association.
-            $modulesarray = array();
-            foreach ($entry->renderable->blogassociations as $assocrec) {
-                if ($assocrec->contextlevel == CONTEXT_MODULE) {
-                    $str = get_string('associated', 'blog', $assocrec->type) . ': ';
-                    $str .= $this->output->action_icon($assocrec->url, $assocrec->icon, null, array(), true);
-                    $modulesarray[] = $str;
-                }
-            }
-            if (!empty($modulesarray)) {
-                if (!empty($coursesarray)) {
-                    $assocstr .= '<br/>';
-                }
-                $assocstr .= implode('<br/>', $modulesarray);
-            }
-
-            // Adding the asociations to the output.
-            $o .= $this->output->container($assocstr, 'tags');
+        // BE6: tags of the entry.
+        $tags = [];
+        foreach (core_tag_tag::get_item_tags('core', 'post', $entry->id) as $tag) {
+            $tags[] = ['name' => $tag->get_display_name(), 'url' => $tag->get_view_url()->out(false)];
         }
 
-        if ($entry->renderable->unassociatedentry) {
-            $o .= $this->output->container(get_string('associationunviewable', 'blog'), 'noticebox');
+        // BE6: share – real Facebook and X share links; YouTube and TikTok are UniLearn's social pages (as on events).
+        $shareurl = $entryurl->out(false);
+        $share = [
+            ['icon' => 'fa-brands fa-facebook-f', 'label' => 'Facebook',
+                'url' => 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode($shareurl)],
+            ['icon' => 'fa-brands fa-x-twitter', 'label' => 'X',
+                'url' => 'https://twitter.com/intent/tweet?url=' . rawurlencode($shareurl) . '&text=' . rawurlencode($title)],
+            ['icon' => 'fa-brands fa-youtube', 'label' => 'YouTube',
+                'url' => trim(get_string('events_social_youtube', 'theme_unilearn')) ?: '#'],
+            ['icon' => 'fa-brands fa-tiktok', 'label' => 'TikTok',
+                'url' => trim(get_string('events_social_tiktok', 'theme_unilearn')) ?: '#'],
+        ];
+        foreach ($share as &$item) {
+            $item['external'] = (bool) preg_match('~^https?://~', $item['url']);
         }
+        unset($item);
 
-        // Commands.
-        $o .= $this->output->container_start('commands');
+        // BE7: icon edit / delete buttons for users who may change the entry.
+        $actions = [];
         if ($entry->renderable->usercanedit) {
-
-            // External blog entries should not be edited.
             if (empty($entry->uniquehash)) {
-                $o .= html_writer::link(new moodle_url('/blog/edit.php',
-                                array('action' => 'edit', 'entryid' => $entry->id)),
-                                $stredit) . ' | ';
+                $editurl = new moodle_url('/blog/edit.php', ['action' => 'edit', 'entryid' => $entry->id]);
+                $actions[] = ['url' => $editurl->out(false), 'label' => get_string('edit'),
+                    'icon' => $this->output->pix_icon('i/edit', ''), 'delete' => false];
             }
-            $o .= html_writer::link(new moodle_url('/blog/edit.php',
-                            array('action' => 'delete', 'entryid' => $entry->id)),
-                            $strdelete) . ' | ';
+            $deleteurl = new moodle_url('/blog/edit.php', ['action' => 'delete', 'entryid' => $entry->id]);
+            $actions[] = ['url' => $deleteurl->out(false), 'label' => get_string('delete'),
+                'icon' => $this->output->pix_icon('t/delete', ''), 'delete' => true];
         }
 
-        // Permalink.
-        $entryurl = new moodle_url('/blog/index.php', [
-            'entryid' => $entry->id
-        ]);
+        $date = trim(preg_replace('/\s+/', ' ', userdate($entry->created, '%B %e, %Y')));
 
-        $o .= html_writer::link(
-            $entryurl,
-            get_string('permalink', 'blog')
-        );
-
-        $o .= $this->output->container_end();
-
-
-        // Share Social - Detail page only.
-        if ($isdetailpage) {
-
-            // Get the blog URL and title.
-            $shareurl = $entryurl->out(false);
-            $sharetitle = format_string($entry->subject);
-
-            // Facebook share URL.
-            $facebookurl = new moodle_url(
-                'https://www.facebook.com/sharer/sharer.php',
-                ['u' => $shareurl]
-            );
-
-            // LinkedIn share URL.
-            $linkedinurl = new moodle_url(
-                'https://www.linkedin.com/sharing/share-offsite/',
-                ['url' => $shareurl]
-            );
-
-            // X share URL.
-            $xurl = new moodle_url(
-                'https://twitter.com/intent/tweet',
-                [
-                    'url' => $shareurl,
-                    'text' => $sharetitle
-                ]
-            );
-
-            // Share Social wrapper.
-            $o .= $this->output->container_start('share-social');
-
-            $o .= html_writer::tag(
-                'span',
-                'Share this article:',
-                ['class' => 'share-social__title']
-            );
-
-            $o .= html_writer::link(
-                $facebookurl,
-                'Facebook',
-                [
-                    'class' => 'share-social__button share-social__button--facebook',
-                    'target' => '_blank',
-                    'rel' => 'noopener noreferrer'
-                ]
-            );
-
-            $o .= html_writer::link(
-                $linkedinurl,
-                'LinkedIn',
-                [
-                    'class' => 'share-social__button share-social__button--linkedin',
-                    'target' => '_blank',
-                    'rel' => 'noopener noreferrer'
-                ]
-            );
-
-            $o .= html_writer::link(
-                $xurl,
-                'X',
-                [
-                    'class' => 'share-social__button share-social__button--x',
-                    'target' => '_blank',
-                    'rel' => 'noopener noreferrer'
-                ]
-            );
-
-            $o .= $this->output->container_end();
+        // BF4: author next to the date, with an estimated reading time (about 200 words per minute).
+        $author = $entry->renderable->user;
+        $authorname = fullname($author, has_capability('moodle/site:viewfullnames', context_system::instance()));
+        if (method_exists('\\core\\user', 'can_view_profile')) {
+            $canviewprofile = \core\user::can_view_profile($author); // Moodle 5.3+.
+        } else {
+            require_once($CFG->dirroot . '/user/lib.php');
+            $canviewprofile = user_can_view_profile($author);
         }
+        $authorurl = $canviewprofile ? (new moodle_url('/user/profile.php', ['id' => $author->id]))->out(false) : '';
+        $plain = trim(html_entity_decode(strip_tags((string) $entry->summary), ENT_QUOTES, 'UTF-8'));
+        $words = count(preg_split('/\s+/u', $plain, -1, PREG_SPLIT_NO_EMPTY));
+        $readtime = max(1, (int) ceil($words / 200));
 
-
-        // Last modification.
-        if ($entry->created != $entry->lastmodified) {
-            $o .= $this->output->container(' [ '.get_string('modified').': '.userdate($entry->lastmodified).' ]');
-        }
-
-        // Comments.
+        // BF3: no comments card when there are no comments and the user may not add one.
+        $comments = '';
         if (!empty($entry->renderable->comment)) {
-            $o .= $entry->renderable->comment->output(true);
+            $comment = $entry->renderable->comment;
+            if ($comment->count() > 0 || $comment->can_post()) {
+                $comments = $comment->output(true);
+            }
         }
 
-        $o .= $this->output->container_end();
+        return [
+            'id' => $entry->id,
+            'state' => $state,
+            'title' => $title,
+            'imageurl' => $imageurl,
+            'date' => $date,
+            'datetime' => date('c', $entry->created),
+            'calendaricon' => $this->output->pix_icon('i/calendar', ''),
+            'readtime' => get_string('blog_readtime', 'theme_unilearn', $readtime),
+            'authorname' => $authorname,
+            'authorurl' => $authorurl,
+            'authorpicture' => $this->output->user_picture($author, ['size' => 56, 'link' => false, 'alttext' => false,
+                'class' => 'ul-blog-entry__avatar']),
+            'audience' => $audience,
+            'externalblogtext' => $entry->renderable->externalblogtext ?? '',
+            'content' => $content,
+            'externallink' => $externallink,
+            'files' => $files,
+            'hasfiles' => !empty($files),
+            'associations' => $this->blog_entry_associations($entry),
+            'unassociated' => $entry->renderable->unassociatedentry
+                ? get_string('associationunviewable', 'blog') : '',
+            'tags' => $tags,
+            'hastags' => !empty($tags),
+            'share' => $share,
+            'actions' => $actions,
+            'hasactions' => !empty($actions),
+            'comments' => $comments,
+            'strings' => [
+                'tags' => get_string('blog_tags', 'theme_unilearn'),
+                'share' => get_string('blog_share', 'theme_unilearn'),
+                'linktooriginal' => get_string('linktooriginalentry', 'blog'),
+                'attachments' => get_string('files'),
+                'comments' => get_string('comments'),
+                'by' => get_string('blog_by', 'theme_unilearn'),
+            ],
+        ];
+    }
 
-        // Closing maincontent div.
-        $o .= $this->output->container('&nbsp;', 'side options');
-        $o .= $this->output->container_end();
-
-        $o .= $this->output->container_end();
-        $o .= $this->output->container_end();
-
-        return $o;
+    /**
+     * Course / activity associations of an entry (when blog associations are enabled), as HTML.
+     *
+     * @param blog_entry $entry
+     * @return string
+     */
+    protected function blog_entry_associations(blog_entry $entry): string {
+        global $CFG;
+        if (empty($CFG->useblogassociations) || empty($entry->renderable->blogassociations)) {
+            return '';
+        }
+        $courses = [];
+        $modules = [];
+        foreach ($entry->renderable->blogassociations as $assocrec) {
+            $icon = $this->output->action_icon($assocrec->url, $assocrec->icon, null, [], true);
+            if ($assocrec->contextlevel == CONTEXT_COURSE) {
+                $courses[] = $icon;
+            } else if ($assocrec->contextlevel == CONTEXT_MODULE) {
+                $modules[] = get_string('associated', 'blog', $assocrec->type) . ': ' . $icon;
+            }
+        }
+        $lines = [];
+        if ($courses) {
+            $lines[] = get_string('associated', 'blog', get_string('course')) . ': ' . implode(', ', $courses);
+        }
+        return implode('<br>', array_merge($lines, $modules));
     }
 
     /**

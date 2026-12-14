@@ -78,6 +78,7 @@ function theme_unilearn_page_init(moodle_page $page) {
     theme_unilearn_section_page_secondary_nav($page);
     theme_unilearn_editmode_switch_in_header($page);
     theme_unilearn_blog_page_size($page);
+    theme_unilearn_blog_entry_page($page);
     theme_unilearn_about_page($page);
     theme_unilearn_events_page($page);
     theme_unilearn_contact_page($page);
@@ -703,6 +704,99 @@ function theme_unilearn_blog_page_size(moodle_page $page) {
     if (!isset($USER->preference['blogpagesize'])) {
         $USER->preference['blogpagesize'] = 9;
     }
+}
+
+/**
+ * BE1 + BE2. Blog entry page (/blog/index.php?entryid=…): Moon "blogentry" layout and the site blog breadcrumb.
+ *
+ * Core shows one entry with the "standard" layout and the author's navigation path (Users › author › Blog entries).
+ * The design uses its own layout and the site blog path: Home / Site pages / Site blogs / Blog entries. page_init runs
+ * inside $OUTPUT->header() before the layout file is chosen and before the breadcrumb is built, so both can be set here.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_blog_entry_page(moodle_page $page): void {
+    $entryid = optional_param('entryid', 0, PARAM_INT);
+    if ($page->pagetype !== 'blog-index' || !$entryid) {
+        return;
+    }
+    if (optional_param('action', '', PARAM_ALPHA) !== '') {
+        return;
+    }
+    $page->set_pagelayout('blogentry');
+    theme_unilearn_blog_entry_share_tags($entryid);
+
+    $siteblog = $page->navigation->find('siteblog', null);
+    if ($siteblog) {
+        $active = $page->navigation->find_active_node();
+        if ($active) {
+            $active->make_inactive();
+        }
+        $siteblog->make_active();
+    }
+
+    // BE9: "Other posts" cards fade up one after another when they come into view (section 25 .ul-reveal).
+    $page->requires->js_init_code(<<<'JS'
+(function() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) {
+        return;
+    }
+    document.documentElement.classList.add('ul-motion');
+    var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+            }
+        });
+    }, {threshold: .15});
+    var items = document.querySelectorAll('.ul-blog-related .ul-event-related-head, .ul-blog-related-grid > *');
+    items.forEach(function(el, i) {
+        el.classList.add('ul-reveal');
+        el.style.transitionDelay = (i ? ((i - 1) % 3) * 100 : 0) + 'ms';
+        io.observe(el);
+    });
+})();
+JS, true);
+}
+
+/**
+ * BF8. Open Graph / X card tags for the blog entry page, so a shared link shows the title, an excerpt and the picture.
+ *
+ * page_init runs before the page head is printed, so the tags are added to $CFG->additionalhtmlhead for this request
+ * only (nothing is saved). The page itself is only shown to users who may read the entry.
+ *
+ * @param int $entryid
+ */
+function theme_unilearn_blog_entry_share_tags(int $entryid): void {
+    global $CFG, $DB;
+    $entry = $DB->get_record('post', ['id' => $entryid, 'module' => 'blog'], 'id, subject, summary');
+    if (!$entry) {
+        return;
+    }
+    $context = context_system::instance();
+    $title = format_string($entry->subject, true, ['context' => $context]);
+    $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $entry->summary), ENT_QUOTES, 'UTF-8')));
+    $tags = [
+        'og:type' => 'article',
+        'og:title' => $title,
+        'og:description' => shorten_text($text, 200),
+        'og:url' => (new moodle_url('/blog/index.php', ['entryid' => $entry->id]))->out(false),
+        'og:site_name' => format_string(get_site()->fullname, true, ['context' => $context]),
+    ];
+    $image = theme_unilearn_get_blog_image_url((int) $entry->id);
+    if ($image) {
+        $tags['og:image'] = $image;
+    }
+    $html = '';
+    foreach ($tags as $property => $content) {
+        $html .= html_writer::empty_tag('meta', ['property' => $property, 'content' => $content]) . "\n";
+    }
+    $card = $image ? 'summary_large_image' : 'summary';
+    $html .= html_writer::empty_tag('meta', ['name' => 'twitter:card', 'content' => $card]) . "\n";
+    $html .= html_writer::empty_tag('meta', ['name' => 'description', 'content' => shorten_text($text, 160)]) . "\n";
+    $CFG->additionalhtmlhead = ($CFG->additionalhtmlhead ?? '') . $html;
 }
 
 /**
