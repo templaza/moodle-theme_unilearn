@@ -6403,6 +6403,12 @@ body.pagelayout-blogentry .moon-breadcrumb .breadcrumb {
     --bs-gutter-x: 30px;
     --bs-gutter-y: 30px;
 
+    // LX1: on phones the column padding is only 12px, so a 30px gutter (-15px margins)
+    // pushed the grid 3px past the screen edge. Match the 24px Moon gutter below 576px.
+    @media (max-width: 575.98px) {
+        --bs-gutter-x: 24px;
+    }
+
     > [class*="col-"] {
         display: flex;
     }
@@ -6553,4 +6559,84 @@ html[data-bs-theme="dark"] {
         background-color: rgba(255, 255, 255, .04);
         color: rgba(255, 255, 255, .9);
     }
+}
+
+// =====================================================================
+// 41. BT2/BT3 + LX1: back-to-top button and homepage horizontal overflow.
+// =====================================================================
+
+// BT2/BT3: Moon back-to-top button (#moon-backtotop, rendered on every Moon page and shown by
+// local_moon/backtotop after 200px of scrolling). Brand colours instead of the Moon default pink.
+// "body" raises specificity above the rules Moon prints from its theme options. The AMD module
+// sets an inline "transition: opacity", so the full transition list needs !important.
+body #moon-backtotop {
+    right: 30px;
+    bottom: 30px;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #5b2bd6;
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(91, 43, 214, .35);
+    transition: opacity .2s ease, transform .2s ease, background-color .2s ease, box-shadow .2s ease !important;
+
+    > i {
+        display: block;
+        width: 100%;
+        height: 100%;
+        font-size: 18px;
+        line-height: 48px;
+        color: #fff;
+        text-align: center;
+    }
+
+    &:hover {
+        background: #6d41e6;
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(91, 43, 214, .45);
+    }
+
+    &:focus-visible {
+        outline: 3px solid #c9b8ff;
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 767.98px) {
+        right: 16px;
+        bottom: 16px;
+        width: 44px;
+        height: 44px;
+
+        > i {
+            line-height: 44px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &:hover {
+            transform: none;
+        }
+    }
+
+    @media print {
+        display: none !important;
+    }
+}
+
+html[data-bs-theme="dark"] body #moon-backtotop {
+    background: #5b2bd6;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+
+    &:hover {
+        background: #6d41e6;
+    }
+}
+
+// LX1: homepage decorations (triangles, dot groups) stick out past the right edge at 1440-1600px
+// and caused a horizontal scrollbar. Clip horizontally only, like the About page above;
+// vertical overflow stays visible and the header section (sticky) is left alone.
+body.pagelayout-frontpage #page-content .moon-section:not(.moon-header-section) {
+    overflow-x: clip;
 }
