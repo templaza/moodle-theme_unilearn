@@ -6023,14 +6023,8 @@ body.pagelayout-frontpage #{$hp-cats} .card {
 // 40. BE1–BE11: Blog entry page (/blog/index.php?entryid=…) following design 5.2 Single Blog.
 //     Moon "blogentry" layout: banner | entry card + comments (Moodle main content) | other posts
 //     (unilearn_blog_related). Markup: templates/blog_entry.mustache and blog_related.mustache.
+//     BG2: the content uses the standard container, aligned with the header and footer.
 // =====================================================================
-
-// BE3: content block 1400px wide as in the design.
-@media (min-width: 1400px) {
-    body.pagelayout-blogentry :is(.ul-blog-entry-section, .ul-blog-related-section) > .container {
-        max-width: calc(1400px + var(--bs-gutter-x, 1.5rem));
-    }
-}
 
 // BE2: the banner shows the entry title, so the breadcrumb stops at "Blog entries" (Home / Site pages /
 // Site blogs / Blog entries) and is shown in full on wide screens (no "…" shortening, see C8).
@@ -6471,6 +6465,19 @@ body.pagelayout-blogentry .moon-breadcrumb .breadcrumb {
         > .ul-blog-comments {
             padding: 20px;
         }
+    }
+}
+
+// BG1: "Add a new entry" (blog list and entry pages) in dark mode: main purple instead of the dark purple
+// #1D0061 that almost disappears into the page background.
+html[data-bs-theme="dark"] #page-blog-index div[role="main"] .addbloglink a {
+    background-color: #5b2bd6 !important;
+    color: #fff !important;
+
+    &:hover,
+    &:focus-visible {
+        background-color: #6d41e6 !important;
+        color: #fff !important;
     }
 }
 
