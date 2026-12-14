@@ -77,6 +77,7 @@ function theme_unilearn_page_init(moodle_page $page) {
     theme_unilearn_use_admin_layout_for_course_pages($page);
     theme_unilearn_section_page_secondary_nav($page);
     theme_unilearn_editmode_switch_in_header($page);
+    theme_unilearn_usermenu_email($page);
     theme_unilearn_blog_page_size($page);
     theme_unilearn_blog_entry_page($page);
     theme_unilearn_about_page($page);
@@ -834,7 +835,11 @@ function theme_unilearn_editmode_switch_in_header(moodle_page $page): void {
     var mq = window.matchMedia('(min-width: 992px)');
     var place = function() {
         if (mq.matches) {
-            nav.insertBefore(form, nav.querySelector('.moon-color-mode'));
+            // LX3: always before the user menu; before the light/dark switch when it is already a direct
+            // child of the user area (it can be added or moved later, so never rely on it alone).
+            var mode = nav.querySelector(':scope > .moon-color-mode');
+            var anchor = mode || nav.querySelector(':scope > .usermenu-container');
+            nav.insertBefore(form, anchor);
             form.classList.add('ul-in-header');
         } else if (form.parentNode !== home) {
             home.appendChild(form);
@@ -851,13 +856,20 @@ JS;
 }
 
 /**
- * Switch every page of the course secondary menu (Settings, Participants, Grades, Activities and the
- * items under More) to the "admin" layout, like the Edit course settings page: no banner/
- * breadcrumb, secondary menu at the top. The "Course" tab (course/view.php) is unchanged.
+ * Switch management pages to the "admin" layout, like the Edit course settings page: no banner/
+ * breadcrumb, secondary menu at the top.
+ *
+ * - Courses: every page of the course secondary menu (Settings, Participants, Grades, Activities and the
+ *   items under More). The "Course" tab (course/view.php) is unchanged.
+ * - QL1: the same for the site home course ("Site home settings": Settings, Participants, Reports,
+ *   Question banks, Course reuse, Switch role to...). Only pages that are a tab of its secondary menu,
+ *   or site reports, are changed, so public site pages (calendar, blogs, files...) keep their banner.
+ * - QL2: site administration pages that use the "report" layout (Cohorts, site reports...).
+ * - QL3: question banks and the content bank, which have no secondary menu of their own.
  *
  * page_init is called inside $OUTPUT->header() just before Moodle fixes the body classes and picks
  * the layout file, so changing the layout here is safe. Activity pages (lessons, quizzes...) have
- * a module context, so they are not affected.
+ * a module context and only switch for the non-first tabs of their secondary menu.
  *
  * @param moodle_page $page
  */
@@ -870,11 +882,25 @@ function theme_unilearn_use_admin_layout_for_course_pages(moodle_page $page): vo
         '/course/section.php',  // Single section page of a course (part of the Course tab).
         '/enrol/index.php',     // Enrolment page for users not yet enrolled.
     ];
+    // QL3: management pages without a secondary menu.
+    $managementpaths = [
+        '/question/banks.php',
+        '/contentbank/index.php',
+        '/contentbank/view.php',
+        '/contentbank/edit.php',
+    ];
 
-    if (during_initial_install() || !in_array($page->pagelayout, $sourcelayouts, true)) {
+    if (during_initial_install() || !in_array($page->pagelayout, $sourcelayouts, true) || !$page->has_set_url()) {
         return;
     }
     $context = $page->context;
+
+    foreach ($managementpaths as $path) {
+        if ($page->url->compare(new moodle_url($path), URL_MATCH_BASE)) {
+            $page->set_pagelayout('admin');
+            return;
+        }
+    }
     if (!$page->has_secondary_navigation()) {
         return;
     }
@@ -893,7 +919,15 @@ function theme_unilearn_use_admin_layout_for_course_pages(moodle_page $page): vo
         return;
     }
 
-    if ($context->contextlevel != CONTEXT_COURSE || $context->instanceid == SITEID) {
+    // QL2: site administration pages in the "report" layout.
+    if ($context->contextlevel == CONTEXT_SYSTEM) {
+        if ($page->pagelayout === 'report') {
+            $page->set_pagelayout('admin');
+        }
+        return;
+    }
+
+    if ($context->contextlevel != CONTEXT_COURSE) {
         return;
     }
     foreach ($excludedpaths as $path) {
@@ -901,7 +935,46 @@ function theme_unilearn_use_admin_layout_for_course_pages(moodle_page $page): vo
             return;
         }
     }
+
+    // QL1: site home course - only its management pages (a selected tab of the secondary menu, or a report).
+    if ($context->instanceid == SITEID) {
+        // Switch role and the "Site home settings" overview (/course/admin.php, routed as /course/1/manage)
+        // have no selected tab of their own.
+        $path = $page->url->get_path();
+        $isoverview = preg_match('~/course/(switchrole|admin)\.php$|/course/\d+/manage$~', $path);
+        if ($page->pagelayout !== 'report' && !$isoverview) {
+            $secondarynav = $page->secondarynav;
+            $secondarynav->initialise();
+            if (!$secondarynav->find_active_node()) {
+                return;
+            }
+        }
+    }
     $page->set_pagelayout('admin');
+}
+
+/**
+ * UM2. Show the email of the logged in user in the identity card at the top of the user menu
+ * (template theme_unilearn/core/user_action_menu_items). The user menu context has no email,
+ * so it is filled in here for the user's own menu only.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_usermenu_email(moodle_page $page): void {
+    global $USER;
+
+    if (during_initial_install() || !isloggedin() || isguestuser() || empty($USER->email)) {
+        return;
+    }
+    $email = json_encode((string) $USER->email, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    $js = "(function() {
+    var el = document.querySelector('[data-region=\"ul-usermenu-email\"]');
+    if (el) {
+        el.textContent = {$email};
+        el.title = {$email};
+    }
+})();";
+    $page->requires->js_init_code($js, true);
 }
 
 function theme_unilearn_get_main_scss_content($theme) {

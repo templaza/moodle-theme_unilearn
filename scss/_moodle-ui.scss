@@ -6640,3 +6640,231 @@ html[data-bs-theme="dark"] body #moon-backtotop {
 body.pagelayout-frontpage #page-content .moon-section:not(.moon-header-section) {
     overflow-x: clip;
 }
+
+// =====================================================================
+// 42. UM2/UM4, SI-a, LX2, LX5: user menu, guest "Sign in" on phones, floating buttons, My courses.
+// =====================================================================
+
+// UM2 + UM4: user menu – identity card at the top, calm hover (light lavender row with purple text
+// instead of the solid dark purple bar), rounded rows inside a padded menu.
+#user-action-menu {
+    min-width: 260px;
+    padding: 8px;
+    border: 1px solid #ece8f4;
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(29, 0, 97, .12);
+
+    .dropdown-item {
+        padding: 9px 12px;
+        border-radius: 8px;
+        color: #3c3350;
+        font-size: 15px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color .15s ease, color .15s ease;
+
+        &:hover,
+        &:focus {
+            background-color: #f3efff;
+            color: #5b2bd6;
+            text-decoration: none;
+        }
+
+        &:active {
+            background-color: #e8e0ff;
+            color: #5b2bd6;
+        }
+
+        &:focus-visible {
+            outline: 2px solid #5b2bd6;
+            outline-offset: -2px;
+        }
+    }
+
+    .dropdown-divider {
+        margin: 6px 4px;
+        border-color: #ece8f4;
+    }
+}
+
+.ul-usermenu-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px 10px;
+
+    &__avatar {
+        flex: 0 0 auto;
+
+        .avatar:not(.current) {
+            display: none;
+        }
+
+        img {
+            width: 44px;
+            height: 44px;
+            margin: 0;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.35;
+    }
+
+    &__name {
+        color: #1d0061;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    &__email {
+        overflow: hidden;
+        max-width: 180px;
+        color: #77708a;
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+html[data-bs-theme="dark"] {
+    #user-action-menu {
+        border-color: rgba(255, 255, 255, .08);
+        background-color: var(--ul-dark-card);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+
+        .dropdown-item {
+            color: rgba(255, 255, 255, .85);
+
+            &:hover,
+            &:focus {
+                background-color: rgba(201, 184, 255, .12);
+                color: #c9b8ff;
+            }
+
+            &:active {
+                background-color: rgba(201, 184, 255, .2);
+                color: #c9b8ff;
+            }
+
+            &:focus-visible {
+                outline-color: #c9b8ff;
+            }
+        }
+
+        .dropdown-divider {
+            border-color: rgba(255, 255, 255, .1);
+        }
+    }
+
+    .ul-usermenu-head__name {
+        color: #fff;
+    }
+
+    .ul-usermenu-head__email {
+        color: rgba(255, 255, 255, .6);
+    }
+}
+
+// SI-a: guest "Sign in" button.
+// - Press feedback (slight shrink) instead of relying on hover.
+// - Touch screens: no hover colour, so the button does not stay highlighted after a tap.
+// - Phones (< 576px): lighter outline style with a person icon, 40px high touch target.
+.usermenu .login a {
+    transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .12s ease;
+
+    &:active {
+        transform: scale(.97);
+    }
+}
+
+@media (hover: none) {
+    .usermenu .login a:hover {
+        background-color: #1d0061;
+    }
+
+    html[data-bs-theme="dark"] .usermenu .login a:hover {
+        background-color: var(--bs-primary);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .usermenu .login a {
+        gap: 6px;
+        height: 40px;
+        padding: 0 16px 0 12px;
+        border: 1.5px solid #5b2bd6;
+        background-color: transparent;
+        color: #5b2bd6 !important;
+        font-size: 13px;
+
+        &::before {
+            content: "";
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            background-color: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1.5c0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V19c0-2.8-3.6-5-8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1.5c0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V19c0-2.8-3.6-5-8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background-color: #5b2bd6;
+            color: #fff !important;
+        }
+    }
+
+    @media (hover: none) {
+        .usermenu .login a:hover {
+            background-color: transparent;
+            color: #5b2bd6 !important;
+        }
+    }
+
+    html[data-bs-theme="dark"] .usermenu .login a {
+        border-color: #c9b8ff;
+        background-color: transparent;
+        color: #fff !important;
+
+        &:hover,
+        &:focus-visible {
+            border-color: #5b2bd6;
+            background-color: #5b2bd6;
+        }
+    }
+
+    @media (hover: none) {
+        html[data-bs-theme="dark"] .usermenu .login a:hover {
+            border-color: #c9b8ff;
+            background-color: transparent;
+        }
+    }
+}
+
+// LX2: below 992px the Edit mode switch floats at the bottom right; lift the back-to-top button above it.
+@media (max-width: 991.98px) {
+    body:has(.editmode-switch-form:not(.ul-in-header)) #moon-backtotop {
+        bottom: 76px;
+    }
+
+    body:has(#page.hasstickyfooter .editmode-switch-form:not(.ul-in-header)) #moon-backtotop {
+        bottom: 136px;
+    }
+}
+
+// LX5: "My courses" is in the user menu (scripts/usermenu_setup.php); hide the item core adds to the
+// primary menu and the mobile menu so the main menu stays as designed.
+nav.moremenu > ul > li:has(> a.nav-link[href*="/my/courses.php"]),
+.drawer-primary .list-group > a.list-group-item[href*="/my/courses.php"] {
+    display: none !important;
+}
