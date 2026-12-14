@@ -78,6 +78,7 @@ function theme_unilearn_page_init(moodle_page $page) {
     theme_unilearn_section_page_secondary_nav($page);
     theme_unilearn_editmode_switch_in_header($page);
     theme_unilearn_blog_page_size($page);
+    theme_unilearn_blog_entry_page($page);
     theme_unilearn_about_page($page);
     theme_unilearn_events_page($page);
     theme_unilearn_contact_page($page);
@@ -703,6 +704,59 @@ function theme_unilearn_blog_page_size(moodle_page $page) {
     if (!isset($USER->preference['blogpagesize'])) {
         $USER->preference['blogpagesize'] = 9;
     }
+}
+
+/**
+ * BE1 + BE2. Blog entry page (/blog/index.php?entryid=…): Moon "blogentry" layout and the site blog breadcrumb.
+ *
+ * Core shows one entry with the "standard" layout and the author's navigation path (Users › author › Blog entries).
+ * The design uses its own layout and the site blog path: Home / Site pages / Site blogs / Blog entries. page_init runs
+ * inside $OUTPUT->header() before the layout file is chosen and before the breadcrumb is built, so both can be set here.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_blog_entry_page(moodle_page $page): void {
+    if ($page->pagetype !== 'blog-index' || !optional_param('entryid', 0, PARAM_INT)) {
+        return;
+    }
+    if (optional_param('action', '', PARAM_ALPHA) !== '') {
+        return;
+    }
+    $page->set_pagelayout('blogentry');
+
+    $siteblog = $page->navigation->find('siteblog', null);
+    if ($siteblog) {
+        $active = $page->navigation->find_active_node();
+        if ($active) {
+            $active->make_inactive();
+        }
+        $siteblog->make_active();
+    }
+
+    // BE9: "Other posts" cards fade up one after another when they come into view (section 25 .ul-reveal).
+    $page->requires->js_init_code(<<<'JS'
+(function() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) {
+        return;
+    }
+    document.documentElement.classList.add('ul-motion');
+    var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+            }
+        });
+    }, {threshold: .15});
+    var items = document.querySelectorAll('.ul-blog-related .ul-event-related-head, .ul-blog-related-grid > *');
+    items.forEach(function(el, i) {
+        el.classList.add('ul-reveal');
+        el.style.transitionDelay = (i ? ((i - 1) % 3) * 100 : 0) + 'ms';
+        io.observe(el);
+    });
+})();
+JS, true);
 }
 
 /**
