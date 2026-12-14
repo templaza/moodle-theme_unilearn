@@ -806,10 +806,10 @@ function theme_unilearn_editmode_switch_in_header(moodle_page $page): void {
             var mode = nav.querySelector(':scope > .moon-color-mode');
             var anchor = mode || nav.querySelector(':scope > .usermenu-container');
             nav.insertBefore(form, anchor);
-            form.classList.add('ul-in-header');
+            form.classList.add('moon-in-header');
         } else if (form.parentNode !== home) {
             home.appendChild(form);
-            form.classList.remove('ul-in-header');
+            form.classList.remove('moon-in-header');
         }
     };
     place();
