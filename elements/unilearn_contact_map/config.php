@@ -24,14 +24,14 @@ defined('MOODLE_INTERNAL') || die;
 use local_moon\library\helper\moon_element;
 
 /**
- * Phần tử Moon: bản đồ Google rộng hết màn hình, tông xám, ghim tím, theo ngôn ngữ của site
+ * Moon element: full-width grey Google map with a purple pin, in the site language
  */
 class moon_element_unilearn_contact_map extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_contact_map',
-            'title' => 'Contact – Bản đồ',
-            'description' => 'UniLearn: bản đồ Google rộng hết màn hình, tông xám, ghim tím, theo ngôn ngữ của site',
+            'title' => 'Contact – Map',
+            'description' => 'UniLearn: full-width grey Google map with a purple pin, in the site language',
             'icon' => 'fa-solid fa-map-location-dot',
             'category' => 'unilearn',
             'element_type' => 'widget',

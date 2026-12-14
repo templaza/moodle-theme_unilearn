@@ -49,7 +49,7 @@ $handler = new course_handler();
 $cards = [];
 foreach ($courses as $course) {
     $details = $handler->moon_get_course_details($course->id);
-    // Số bài học thật: các hoạt động hiển thị của khoá (không tính nhãn / mục con).
+    // Real lesson count: visible activities of the course (labels / subsections not counted).
     $lessons = (int) $DB->count_records_sql(
         "SELECT COUNT(cm.id)
            FROM {course_modules} cm
@@ -65,7 +65,7 @@ foreach ($courses as $course) {
     }
     $cards[] = [
         'url' => (string) $details->url,
-        // format_string() trả về HTML đã escape nên template in bằng {{{name}}}.
+        // format_string() returns escaped HTML, so the template prints it with {{{name}}}.
         'name' => format_string($details->fullName),
         'image' => $details->moonRender->coverImage ?? '',
         'teacher' => $teacher,

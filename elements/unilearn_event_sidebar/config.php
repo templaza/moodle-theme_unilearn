@@ -24,14 +24,14 @@ defined('MOODLE_INTERNAL') || die;
 use local_moon\library\helper\moon_element;
 
 /**
- * Phần tử Moon: cột phải trang chi tiết sự kiện (bản đồ, đếm ngược, nút Join, thông tin).
+ * Moon element: right column of the event detail page (map, countdown, Join button, info).
  */
 class moon_element_unilearn_event_sidebar extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_event_sidebar',
-            'title' => 'Events – Cột thông tin sự kiện',
-            'description' => 'UniLearn: bản đồ, đếm ngược, nút Join, địa điểm, thời gian, số chỗ, điện thoại (layout event, cột phải)',
+            'title' => 'Events – Event info sidebar',
+            'description' => 'UniLearn: map, countdown, Join button, venue, time, seats, phone (event layout, right column)',
             'icon' => 'fa-solid fa-map-location-dot',
             'category' => 'unilearn',
             'element_type' => 'widget',

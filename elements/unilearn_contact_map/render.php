@@ -31,8 +31,8 @@ if ($location === '') {
 $zoom = max(3, min(20, (int) $params->get('map_zoom', 17) ?: 17));
 $lang = str_replace('_', '-', current_language());
 
-// CT13: có toạ độ thì đặt tâm bản đồ theo toạ độ (không thẻ địa chỉ, không ghim đỏ của Google; chỉ còn
-// ghim tím của theme), không có thì tìm theo địa chỉ.
+// CT13: with coordinates, centre the map on them (no address card or red Google pin; only
+// the theme's purple pin), otherwise search by address.
 $coords = preg_replace('/\s+/', '', (string) $params->get('map_coords', ''));
 if (preg_match('/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/', $coords)) {
     $embed = 'https://maps.google.com/maps?ll=' . $coords . '&t=m&z=' . $zoom . '&hl=' . rawurlencode($lang) . '&output=embed';

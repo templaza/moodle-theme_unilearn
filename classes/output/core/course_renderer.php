@@ -126,7 +126,7 @@ class course_renderer extends \core_course_renderer {
                     $file->get_contextid(),
                     $file->get_component(),
                     $file->get_filearea(),
-                    null,                         // itemid (overviewfiles thường là null)
+                    null,                         // itemid (usually null for overviewfiles)
                     $file->get_filepath(),
                     $file->get_filename(),
                     !$isimage                     // forcedownload

@@ -49,7 +49,7 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
         $actual_link = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
         $isdetailpage = (optional_param('entryid', 0, PARAM_INT) == $entry->id);
 
-        // BL1–BL5: trang danh sách dùng thẻ gọn (ảnh, ngày, tiêu đề, đoạn trích).
+        // BL1–BL5: the list page uses compact cards (image, date, title, excerpt).
         if (!$isdetailpage) {
             return $this->render_blog_card($entry);
         }
@@ -341,10 +341,10 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
     }
 
     /**
-     * BL1–BL5: thẻ bài viết ở trang danh sách blog.
+     * BL1–BL5: entry card on the blog list page.
      *
-     * Chỉ gồm ảnh (bấm được), nhãn ngày, tiêu đề và đoạn trích. Nút sửa/xóa dạng icon chỉ hiện
-     * với người có quyền. Trang chi tiết bài viết vẫn dùng render_blog_entry() đầy đủ.
+     * Only the (clickable) image, date label, title and excerpt. Icon edit/delete buttons are only shown
+     * to users with permission. The entry detail page still uses the full render_blog_entry().
      *
      * @param blog_entry $entry
      * @return string
@@ -354,7 +354,7 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
         $title = format_string($entry->subject);
         $state = $entry->renderable->unassociatedentry ? 'draft' : $entry->publishstate;
 
-        // Cột: giữ tham số ?column= như bản cũ.
+        // Column: keep the ?column= parameter as before.
         $colclass = 'col-lg-4 col-sm-6 ';
         $column = optional_param('column', 0, PARAM_INT);
         if ($column == 1) {
@@ -365,7 +365,7 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
             $colclass = 'col-lg-4 col-sm-12 ';
         }
 
-        // Ảnh: tệp đính kèm dạng ảnh đầu tiên.
+        // Image: first image attachment.
         $imageurl = '';
         if (!empty($entry->renderable->attachments)) {
             foreach ($entry->renderable->attachments as $attachment) {
@@ -376,7 +376,7 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
             }
         }
 
-        // Nút sửa/xóa dạng icon (BL5).
+        // Icon edit/delete buttons (BL5).
         $actions = '';
         if ($entry->renderable->usercanedit) {
             if (empty($entry->uniquehash)) {
@@ -413,7 +413,7 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
 
         $o .= html_writer::start_div('blog-card-body');
 
-        // Nhãn ngày (BL2): "November 10, 2026".
+        // Date label (BL2): "November 10, 2026".
         $date = userdate($entry->created, '%B %d, %Y');
         $o .= html_writer::div(
             $this->output->pix_icon('i/calendar', '', 'moodle', ['class' => 'blog-card-date-icon']) .
@@ -427,7 +427,7 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
             $o .= $this->output->container($entry->renderable->externalblogtext, 'externalblog');
         }
 
-        // Đoạn trích (BL3): lấy đủ dài, CSS cắt gọn 3 dòng kèm "…".
+        // Excerpt (BL3): take enough text; CSS clamps it to 3 lines with "…".
         $summary = isset($entry->summary) ? trim(preg_replace('/\s+/u', ' ',
             html_entity_decode(strip_tags($entry->summary), ENT_QUOTES, 'UTF-8'))) : '';
         if ($summary !== '') {

@@ -1,30 +1,30 @@
 // =============================================================================
-// UniLearn — chỉnh giao diện các trang chức năng của Moodle (form, autocomplete,
-// nút Edit mode, chế độ tối). Được nạp SAU theme Moon (xem lib.php), nên chỉ ghi đè
-// đúng những chỗ cần, không sửa core Moodle hay theme Moon.
+// UniLearn — styling for Moodle's functional pages (forms, autocomplete,
+// Edit mode switch, dark mode). Loaded AFTER the Moon theme (see lib.php), so it only overrides
+// what is needed, without changing Moodle core or the Moon theme.
 //
-// Dùng biến CSS (--bs-*) thay vì biến SCSS màu, vì Moon biên dịch biến SCSS theo
-// chế độ sáng/tối tại thời điểm dựng cache, còn biến CSS đổi đúng theo data-bs-theme.
+// Uses CSS variables (--bs-*) rather than SCSS colour variables, because Moon compiles SCSS variables for
+// light/dark mode when the cache is built, whereas CSS variables follow data-bs-theme correctly.
 // =============================================================================
 
 // -----------------------------------------------------------------------------
 // 1. Font cho component MDS (Moodle Design System, Moodle 5.x)
-//    MDS khai báo font "Noto Sans" nhưng theme không tải font này -> trình duyệt
-//    rơi về font có chân (Times). Cho MDS dùng font của theme.
+//    MDS declares the "Noto Sans" font but the theme does not load it -> the browser
+//    falls back to a serif font (Times). Make MDS use the theme font.
 // -----------------------------------------------------------------------------
 :root {
     --mds-font-family-base: var(--bs-body-font-family);
 }
 
 // -----------------------------------------------------------------------------
-// 2. Thẻ đã chọn trong ô autocomplete (Course category, Tags, ghi danh...)
-//    Core dùng "badge bg-secondary text-dark": với màu secondary tím than của theme
-//    thì chữ gần đen trên nền tím than (tương phản ~1.1:1) -> không đọc được.
+// 2. Selected tags in autocomplete fields (Course category, Tags, enrolment...)
+//    Core uses "badge bg-secondary text-dark": with the theme's dark purple secondary colour
+//    that is near-black text on dark purple (contrast ~1.1:1) -> unreadable.
 // -----------------------------------------------------------------------------
 .form-autocomplete-selection {
     gap: .25rem;
 
-    // Selector cụ thể (.badge.bg-secondary.text-dark) để thắng rule chung ở dưới.
+    // Specific selector (.badge.bg-secondary.text-dark) to beat the generic rule below.
     .badge.bg-secondary.text-dark,
     .badge,
     [role="option"] {
@@ -53,8 +53,8 @@
         }
     }
 
-    // Core luôn tô vòng sáng cho thẻ "active" (để người dùng bàn phím biết thẻ nào sẽ bị xoá).
-    // Chỉ hiện khi vùng chọn đang được focus (chuẩn của mẫu aria-activedescendant).
+    // Core always draws a focus ring on the "active" tag (so keyboard users know which tag will be removed).
+    // Only show it while the selection area has focus (standard aria-activedescendant pattern).
     [data-active-selection="true"] {
         box-shadow: none;
     }
@@ -65,15 +65,15 @@
     }
 }
 
-// Các badge khác của core dùng cùng tổ hợp màu này (vd. danh sách người dùng, nhóm).
+// Other core badges use the same colour combination (e.g. user lists, groups).
 .badge.bg-secondary.text-dark {
     color: #fff !important;
 }
 
 // -----------------------------------------------------------------------------
-// 3. Nút Edit mode nổi ở góc trái dưới (thiết kế của Moon)
-//    - Moodle 5.3 dùng switch MDS: chỉnh lại chữ cho khớp thiết kế của Moon.
-//    - Trên trang có thanh Save/Cancel dính đáy (form), căn nút gọn vào dải thanh đó.
+// 3. Floating Edit mode switch at the bottom left (Moon's design)
+//    - Moodle 5.3 uses the MDS switch: adjust the text to match Moon's design.
+//    - On pages with a sticky Save/Cancel footer (forms), align the switch neatly within that bar.
 // -----------------------------------------------------------------------------
 .editmode-switch-form {
     .mds-switch-label {
@@ -84,9 +84,9 @@
     }
 }
 
-// G5/C2. Nút Edit mode: màn hình rộng (>= 992px) được JS đưa lên header, cạnh nút sáng/tối
-// (xem theme_unilearn_page_init). Màn hình hẹp vẫn nổi, đặt ở góc PHẢI dưới để không che đầu
-// nội dung; nút mục lục khoá học (course index) đặt ở góc TRÁI dưới (xem mục 12, C9).
+// G5/C2. Edit mode switch: on wide screens (>= 992px) JS moves it into the header, next to the light/dark switch
+// (see theme_unilearn_page_init). Narrow screens keep it floating, at the bottom RIGHT so it does not cover
+// the start of the content; the course index button goes to the bottom LEFT (see section 12, C9).
 .editmode-switch-form.ul-in-header {
     position: static !important;
     inset: auto !important;
@@ -121,10 +121,10 @@
 }
 
 // -----------------------------------------------------------------------------
-// 4. Nút phụ trong form (Cancel, thanh công cụ File manager, hộp thoại)
-//    Màu secondary của theme là tím than đậm, khiến nút Cancel nổi bật ngang nút
-//    Save. Trong form, nút phụ nên trung tính để giữ thứ bậc thị giác.
-//    (Không áp dụng cho các khối thiết kế của Moon ở trang chủ.)
+// 4. Secondary buttons in forms (Cancel, File manager toolbar, dialogs)
+//    The theme's secondary colour is a dark purple, which makes Cancel as prominent as
+//    Save. In forms, secondary buttons should be neutral to keep the visual hierarchy.
+//    (Does not apply to Moon design blocks on the homepage.)
 // -----------------------------------------------------------------------------
 .mform,
 .stickyfooter,
@@ -164,10 +164,10 @@
 }
 
 // -----------------------------------------------------------------------------
-// 5. Chế độ tối
+// 5. Dark mode
 // -----------------------------------------------------------------------------
 [data-bs-theme="dark"] {
-    // Ô nhập: Moon đóng cứng nền trắng lúc biên dịch -> chữ sáng trên nền trắng.
+    // Inputs: Moon hard-codes a white background at compile time -> light text on white.
     .form-control,
     .form-select,
     .custom-select {
@@ -195,7 +195,7 @@
         color: #eee;
     }
 
-    // Thẻ autocomplete
+    // Autocomplete tags
     .form-autocomplete-selection {
         .badge.bg-secondary.text-dark,
         .badge,
@@ -206,9 +206,9 @@
         }
     }
 
-    // Menu phụ (Course / Settings / Participants...)
-    // Màu #3C3350 được đặt trong trình dựng Moon bằng selector có ID (#m-...), chỉ một màu
-    // cho cả hai chế độ -> cần !important để sửa riêng chế độ tối.
+    // Secondary menu (Course / Settings / Participants...)
+    // The colour #3C3350 is set in the Moon builder with an ID selector (#m-...), one colour
+    // for both modes -> !important is needed to fix dark mode only.
     .secondary-navigation .nav-link,
     .secondary-navigation .dropdown-toggle {
         color: rgba(255, 255, 255, .8) !important;
@@ -220,7 +220,7 @@
         }
     }
 
-    // Nút Edit mode nổi
+    // Floating Edit mode switch
     .editmode-switch-form {
         background: var(--ul-dark-card);
         border-color: rgba(255, 255, 255, .12);
@@ -230,7 +230,7 @@
         }
     }
 
-    // Nút phụ trong form
+    // Secondary buttons in forms
     .mform,
     .stickyfooter,
     .filemanager,
@@ -250,9 +250,9 @@
 }
 
 // -----------------------------------------------------------------------------
-// 6. Nút thu/mở mục trong form (mũi tên cạnh General, Description...)
-//    Trước: nền tím nhạt + mũi tên xám + viền xám (sáng); ô gần đen (tối).
-//    Sau: đồng bộ với thẻ autocomplete — nền tím 8%, mũi tên màu chủ đạo, bo 8px.
+// 6. Collapse/expand buttons in forms (arrow next to General, Description...)
+//    Before: light purple background + grey arrow + grey border (light); near-black box (dark).
+//    After: matches the autocomplete tags — 8% purple background, primary-colour arrow, 8px radius.
 // -----------------------------------------------------------------------------
 .mform fieldset.collapsible .icons-collapse-expand {
     width: 32px;
@@ -294,16 +294,16 @@
 }
 
 // -----------------------------------------------------------------------------
-// 7. Hàng tiêu đề mục cân giữa giữa hai đường kẻ
-//    Trước: margin-top 20px + mb-2 (8px) + margin-bottom 8px -> trên 21px / dưới 8px.
-//    Sau: padding đều 14px trên/dưới, chiều cao hàng giữ nguyên (~60px).
+// 7. Section header row vertically centred between the two rules
+//    Before: margin-top 20px + mb-2 (8px) + margin-bottom 8px -> 21px above / 8px below.
+//    After: even 14px padding top/bottom, row height unchanged (~60px).
 // -----------------------------------------------------------------------------
 .mform fieldset.collapsible {
     margin-top: 0;
     margin-bottom: 0;
 
-    // P11. 15px trên / 13px dưới: khung chữ có phần chừa cho nét xuống (g, y, p) ở dưới nên
-    // nét chữ hoa nằm cao hơn tâm khung ~2px; dịch xuống để chữ nằm đúng giữa hai đường kẻ.
+    // P11. 15px top / 13px bottom: the text box reserves room for descenders (g, y, p) at the bottom, so
+    // capitals sit ~2px above the box centre; shift down so the text is centred between the rules.
     > .d-flex.align-items-center {
         margin-bottom: 0 !important;
         padding: 15px 0 13px;
@@ -311,15 +311,15 @@
 }
 
 // -----------------------------------------------------------------------------
-// 8. Khoảng cách menu phụ -> tiêu đề trang: 102px -> ~60px
-//    Bỏ margin-top 40px của tiêu đề; phần còn lại là padding section do Moon đặt.
+// 8. Gap secondary menu -> page title: 102px -> ~60px
+//    Remove the title's 40px margin-top; the rest is section padding set by Moon.
 // -----------------------------------------------------------------------------
 #region-main [role="main"] > h2:first-of-type {
     margin-top: 0;
 }
 
-// ===== Trang Participants và các trang quản lý trong khóa học =====
-// C. Banner gọn cho trang quản lý (layout incourse / report)
+// ===== Participants page and course management pages =====
+// C. Compact banner for management pages (incourse / report layouts)
 body.pagelayout-incourse,
 body.pagelayout-report {
     .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
@@ -331,7 +331,7 @@ body.pagelayout-report {
     }
 }
 
-// E. Thanh công cụ (tertiary navigation)
+// E. Toolbar (tertiary navigation)
 .tertiary-navigation {
     padding-left: 0;
     padding-right: 0;
@@ -414,7 +414,7 @@ body.pagelayout-report {
     .btn { min-height: 40px; }
 }
 
-// F. Bảng lọc: một khối gọn, không lồng hộp
+// F. Filter panel: one compact block, no nested boxes
 .filter-group {
     background-color: #fff !important;
     border: 1px solid var(--bs-border-color) !important;
@@ -440,7 +440,7 @@ body.pagelayout-report {
     }
 }
 
-// G. Thanh chữ cái A-Z: gọn, không ô viền
+// G. A-Z letter bar: compact, no bordered cells
 .initialbar {
     align-items: center;
     gap: .5rem;
@@ -473,7 +473,7 @@ body.pagelayout-report {
     .page-item.active .page-link { background: var(--bs-primary); color: #fff; }
 }
 
-// H. Bảng người tham gia
+// H. Participants table
 table#participants.generaltable {
     --bs-table-hover-bg: rgba(var(--bs-primary-rgb), .04);
     --bs-table-striped-bg: transparent;
@@ -517,7 +517,7 @@ table#participants.generaltable {
     }
 }
 
-// Chế độ tối cho các phần trên
+// Dark mode for the parts above
 [data-bs-theme="dark"] {
     .tertiary-navigation .select-menu .dropdown-toggle { background-color: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); }
     .tertiary-navigation .select-menu .dropdown-menu {
@@ -541,13 +541,13 @@ table#participants.generaltable {
 
 
 // =============================================================================
-// 9. Menu phụ khóa học (Course / Settings / Participants / Grades / Activities / More)
-//    Màu chữ #3C3350 do trình dựng Moon đặt bằng selector có ID -> cần !important.
+// 9. Course secondary menu (Course / Settings / Participants / Grades / Activities / More)
+//    Text colour #3C3350 is set by the Moon builder with an ID selector -> !important is needed.
 // =============================================================================
 .secondary-navigation .moremenu {
-    // B3. Thẻ đang mở: chữ màu chủ đạo + gạch chân 3px. Moon bỏ border của .active nên
-    //     trước đây không thẻ nào được tô. Nút "More" cũng được tô khi trang con của nó
-    //     đang mở (core/moremenu tự thêm .active cho nút More trong trường hợp này).
+    // B3. Open tab: primary-colour text + 3px underline. Moon removes the border of .active, so
+    //     previously no tab was highlighted. "More" is also highlighted when one of its sub-pages
+    //     is open (core/moremenu adds .active to the More button in that case).
     .nav-tabs > .nav-item > .nav-link.active,
     .nav-tabs > .nav-item > .nav-link[aria-current="true"],
     .nav-tabs > .nav-item > .nav-link[aria-selected="true"],
@@ -557,7 +557,7 @@ table#participants.generaltable {
         box-shadow: inset 0 -3px 0 var(--bs-primary);
     }
 
-    // B2. Bỏ khung focus vuông, dày khi bấm chuột; chỉ hiện vòng mảnh, bo góc khi dùng bàn phím.
+    // B2. Remove the thick square focus outline on mouse click; only show a thin rounded ring for keyboard use.
     .nav-link,
     .dropdown-toggle {
         outline: 0;
@@ -578,8 +578,8 @@ table#participants.generaltable {
         }
     }
 
-    // B1. Danh sách trong "More": mục đang trỏ/đang chọn có nền tím nhạt + chữ tím,
-    //     không còn nền tím đậm + chữ tím (mất chữ). Cùng kiểu với dropdown thanh công cụ.
+    // B1. Items in "More": hovered/selected item gets a light purple background + purple text,
+    //     instead of dark purple background + purple text (unreadable). Same style as toolbar dropdowns.
     .dropdown-menu {
         min-width: 240px;
         padding: .375rem;
@@ -647,7 +647,7 @@ table#participants.generaltable {
 }
 
 // =============================================================================
-// 10. C2. Icon trợ giúp "?" dùng màu chủ đạo thay cho xanh ngọc (text-info) của core
+// 10. C2. The "?" help icon uses the primary colour instead of core's teal (text-info)
 // =============================================================================
 .help-icon .icon,
 a[data-bs-toggle="popover"] .icon.text-info {
@@ -662,11 +662,11 @@ a[data-bs-toggle="popover"] .icon.text-info {
 }
 
 // =============================================================================
-// 11. Các trang quản lý khóa học (layout "admin", xem theme_unilearn_page_init)
+// 11. Course management pages ("admin" layout, see theme_unilearn_page_init)
 // =============================================================================
 body.pagelayout-admin {
-    // C4. Mọi trang cùng khoảng cách menu phụ -> phần đầu nội dung: phần tử đầu tiên của
-    //     vùng chính (tiêu đề, thanh công cụ, form) không tự thêm margin trên.
+    // C4. Same gap secondary menu -> start of content on every page: the first element of the
+    //     main region (title, toolbar, form) adds no top margin of its own.
     #region-main [role="main"] > :first-child,
     #region-main [role="main"] > .tertiary-navigation:first-child + h2,
     #region-main [role="main"] > h2:first-of-type {
@@ -677,22 +677,22 @@ body.pagelayout-admin {
         margin-bottom: 1.5rem;
     }
 
-    // A3. Bảng điểm (Grades) trên layout admin: giữ cùng bề rộng khung với các trang khác
-    //     (thẳng hàng với menu phụ). Thanh công cụ của core có class full-width-bottom-border
-    //     (lề âm -1.5rem) làm ô "Grader report" bị đẩy lệch ra mép trái -> trả về thẳng hàng.
+    // A3. Grades on the admin layout: keep the same container width as other pages
+    //     (aligned with the secondary menu). Core's toolbar has the full-width-bottom-border class
+    //     (negative -1.5rem margin), which pushes the "Grader report" box to the left edge -> realign it.
 }
 
 // =============================================================================
-// 12. Rà soát khoảng cách / vị trí (đợt 2: G1-G5, P1-P6, C1-C10)
+// 12. Spacing / position review (round 2: G1-G5, P1-P6, C1-C10)
 // =============================================================================
 :root {
-    // Dải menu phụ: giống dải của layout admin (nền 5% đen + đường kẻ 10% đen trên nền trang),
-    // viết dạng màu đặc để dùng được cho box-shadow trải hết bề ngang.
+    // Secondary menu band: same as the admin layout band (5% black background + 10% black rule on the page background),
+    // written as solid colours so it can be used in a full-width box-shadow.
     --ul-band-bg: color-mix(in srgb, #000 5%, var(--bs-body-bg));
     --ul-band-line: color-mix(in srgb, #000 10%, var(--bs-body-bg));
 }
 
-// ---- G1. Hai nút cạnh nhau cách 12px (form, thanh dính đáy, hộp thoại) ----------------------
+// ---- G1. Two adjacent buttons 12px apart (forms, sticky footer, dialogs) --------------------------
 .mform [data-groupname="buttonar"] .d-flex.flex-wrap,
 .stickyfooter [data-groupname="buttonar"] .d-flex.flex-wrap {
     column-gap: 12px;
@@ -713,13 +713,13 @@ body.pagelayout-admin {
     }
 }
 
-// ---- P1. Nút Save/Cancel cách đường kẻ của mục cuối 24px (form không có thanh dính đáy) ----
+// ---- P1. Save/Cancel buttons 24px below the last section rule (forms without a sticky footer) ----
 .mform #fgroup_id_buttonar {
     margin-top: 24px;
 }
 
-// ---- G2. Thanh công cụ (tertiary navigation) -------------------------------------------------
-//      Các ô cách nhau 12px (bỏ vạch chia + lề 20px), ô cách đường kẻ 16px, đường kẻ cách nội dung 24px.
+// ---- G2. Toolbar (tertiary navigation) -------------------------------------------------------
+//      Items 12px apart (no dividers + 20px margin), items 16px from the rule, rule 24px from the content.
 .tertiary-navigation {
     .navitem {
         margin-right: 0 !important;
@@ -736,7 +736,7 @@ body.pagelayout-admin {
     }
 }
 
-// ---- G3. Ô nhập / ô chọn cao 40px trong vùng nội dung các trang chức năng --------------------
+// ---- G3. Inputs / selects 40px high in the content area of functional pages ---------------------
 body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
     input.form-control:not([type="file"]):not([type="range"]):not([type="color"]),
     select.form-select,
@@ -753,14 +753,14 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
     }
 }
 
-// ---- G4 / P6. Thanh dính đáy ----------------------------------------------------------------
-//      Cùng khung với nội dung trang; nút bắt đầu thẳng cột ô nhập của form (col-md-3 | col-md-9);
-//      đệm 12px; bóng mờ phía trên để tách khỏi nội dung đang cuộn.
+// ---- G4 / P6. Sticky footer ---------------------------------------------------------------------
+//      Same container as the page content; buttons start in line with the form inputs (col-md-3 | col-md-9);
+//      12px padding; soft shadow above to separate it from the scrolling content.
 .stickyfooter {
     box-shadow: 0 -6px 20px rgba(29, 0, 97, .06);
 
-    // Boost lùi thanh sang phải 285px khi "ngăn mục lục" đang mở (class show-drawer-left), nhưng
-    // theme Moon dùng offcanvas nên ngăn này không chiếm chỗ -> bỏ phần lùi đó.
+    // Boost shifts the bar 285px to the right when the course index drawer is open (show-drawer-left class), but
+    // the Moon theme uses an offcanvas, so the drawer takes no space -> remove that shift.
     .sticky-footer-content-wrapper {
         width: 100%;
         max-width: 1320px;
@@ -784,7 +784,7 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
 @media (min-width: 768px) {
     .stickyfooter .sticky-footer-content:has([data-groupname="buttonar"]) {
         justify-content: flex-start !important;
-        // Bề rộng cột nhãn của form = 25% của (khung + 24px gutter).
+        // Form label column width = 25% of (container + 24px gutter).
         padding-left: calc((100% + 24px) * .25) !important;
     }
 }
@@ -793,7 +793,7 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
     box-shadow: 0 -6px 20px rgba(0, 0, 0, .35);
 }
 
-// ---- P4b. Thanh "Show [20]" (số học viên mỗi trang) của bảng điểm: một hàng, căn phải ------
+// ---- P4b. Grades "Show [20]" bar (learners per page): one row, right-aligned ------------------
 .stickyfooter .sticky-footer-content:has(select[name="perpage"]) {
     justify-content: flex-end !important;
 
@@ -819,7 +819,7 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
     }
 }
 
-// ---- P2a. Menu phụ luôn căn trái, rộng hết khung (Boost giới hạn 830px + căn giữa ở /admin) --
+// ---- P2a. Secondary menu always left-aligned, full container width (Boost caps it at 830px + centres it in /admin) --
 .secondary-navigation .navigation .nav-tabs {
     max-width: none !important;
     margin-left: 0 !important;
@@ -840,7 +840,7 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
 }
 
 #region-main {
-    // Đoạn ghi chú dùng class "alert" trơn (không màu): bỏ lề trong để thẳng hàng với tiêu đề.
+    // Notes using the plain "alert" class (no colour): remove inner padding to align with the title.
     p.alert:not([class*="alert-"]) {
         padding-left: 0;
         padding-right: 0;
@@ -857,7 +857,7 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
     }
 }
 
-// ---- P3. Content bank: Add = nút chính, Upload = nút viền, Grid/List = nhóm nút viền ----------
+// ---- P3. Content bank: Add = primary button, Upload = outline button, Grid/List = outline button group ----------
 .content-bank-container {
     .cb-toolbar-container {
         align-items: center;
@@ -891,7 +891,7 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
             border-radius: 8px;
         }
 
-        // Upload và nhóm Grid/List
+        // Upload and the Grid/List group
         .btn-secondary {
             color: var(--bs-primary);
             background-color: transparent;
@@ -944,9 +944,9 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
 }
 
 // ---- P5. Participants ------------------------------------------------------------------------
-// P5b. Nút "Enrol users" thứ hai lên cùng hàng với "With selected users…", bên phải.
-//      Hàng "With selected" cao 40px + lề dưới 16px -> kéo nút lên 56px. pointer-events để
-//      vùng trống của hàng nút không chặn thao tác với ô chọn bên trái.
+// P5b. The second "Enrol users" button sits on the same row as "With selected users…", on the right.
+//      The "With selected" row is 40px high + 16px bottom margin -> pull the button up 56px. pointer-events so
+//      the empty area of the button row does not block the select on the left.
 #region-main [role="main"]:has(.userlist #formactionid) > .d-flex.justify-content-end[data-table-uniqueid] {
     margin-top: -56px;
     pointer-events: none;
@@ -956,13 +956,13 @@ body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
     }
 }
 
-// P5c. Khoảng trống cuối trang quản lý: 100px -> 80px (cân hơn với 60px phía trên)
+// P5c. Space at the end of management pages: 100px -> 80px (better balanced with 60px above)
 body.pagelayout-admin .moon-component-section:has(#region-main) {
     padding-bottom: 80px !important;
 }
 
-// ---- C1. Hộp thông báo (popover) -------------------------------------------------------------
-//      Nằm trên mọi lớp (banner trước đây đè lên vì cùng z-index 1); bo góc, bóng, đệm rộng hơn.
+// ---- C1. Popover -------------------------------------------------------------------------------
+//      Above every layer (the banner used to overlap it because both had z-index 1); rounded corners, shadow, more padding.
 .popover-region .popover-region-container {
     z-index: 1060;
     border: 1px solid var(--bs-border-color);
@@ -1034,20 +1034,20 @@ body.pagelayout-admin .moon-component-section:has(#region-main) {
     }
 }
 
-// ---- C2. Chỉ giữ một nút Edit mode (trên header): ẩn "Turn editing on/off" trong banner và
-//          trên đầu nội dung. Chỉ nhắm form có tham số "edit" (giữ "Blocks editing on" của admin).
+// ---- C2. Keep only one Edit mode switch (in the header): hide "Turn editing on/off" in the banner and
+//          at the top of the content. Only targets forms with an "edit" parameter (keeps the admin "Blocks editing on").
 .moon-breadcrumb .singlebutton:has(input[name="edit"]),
 #page-header .singlebutton:has(input[name="edit"]) {
     display: none !important;
 }
 
-// ---- C3. Tên khóa học / mục / hoạt động hiển thị đúng như nhập (không tự viết hoa mỗi từ);
-//          ẩn tiêu đề + breadcrumb lặp lại trong nội dung trang Course / Section (đã có ở banner).
+// ---- C3. Course / section / activity names shown exactly as entered (no title-casing);
+//          hide the title + breadcrumb repeated in the Course / Section content (already in the banner).
 .moon-breadcrumb .breadcrumb-heading {
     text-transform: none !important;
 }
 
-// Khi chỉnh sửa vẫn giữ khối này vì chứa nút "Bulk actions"; chỉ ẩn tiêu đề + breadcrumb lặp.
+// While editing, keep this block because it holds the "Bulk actions" button; only hide the repeated title + breadcrumb.
 body.pagelayout-course:has(.moon-breadcrumb):not(.editing) .moon-full-header {
     display: none !important;
 }
@@ -1063,17 +1063,17 @@ body.pagelayout-course.editing:has(.moon-breadcrumb) .moon-full-header {
     }
 }
 
-// ---- C4. Banner trang Course / Section thấp hơn: 403px -> ~285px ------------------------------
+// ---- C4. Lower Course / Section banner: 403px -> ~285px ------------------------------
 body.pagelayout-course .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
     padding-top: 80px !important;
     padding-bottom: 80px !important;
 }
 
-// ---- C5 / F1 / F2. Menu phụ trên trang Course, Section, trang hoạt động và layout "report":
-//      dải xám toàn chiều ngang, sát ngay dưới banner, giống các trang quản lý (layout admin).
-//      Dải được vẽ bằng lớp nền ::before nằm sau menu (KHÔNG dùng clip-path, vì clip-path cắt
-//      mất danh sách thả xuống của "More"). overflow-x: clip trên section để lớp nền rộng
-//      không tạo thanh cuộn ngang; chiều dọc vẫn hiển thị bình thường.
+// ---- C5 / F1 / F2. Secondary menu on Course, Section, activity pages and the "report" layout:
+//      full-width grey band, right below the banner, like the management pages (admin layout).
+//      The band is drawn by a ::before background layer behind the menu (NOT clip-path, because clip-path
+//      clips the "More" dropdown). overflow-x: clip on the section so the wide background layer
+//      does not create a horizontal scrollbar; vertical overflow stays visible.
 body.pagelayout-course,
 body.pagelayout-incourse,
 body.pagelayout-report {
@@ -1111,12 +1111,12 @@ body.pagelayout-report {
     }
 }
 
-// F2. Layout "report": nội dung cách đáy 80px như các trang quản lý.
+// F2. "report" layout: content 80px from the bottom like management pages.
 body.pagelayout-report .moon-component-section:has(#region-main) {
     padding-bottom: 80px !important;
 }
 
-// ---- C6. Nút chuyển mục trước / sau trên trang Section ---------------------------------------
+// ---- C6. Previous / next section buttons on the Section page ---------------------------------------
 .section-navigation.navigationtitle,
 .section-navigation.mdl-bottom {
     gap: 16px;
@@ -1174,8 +1174,8 @@ body.pagelayout-report .moon-component-section:has(#region-main) {
     }
 }
 
-// ---- C7. Chế độ chỉnh sửa: ẩn cột block TRỐNG (chỉ có nút "Add a block") để nội dung giữ đủ
-//          bề ngang; thêm block qua ngăn block bên phải (nút "Add a block" chuẩn của Moodle).
+// ---- C7. Edit mode: hide EMPTY block columns (only an "Add a block" button) so the content keeps its full
+//          width; add blocks via the right block drawer (Moodle's standard "Add a block" button).
 body.editing {
     .moon-row > .moon-column:has(> .moon-blocks):not(:has([data-block])) {
         display: none !important;
@@ -1188,8 +1188,8 @@ body.editing {
     }
 }
 
-// ---- C8. Trang hoạt động -----------------------------------------------------------------------
-// Breadcrumb dài (> 4 cấp): giữ "Home", "…" và 2 cấp cuối.
+// ---- C8. Activity pages -----------------------------------------------------------------------
+// Long breadcrumb (> 4 levels): keep "Home", "…" and the last 2 levels.
 .moon-breadcrumb .breadcrumb:has(> .breadcrumb-item:nth-child(5)) {
     > .breadcrumb-item:not(:first-child):not(:nth-last-child(-n+2)) {
         display: none;
@@ -1203,21 +1203,21 @@ body.editing {
     }
 }
 
-// Nội dung chính thẳng hàng với thanh công cụ (bỏ lề 16px của .container-fluid trong vùng nội dung).
+// Main content aligned with the toolbar (remove the 16px padding of .container-fluid in the content area).
 #region-main [role="main"] > .container-fluid {
     padding-left: 0;
     padding-right: 0;
 }
 
-// ---- C9. Điện thoại / máy tính bảng ------------------------------------------------------------
+// ---- C9. Phones / tablets ------------------------------------------------------------
 @media (max-width: 767.98px) {
     .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
         padding-top: 40px !important;
         padding-bottom: 40px !important;
     }
 
-    // Breadcrumb chỉ giữ MỘT cấp: cấp cha của trang (cấp cuối trùng với tiêu đề ngay phía trên),
-    // ví dụ trang hoạt động hiện tên mục, trang khóa học hiện danh mục. Không cắt chữ.
+    // Breadcrumb keeps only ONE level: the page's parent (the last level repeats the title just above),
+    // e.g. activity pages show the section name, course pages the category. No truncation.
     .moon-breadcrumb .breadcrumb {
         > .breadcrumb-item:not(:nth-last-child(2)) {
             display: none !important;
@@ -1254,7 +1254,7 @@ body.editing {
 }
 
 @media (max-width: 991.98px) {
-    // Nút mục lục khoá học: chuyển xuống góc trái dưới, không che tiêu đề.
+    // Course index button: moved to the bottom left so it does not cover the title.
     .course-index-trigger {
         top: auto !important;
         bottom: 16px !important;
@@ -1267,9 +1267,9 @@ body.editing {
     }
 }
 
-// ---- C10. Chế độ tối: tên mục và tên hoạt động không gạch chân (giống chế độ sáng).
-//      Core gạch chân mọi link trong #region-main ở chế độ tối bằng selector có ID + nhiều :not(),
-//      nên cần !important; vẫn gạch chân khi rê chuột để nhận biết là link.
+// ---- C10. Dark mode: section and activity names not underlined (same as light mode).
+//      Core underlines every link in #region-main in dark mode with an ID selector + several :not(),
+//      so !important is needed; still underlined on hover so it reads as a link.
 [data-bs-theme="dark"] #region-main .course-content {
     .sectionname a,
     .course-section-header a,
@@ -1289,11 +1289,11 @@ body.editing {
 }
 
 // =============================================================================
-// 13. Rà soát đợt 3: trang con của hoạt động (P7-P12)
+// 13. Review round 3: activity sub-pages (P7-P12)
 // =============================================================================
 
-// ---- P10 (chung). Đường kẻ dưới thanh công cụ thẳng mép khung (core cho tràn ra 1.5rem mỗi bên),
-//      ô chọn cách đường kẻ 16px (bỏ lề trên/dưới thừa của các ô trong thanh).
+// ---- P10 (shared). Rule below the toolbar flush with the container (core lets it overflow 1.5rem each side),
+//      selects 16px from the rule (remove extra top/bottom margins of items in the bar).
 .tertiary-navigation.border-bottom {
     padding-top: 0 !important;
 }
@@ -1312,8 +1312,8 @@ body.editing {
         margin-bottom: 0 !important;
     }
 
-    // Một số trang (Backup, Restore...) bọc ô chọn trong .row + cột có lề trong 8px + 12px
-    // và lề dưới 16px -> ô bị thụt 20px và cách đường kẻ 33px. Bỏ lề thừa.
+    // Some pages (Backup, Restore...) wrap selects in a .row + column with 8px + 12px padding
+    // and a 16px bottom margin -> selects indented 20px and 33px from the rule. Remove the extra spacing.
     > .row {
         margin-left: 0;
         margin-right: 0;
@@ -1326,13 +1326,13 @@ body.editing {
     }
 }
 
-// ---- P12. Icon "?" canh giữa theo chiều dọc khi nằm cạnh ô nhập / nút cao 40px
+// ---- P12. "?" icon vertically centred next to 40px inputs / buttons
 #region-main .help-icon {
     display: inline-flex;
     align-items: center;
 }
 
-// ---- P7. Forum summary report: ô chọn forum -> 24px -> tiêu đề -> 16px -> Dates -> 16px -> bảng
+// ---- P7. Forum summary report: forum select -> 24px -> title -> 16px -> Dates -> 16px -> table
 .path-mod-forum-report-summary #region-main [role="main"] {
     > .singleselect {
         margin-bottom: 8px;
@@ -1350,7 +1350,7 @@ body.editing {
     }
 }
 
-// ---- P8. Permissions: hàng lọc cách bảng 16px, các ô cách nhau 12px, nút Clear là nút phụ
+// ---- P8. Permissions: filter row 16px from the table, items 12px apart, Clear is a secondary button
 #region-main .capabilitysearchui {
     gap: 12px;
     margin-bottom: 16px;
@@ -1382,7 +1382,7 @@ body.editing {
     }
 }
 
-// ---- P9. Logs: ô lọc và nút "Get these logs" cùng một hàng, cách nhau 12px, cách bảng 24px
+// ---- P9. Logs: filters and the "Get these logs" button on one row, 12px apart, 24px from the table
 .path-report-log #region-main form.logselecform {
     display: flex;
     flex-wrap: wrap;
@@ -1403,8 +1403,8 @@ body.editing {
     white-space: nowrap;
 }
 
-// Hàng "Download table data as" (dùng chung cho các bảng có nút tải xuống): canh giữa dọc,
-// thẳng mép trái, nút Download kiểu viền.
+// "Download table data as" row (shared by tables with a download button): vertically centred,
+// flush left, outline Download button.
 #region-main form.dataformatselector {
     margin: 16px 0 0 !important;
 
@@ -1438,7 +1438,7 @@ body.editing {
     }
 }
 
-// ---- P10. Backup: checkbox thẳng hàng tiêu đề; chỉ "Next" là nút chính
+// ---- P10. Backup: checkboxes aligned with titles; only "Next" is a primary button
 .path-backup #region-main form.mform {
     .col-md-9.checkbox {
         padding-left: 0;
@@ -1468,10 +1468,10 @@ body.editing {
 }
 
 // =============================================================================
-// 14. Trang Restore và các bảng file backup (R1-R6)
+// 14. Restore page and backup file tables (R1-R6)
 // =============================================================================
 
-// R1. Nút đặt ngay dưới bảng cách đường kẻ cuối bảng 16px (trước dính sát 0px).
+// R1. Buttons right below the table, 16px from its last rule (previously 0px).
 #region-main {
     table + .singlebutton,
     .table-responsive + .singlebutton,
@@ -1481,12 +1481,12 @@ body.editing {
     }
 }
 
-// R2. Bảng rỗng: ẩn hàng trắng (Moodle in một ô trống colspan) -> chỉ còn hàng tiêu đề cột.
+// R2. Empty table: hide the blank row (Moodle prints an empty colspan cell) -> only the header row remains.
 #region-main table tbody.empty > tr:only-child:has(> td:only-child:empty) {
     display: none;
 }
 
-// R3. Nút phụ ngoài form ("Manage ... backups"...): kiểu viền, chỉ nút chính dùng màu đặc.
+// R3. Secondary buttons outside forms ("Manage ... backups"...): outline style, only the primary button is solid.
 #region-main .singlebutton .btn-secondary {
     color: var(--bs-primary);
     background-color: transparent;
@@ -1505,14 +1505,14 @@ body.editing {
     border-color: rgba(255, 255, 255, .25);
 }
 
-// R4. Hàng nút không có nhãn của form: core thêm lề phải 32px làm cột nút hẹp lại và lệch
-//     trái 8px so với cột ô nhập -> bỏ để nút thẳng cột ô nhập.
+// R4. Button rows without a label in forms: core adds a 32px right margin that narrows the button column and
+//     shifts it 8px left of the input column -> remove it so buttons line up with inputs.
 .mform .fitem.femptylabel.row {
     padding-right: 0 !important;
 }
 
-// R5. Trang backup/restore: các vùng (Activity/Course/User private backup area, Restores in
-//     progress) cùng cỡ 24px; icon "?" cách chữ 8px, canh giữa theo dòng chữ.
+// R5. Backup/restore page: the areas (Activity/Course/User private backup area, Restores in
+//     progress) share a 24px size; "?" icon 8px from the text, vertically centred on the line.
 .path-backup #region-main [role="main"] > h2.mt-6 {
     font-size: 1.5rem;
 }
@@ -1523,12 +1523,12 @@ body.editing {
 }
 
 // =============================================================================
-// 15. Chế độ tối - rà soát (D1-D8)
+// 15. Dark mode - review (D1-D8)
 // =============================================================================
 
-// D1. Header dính khi cuộn: Moon chỉ đặt màu cho chế độ sáng (nền trắng) nên ở chế độ tối nền
-//     vẫn trắng, chữ menu gần như vô hình. Đặt bộ màu tối (giống scripts/moon_sticky_colors.php).
-//     html[...] có độ ưu tiên cao hơn ":root, [data-bs-theme=light]" của Moon.
+// D1. Sticky header on scroll: Moon only sets light-mode colours (white background), so in dark mode the background
+//     stays white and the menu text is nearly invisible. Set a dark palette (same as scripts/moon_sticky_colors.php).
+//     html[...] has higher specificity than Moon's ":root, [data-bs-theme=light]".
 html[data-bs-theme="dark"] {
     --mf-stick-header-bg-color: rgba(38, 38, 44, 1);
     --mf-stick-header-menu-link-color: rgba(255, 255, 255, .86);
@@ -1536,7 +1536,7 @@ html[data-bs-theme="dark"] {
     --mf-stick-header-menu-link-active-color: rgba(201, 184, 255, 1);
     --mf-stick-header-mobile-menu-icon-color: rgba(255, 255, 255, .86);
 
-    // D2. Dải menu phụ ở chế độ tối giống dải của layout admin: nền 5% trắng, kẻ 10% trắng.
+    // D2. Secondary menu band in dark mode like the admin layout band: 5% white background, 10% white rule.
     --ul-band-bg: color-mix(in srgb, #fff 5%, var(--bs-body-bg));
     --ul-band-line: color-mix(in srgb, #fff 10%, var(--bs-body-bg));
 }
@@ -1552,7 +1552,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// D3. Nút chuyển mục trước / sau trên trang Section.
+// D3. Previous / next section buttons on the Section page.
 [data-bs-theme="dark"] .section-navigation a {
     color: #c9b8ff;
     background-color: rgba(255, 255, 255, .04);
@@ -1565,7 +1565,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// D4. Nút Edit mode trên header: chữ cùng màu các icon bên cạnh; nút gạt khi tắt dùng nền mờ.
+// D4. Edit mode switch in the header: text matches the neighbouring icons; the off toggle uses a translucent background.
 [data-bs-theme="dark"] .editmode-switch-form {
     &.ul-in-header .mds-switch-label {
         color: rgba(255, 255, 255, .65);
@@ -1577,8 +1577,8 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// D5. Ngăn mục lục khóa học (course index). Moon tô màu link qua biến --mf-course-index-link-color
-//     (selector có ID, độ ưu tiên cao) -> đặt lại chính biến đó cho chế độ tối.
+// D5. Course index drawer. Moon colours links via the --mf-course-index-link-color variable
+//     (ID selector, high specificity) -> set that same variable for dark mode.
 html[data-bs-theme="dark"],
 [data-bs-theme="dark"] #moon-offcanvas-courseindex {
     --mf-course-index-link-color: rgba(255, 255, 255, .86);
@@ -1607,27 +1607,27 @@ html[data-bs-theme="dark"],
     }
 }
 
-// D6. Thanh dính đáy: cùng tông xám trung tính với menu thả xuống (core dùng bg-white = xám xanh).
+// D6. Sticky footer: same neutral grey as dropdown menus (core uses bg-white = blue-grey).
 [data-bs-theme="dark"] .stickyfooter {
     background-color: var(--ul-dark-card) !important;
     border-top-color: rgba(255, 255, 255, .08) !important;
 }
 
-// D7. Hộp thông báo khi trống.
+// D7. Empty popover.
 [data-bs-theme="dark"] .popover-region-container .empty-message {
     color: rgba(255, 255, 255, .72);
 }
 
-// D8. Chữ core gắn cứng "text-dark" trong form (vd. danh sách loại file của ô tải ảnh).
+// D8. Core text hard-coded as "text-dark" in forms (e.g. the file type list of the image upload field).
 [data-bs-theme="dark"] .mform .text-dark {
     color: var(--bs-secondary-color) !important;
 }
 
 // =============================================================================
-// 16. Tiêu đề banner cân theo chiều cao banner (B1-B3) + hộp thông tin ở chế độ tối (B4)
+// 16. Banner title balanced to the banner height (B1-B3) + info box in dark mode (B4)
 // =============================================================================
 
-// B3. Tiêu đề dài: giới hạn ~900px, xuống tối đa 2 dòng, chia dòng cân đối, giãn dòng 1.2.
+// B3. Long titles: capped at ~900px, at most 2 lines, balanced line breaks, line-height 1.2.
 .moon-breadcrumb .breadcrumb-heading {
     max-width: 900px;
     margin-left: auto !important;
@@ -1637,13 +1637,13 @@ html[data-bs-theme="dark"],
     text-wrap: balance;
 }
 
-// B1 + B2. Banner Course / Section (283px): tiêu đề 40px, cách breadcrumb 12px.
+// B1 + B2. Course / Section banner (283px): 40px title, 12px from the breadcrumb.
 body.pagelayout-course .moon-breadcrumb .breadcrumb-heading {
     font-size: 40px !important;
     margin-bottom: 12px !important;
 }
 
-// B1 + B2. Banner trang hoạt động (205px): tiêu đề 32px, cách breadcrumb 8px.
+// B1 + B2. Activity page banner (205px): 32px title, 8px from the breadcrumb.
 body.pagelayout-incourse,
 body.pagelayout-report {
     .moon-breadcrumb .breadcrumb-heading {
@@ -1666,7 +1666,7 @@ body.pagelayout-report {
 }
 
 @media (max-width: 767.98px) {
-    // Banner trên điện thoại: đệm 40px (quy tắc theo layout ở trên dùng selector mạnh hơn).
+    // Banner on phones: 40px padding (the per-layout rule above uses a stronger selector).
     body.pagelayout-course,
     body.pagelayout-incourse,
     body.pagelayout-report {
@@ -1688,8 +1688,8 @@ body.pagelayout-report {
     }
 }
 
-// B4. Hộp thông tin (alert-info) ở chế độ tối: nền trắng 6%, viền trắng 12%, vạch tím nhạt
-//     3px bên trái (nền tím 6% trước đây gần như trùng màu nền trang tối).
+// B4. Info box (alert-info) in dark mode: 6% white background, 12% white border, 3px light purple bar
+//     on the left (the previous 6% purple background was almost identical to the dark page background).
 [data-bs-theme="dark"] #region-main .alert-info {
     --bs-alert-bg: rgba(255, 255, 255, .06);
     --bs-alert-border-color: rgba(255, 255, 255, .12);
@@ -1700,11 +1700,11 @@ body.pagelayout-report {
 }
 
 // =============================================================================
-// 17. Trang cấp site (Search, Courses, Profile, Calendar, Blog, Grades overview, Badges...)
+// 17. Site-level pages (Search, Courses, Profile, Calendar, Blog, Grades overview, Badges...)
 //     S1-S5
 // =============================================================================
 
-// S1 + S2. Layout standard / mypublic / coursecategory: banner và khoảng cách giống trang Course.
+// S1 + S2. standard / mypublic / coursecategory layouts: banner and spacing like the Course page.
 body.pagelayout-standard,
 body.pagelayout-mypublic,
 body.pagelayout-coursecategory,
@@ -1719,7 +1719,7 @@ body.pagelayout-about {
         margin-bottom: 12px !important;
     }
 
-    // Nội dung cách banner 60px, cách footer 80px.
+    // Content 60px from the banner, 80px from the footer.
     .moon-component-section:has(#region-main) {
         padding-top: 60px !important;
         padding-bottom: 80px !important;
@@ -1758,7 +1758,7 @@ body.pagelayout-about {
     }
 }
 
-// S3. Thẻ khóa học + thanh danh mục ở chế độ tối (_course.scss đặt cứng nền trắng).
+// S3. Course cards + category bar in dark mode (_course.scss hard-codes a white background).
 [data-bs-theme="dark"] {
     .course_category_tree .category .info .categoryname {
         background-color: var(--ul-dark-card);
@@ -1820,7 +1820,7 @@ body.pagelayout-about {
     }
 }
 
-// S4. Thẻ bài viết blog ở chế độ tối.
+// S4. Blog entry cards in dark mode.
 [data-bs-theme="dark"] .forumpost.blog_entry {
     background-color: var(--ul-dark-card) !important;
     border: 1px solid rgba(255, 255, 255, .08);
@@ -1848,9 +1848,9 @@ body.pagelayout-about {
     }
 }
 
-// S5. Chế độ tối: core gạch chân mọi link trong vùng nội dung. Bỏ gạch chân cho link dạng giao
-//     diện (tiêu đề thẻ, tên khóa học, link điều hướng...), chỉ gạch chân khi rê chuột; vẫn giữ
-//     gạch chân cho link nằm trong đoạn văn / nội dung bài viết để nhận biết là link.
+// S5. Dark mode: core underlines every link in the content area. Remove the underline from UI links
+//     (card titles, course names, navigation links...), underline only on hover; keep the underline
+//     for links inside paragraphs / entry content so they read as links.
 [data-bs-theme="dark"] #region-main {
     a {
         text-decoration: none !important;
@@ -1865,24 +1865,24 @@ body.pagelayout-about {
         text-decoration: underline !important;
     }
 
-    // Link thao tác (Edit / Delete / Permalink...) không phải link trong văn bản.
+    // Action links (Edit / Delete / Permalink...) are not links within text.
     :is(.commands, .options, .action-menu, .actions) a:not(:hover):not(:focus-visible) {
         text-decoration: none !important;
     }
 }
 
-// S2 (tiếp). Lề thừa ở cuối/đầu nội dung của một số trang cấp site:
-// - Courses: mỗi khối thẻ khóa học có lề dưới 30px (_course.scss) -> trừ lại ở khối cuối.
-// K4: chỉ bù khi trang hiển thị lưới thẻ khóa học (dạng danh sách danh mục không có lề 30px này).
+// S2 (continued). Extra margins at the end/start of the content of some site-level pages:
+// - Courses: each course card block has a 30px bottom margin (_course.scss) -> cancel it on the last block.
+// K4: only compensate when the page shows a course card grid (the category list view has no such 30px margin).
 .path-course-index #region-main .course_category_tree:has(> .content > .card-deck:last-child) {
     margin-bottom: -30px;
 }
-// Dạng danh sách: khi danh mục cuối được mở, lưới thẻ bên trong không thêm lề dưới.
+// List view: when the last category is expanded, the card grid inside adds no bottom margin.
 .path-course-index #region-main .course_category_tree .subcategories > .category:last-child > .content :is(.courses, .card-deck):last-child {
     margin-bottom: 0 !important;
 }
 
-// - Blog: bố cục trang danh sách được viết lại ở mục 19 (BL1–BL8).
+// - Blog: the list page layout is rewritten in section 19 (BL1–BL8).
 
 .path-blog #region-main [role="main"] {
     > h2:first-of-type {
@@ -1894,7 +1894,7 @@ body.pagelayout-about {
     }
 }
 
-// - Calendar: phần tử cuối của lịch có lề dưới.
+// - Calendar: the last calendar element has a bottom margin.
 .path-calendar #region-main .maincalendar {
     > :last-child,
     > :last-child > :last-child {
@@ -1905,11 +1905,11 @@ body.pagelayout-about {
 
 
 // =====================================================================
-// 18. K1–K5: Danh sách danh mục (Courses), icon dạng ảnh ở chế độ tối
+// 18. K1–K5: Category list (Courses), image icons in dark mode
 // =====================================================================
 
-// K1 + K5: thay ảnh mũi tên đen của Moodle (t/collapsed, t/expanded) bằng mũi tên vẽ bằng CSS,
-// lấy màu theo chữ nên rõ ở cả chế độ sáng và tối, đổi màu nhấn khi rê chuột.
+// K1 + K5: replace Moodle's black arrow images (t/collapsed, t/expanded) with CSS-drawn arrows that
+// take the text colour, so they are clear in both light and dark mode, and change to the accent colour on hover.
 .course_category_tree .category.with_children > .info > .categoryname {
     position: relative;
     background-image: none !important;
@@ -1926,7 +1926,7 @@ body.pagelayout-about {
         border-right: 2px solid currentColor;
         border-bottom: 2px solid currentColor;
         opacity: .7;
-        transform: translateY(-50%) rotate(45deg);   // mở: mũi tên xuống
+        transform: translateY(-50%) rotate(45deg);   // expanded: arrow down
         transition: transform .15s ease, color .15s ease, opacity .15s ease;
     }
 
@@ -1941,10 +1941,10 @@ body.pagelayout-about {
     }
 }
 .course_category_tree .category.with_children.collapsed > .info > .categoryname::before {
-    transform: translateY(-50%) rotate(-45deg);      // đóng: mũi tên sang phải
+    transform: translateY(-50%) rotate(-45deg);      // collapsed: arrow right
 }
 
-// K4: khoảng cách các dòng danh mục.
+// K4: spacing between category rows.
 .course_category_tree .category > .info > .categoryname {
     margin: 0 !important;
 }
@@ -1958,7 +1958,7 @@ body.pagelayout-about {
 }
 
 html[data-bs-theme="dark"] {
-    // K1 + K5 (tối)
+    // K1 + K5 (dark)
     .course_category_tree .category.with_children > .info > .categoryname:hover {
         background-color: var(--ul-dark-card-hover) !important;
         box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
@@ -1968,13 +1968,13 @@ html[data-bs-theme="dark"] {
         }
     }
 
-    // K2: icon dạng ảnh của Moodle (màu đen) chưa được đổi màu -> chuyển sang sáng.
-    // Không đụng tới icon hoạt động đã có màu riêng (.activityiconcontainer).
+    // K2: Moodle image icons (black) that are not recoloured yet -> make them light.
+    // Leave activity icons that already have their own colour (.activityiconcontainer).
     #page :is(img.icon.itemicon, img.icon[src*="/t/"], img.icon[src*="/i/"]):not(.activityicon):not(.activityiconcontainer img) {
         filter: invert(1) brightness(.92) !important;
     }
 
-    // K3: mũi tên thu gọn/mở rộng danh mục điểm (Gradebook setup) và các nút icon tương tự.
+    // K3: collapse/expand arrows of grade categories (Gradebook setup) and similar icon buttons.
     #region-main .btn-icon > :is(span, .icon) > .icon,
     #region-main .btn-icon > .icon,
     #region-main .toggle-category .icon {
@@ -1987,14 +1987,14 @@ html[data-bs-theme="dark"] {
 
 
 // =====================================================================
-// 19. BL1–BL8: Trang danh sách Blog theo mẫu (thẻ gọn, nhãn ngày, phân trang)
+// 19. BL1–BL8: Blog list page following the design (compact cards, date label, pagination)
 // =====================================================================
 #page-blog-index div[role="main"] {
     --bs-gutter-y: 30px;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
-    // Core in "<br />&nbsp;&nbsp;" ở cuối danh sách -> tạo một hàng trống 26px trong flex.
-    // Ẩn chữ trần của khối, khôi phục cỡ chữ cho các phần tử con.
+    // Core prints "<br />&nbsp;&nbsp;" at the end of the list -> creates a blank 26px row in the flex layout.
+    // Hide the block's bare text and restore the font size of child elements.
     font-size: 0;
     line-height: 0;
 
@@ -2003,12 +2003,12 @@ html[data-bs-theme="dark"] {
         line-height: var(--bs-body-line-height, 1.5);
     }
 
-    // Cột chứa thẻ: kéo thẻ cao bằng nhau trong cùng hàng (BL4).
+    // Card column: cards in the same row stretch to equal height (BL4).
     > [class*="col-"] {
         display: flex;
     }
 
-    // BL6: thanh phân trang canh giữa, trên và dưới danh sách.
+    // BL6: pagination bar centred, above and below the list.
     > nav.pagination {
         width: 100%;
         margin-bottom: 0;
@@ -2055,7 +2055,7 @@ html[data-bs-theme="dark"] {
         }
     }
 
-    // BL7: nút "Add a new entry" cùng hàng với phân trang, canh phải.
+    // BL7: "Add a new entry" button on the pagination row, right-aligned.
     .addbloglink {
         position: static !important;
         top: auto !important;
@@ -2092,7 +2092,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// BL1–BL4: thẻ bài viết.
+// BL1–BL4: entry card.
 .blog-card {
     display: flex;
     flex-direction: column;
@@ -2137,7 +2137,7 @@ html[data-bs-theme="dark"] {
         transform: scale(1.04);
     }
 
-    // BL5: nút sửa / xóa dạng icon trên ảnh.
+    // BL5: icon edit / delete buttons over the image.
     .blog-card-actions {
         position: absolute;
         top: 10px;
@@ -2185,7 +2185,7 @@ html[data-bs-theme="dark"] {
         padding: 0 8px 8px;
     }
 
-    // BL2: nhãn ngày.
+    // BL2: date label.
     .blog-card-date {
         display: inline-flex;
         align-self: flex-start;
@@ -2207,7 +2207,7 @@ html[data-bs-theme="dark"] {
         }
     }
 
-    // BL3: tiêu đề tối đa 2 dòng, đoạn trích 3 dòng.
+    // BL3: title at most 2 lines, excerpt 3 lines.
     .blog-card-title {
         display: -webkit-box;
         margin: 0 0 10px;
@@ -2242,7 +2242,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// BL8: chế độ tối.
+// BL8: dark mode.
 html[data-bs-theme="dark"] {
     .blog-card {
         &:hover {
@@ -2311,11 +2311,11 @@ html[data-bs-theme="dark"] {
 
 
 // =====================================================================
-// 20. BC1–BC5: Đồng bộ thẻ Blog với thẻ khóa học
+// 20. BC1–BC5: Align Blog cards with course cards
 // =====================================================================
 
-// BC1 + BC5: tiêu đề thẻ khóa học 22px / 700 / 1.2em, tối đa 2 dòng; luôn chiếm đủ 2 dòng để
-// hàng "Learners / Lectures" và giảng viên thẳng hàng giữa các thẻ cùng hàng.
+// BC1 + BC5: course card title 22px / 700 / 1.2em, at most 2 lines; always takes 2 lines so
+// the "Learners / Lectures" row and instructor line align across cards in the same row.
 .coursebox.grid .content .summary .coursename {
     display: -webkit-box;
     overflow: hidden;
@@ -2331,7 +2331,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// BC4: ảnh thẻ khóa học phóng to nhẹ khi rê chuột (thẻ đã nhấc lên sẵn trong _course.scss).
+// BC4: course card image zooms slightly on hover (the card already lifts in _course.scss).
 .coursebox.grid .content .image {
     overflow: hidden;
     border-radius: 10px;
@@ -2344,7 +2344,7 @@ html[data-bs-theme="dark"] {
     transform: scale(1.04);
 }
 
-// BC2: khoảng cách thẻ Blog theo thẻ khóa học.
+// BC2: Blog card spacing follows course cards.
 #page-blog-index div[role="main"] {
     --bs-gutter-x: 30px;
 }
@@ -2371,7 +2371,7 @@ html[data-bs-theme="dark"] {
         padding: 0 10px 10px;
     }
 
-    // BC1: tiêu đề.
+    // BC1: title.
     .blog-card-title {
         margin-bottom: 12px;
         font-size: 22px;
@@ -2383,7 +2383,7 @@ html[data-bs-theme="dark"] {
         }
     }
 
-    // BC3: nhãn ngày theo mẫu (cùng bộ màu với nhãn Learners / Lectures).
+    // BC3: date label following the design (same colours as the Learners / Lectures labels).
     .blog-card-date {
         margin-bottom: 16px;
         padding: 4px 14px;
@@ -2426,18 +2426,18 @@ html[data-bs-theme="dark"] {
 
 
 // =====================================================================
-// 21. BD1–BD4: Khoảng cách cuối thẻ, cỡ chữ đoạn trích, tiêu đề theo màn hình
+// 21. BD1–BD4: Card bottom spacing, excerpt font size, responsive titles
 // =====================================================================
 
-// BD1: bỏ lề dưới 16px thừa hưởng từ .forumpost và lề dưới phần thân -> chữ cuối cách đáy 20px.
+// BD1: remove the extra 16px bottom margin inherited from .forumpost and the body -> last line 20px from the bottom.
 .blog-card {
     margin-bottom: 0 !important;
 
     .blog-card-body {
-        padding-bottom: 7px; // chữ cuối cách đáy thẻ 27px (20px lề thẻ + 7px)
+        padding-bottom: 7px; // last line 27px from the card bottom (20px card padding + 7px)
     }
 
-    // BD2: đoạn trích 16px, tối đa 3 dòng.
+    // BD2: 16px excerpt, at most 3 lines.
     .blog-card-excerpt {
         display: -webkit-box !important;
         font-size: 16px;
@@ -2445,8 +2445,8 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// BD4: thẻ khóa học cùng hàng cao bằng nhau; nhãn Learners/Lectures ngay dưới tiêu đề,
-// dòng giảng viên / giá luôn nằm sát đáy thẻ.
+// BD4: course cards in the same row have equal height; Learners/Lectures labels right below the title,
+// instructor / price line always at the bottom of the card.
 .course_category_tree .content :is(.courses, .card-deck) {
     align-items: stretch !important;
 }
@@ -2458,7 +2458,7 @@ html[data-bs-theme="dark"] {
         align-self: stretch !important;
     }
 
-    // Trang chủ (Featured courses): thẻ nằm trong khung slider -> cao hết khung.
+    // Homepage (Featured courses): cards sit in a slider frame -> fill the frame height.
     .course-slider-item > & {
         height: 100%;
     }
@@ -2474,7 +2474,7 @@ html[data-bs-theme="dark"] {
         margin-top: auto !important;
     }
 
-    // Trang chủ: dòng giảng viên / giá nằm bên trong .summary.
+    // Homepage: the instructor / price line is inside .summary.
     > .content > .summary:has(> .course-info-bottom) {
         display: flex;
         flex: 1 1 auto;
@@ -2491,7 +2491,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// BD3: cỡ chữ tiêu đề thẻ (Blog và khóa học) theo màn hình.
+// BD3: responsive card title size (Blog and courses).
 //   >= 1200: 22px | 992–1199: 20px | 768–991: 22px | 576–767: 18px | < 576: 22px
 @media (min-width: 992px) and (max-width: 1199.98px) {
     .coursebox.grid .content .summary .coursename,
@@ -2509,7 +2509,7 @@ html[data-bs-theme="dark"] {
 
 // =====================================================================
 // 22. AU1–AU7: Trang About Us (/local/moon/page.php?id=about)
-//     Phần tử Moon của theme: unilearn_about_{intro,testimonials,faq,instructors,pricing}
+//     The theme's Moon elements: unilearn_about_{intro,testimonials,faq,instructors,pricing}
 // =====================================================================
 $ul-ink: #3C3350;
 $ul-navy: #1f0a5c;
@@ -2517,13 +2517,13 @@ $ul-muted: #6b6880;
 $ul-line: #e6e3ee;
 $ul-soft: #F8F6FB;
 
-// AU1: banner dùng chung quy tắc S1 (đã thêm pagelayout-about); section nội dung không có lề
-// (quy tắc S1 cho .moon-component-section không áp dụng ở đây).
+// AU1: the banner shares rule S1 (pagelayout-about added); the content section has no padding
+// (rule S1 for .moon-component-section does not apply here).
 body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#region-main) {
     padding: 0 !important;
 }
 
-// Section chứa các khối: tràn hết màn hình, không lề.
+// Section holding the blocks: full screen width, no padding.
 .moon-section.ul-about-page,
 .moon-section.ul-about-page > [class*="container"],
 .moon-section.ul-about-page .moon-row,
@@ -2627,7 +2627,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     text-align: center;
 }
 
-// Hình trang trí.
+// Decorations.
 .ul-shape {
     position: absolute;
     z-index: 0;
@@ -2642,7 +2642,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
 .ul-shape--star { top: 0; left: -10px; width: 40px; fill: #ffc83d; }
 .ul-shape--triangle-mint { top: 45%; right: -30px; width: 34px; fill: #8fe3c5; }
 
-// --- AU2: Giới thiệu + số liệu ---------------------------------------
+// --- AU2: Intro + statistics ---------------------------------------
 .ul-about-intro {
     background-color: #fff;
 }
@@ -2761,7 +2761,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     font-size: 15px;
 }
 
-// --- AU3: Cảm nhận học viên -------------------------------------------
+// --- AU3: Testimonials -------------------------------------------
 .ul-about-testimonials {
     background-color: var(--bs-primary);
     background-image:
@@ -2778,7 +2778,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     }
 }
 
-// Ảnh học sinh tràn mép trái (chỉ màn >= 1400px, khi đủ chỗ trống bên trái lưới thẻ).
+// Student image overflowing the left edge (only screens >= 1400px, when there is room left of the card grid).
 .ul-about-testimonials__student {
     display: none;
 }
@@ -2794,7 +2794,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
             position: absolute;
             z-index: 2;
             bottom: 0;
-            left: calc(50% - 820px); // mép phải ảnh đè lên lưới thẻ 20px (lưới rộng 1040px)
+            left: calc(50% - 820px); // right edge of the image overlaps the card grid by 20px (grid is 1040px wide)
             display: block;
             width: 320px;
             height: auto;
@@ -2868,7 +2868,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     }
 }
 
-// --- AU4: Hỏi đáp ------------------------------------------------------
+// --- AU4: FAQ ------------------------------------------------------
 .ul-about-faq {
     background-color: $ul-soft;
 }
@@ -2935,7 +2935,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     }
 }
 
-// --- AU5: Giảng viên ----------------------------------------------------
+// --- AU5: Instructors ----------------------------------------------------
 .ul-about-instructors {
     background: linear-gradient(120deg, var(--bs-primary) 0%, #2a1683 55%, #14205e 100%);
 
@@ -3057,7 +3057,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     }
 }
 
-// --- AU6: Bảng giá --------------------------------------------------------
+// --- AU6: Pricing --------------------------------------------------------
 .ul-about-pricing {
     background-color: #fff;
 }
@@ -3177,7 +3177,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     }
 }
 
-// --- AU7: Màn hình nhỏ -------------------------------------------------
+// --- AU7: Small screens -------------------------------------------------
 @media (max-width: 1199.98px) {
     .ul-about-title { font-size: 34px; }
     .ul-about-intro__grid { gap: 40px; }
@@ -3216,7 +3216,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     .ul-plan { padding: 24px; }
 }
 
-// --- AU7: Chế độ tối ----------------------------------------------------
+// --- AU7: Dark mode ----------------------------------------------------
 html[data-bs-theme="dark"] {
     .ul-about,
     .ul-testimonial__quote p { color: rgba(255, 255, 255, .7); }
@@ -3298,8 +3298,8 @@ html[data-bs-theme="dark"] {
 
 
 // =====================================================================
-// 23. About Us: đồng bộ với các section lấy từ trang chủ
-//     (tiêu đề 48/40/36/30px, nhãn 14px, lề section, hình trang trí gốc)
+// 23. About Us: aligned with the sections taken from the homepage
+//     (titles 48/40/36/30px, 14px labels, section padding, original decorations)
 // =====================================================================
 .ul-about {
     padding: 100px 0;
@@ -3325,7 +3325,7 @@ html[data-bs-theme="dark"] {
     text-transform: capitalize;
 }
 
-// Hình trang trí: ảnh gốc của trang chủ.
+// Decorations: original homepage images.
 img.ul-shape {
     height: auto;
     fill: none;
@@ -3334,7 +3334,7 @@ img.ul-shape--star { top: 0; left: -20px; width: 72px; }
 img.ul-shape--triangle-mint { top: 45%; right: -30px; width: 60px; }
 img.ul-shape--triangle-left { top: 0; left: -40px; width: 110px; }
 
-// Hàng số liệu ngay dưới section About của trang chủ (cùng nền trắng, đường kẻ phân cách).
+// Statistics row right below the homepage About section (same white background, divider rule).
 .ul-about-statsband {
     margin-top: -48px;
     padding: 0 0 100px;
@@ -3372,16 +3372,16 @@ html[data-bs-theme="dark"] .ul-about-statsband {
     background-color: transparent;
 }
 
-// Ảnh trang trí của các section trang chủ đặt tràn ra ngoài mép (đúng thiết kế) -> cắt phần tràn
-// theo chiều ngang để không sinh thanh cuộn ngang. Không áp dụng cho section đầu trang (sticky).
+// Homepage section decorations overflow the edges (by design) -> clip the overflow
+// horizontally so no horizontal scrollbar appears. Not applied to the top section (sticky).
 body.pagelayout-about .moon-section:not(.moon-header-section) {
     overflow-x: clip;
 }
 
 
 // =====================================================================
-// 24. AB5: Chế độ tối cho 3 section lấy từ trang chủ (About, Testimonials, FAQs).
-//     Cùng ID trên trang chủ và trang About Us nên áp dụng cho cả hai trang.
+// 24. AB5: Dark mode for the 3 sections taken from the homepage (About, Testimonials, FAQs).
+//     Same IDs on the homepage and the About Us page, so this applies to both pages.
 // =====================================================================
 $ul-home-about: "#as-6605f5eacd0c8050470835";
 $ul-home-testi: "#as-660607c601414465154138";
@@ -3454,11 +3454,11 @@ html[data-bs-theme="dark"] {
 }
 
 // =====================================================================
-// 25. EF1–EF6: Hiệu ứng trang About Us (JS trong lib.php: theme_unilearn_about_page)
-//     Tôn trọng prefers-reduced-motion: không chạy hiệu ứng nào.
+// 25. EF1–EF6: About Us page effects (JS in lib.php: theme_unilearn_about_page)
+//     Respects prefers-reduced-motion: no effects run.
 // =====================================================================
 
-// EF1: hiện dần từ dưới lên khi cuộn tới (thông số giống hiệu ứng Moon của trang chủ: 700ms).
+// EF1: fade in from below on scroll (same settings as Moon's homepage effect: 700ms).
 .ul-motion .ul-reveal {
     opacity: 0;
     transform: translateY(24px);
@@ -3470,7 +3470,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// EF3: hình trang trí trôi nhẹ.
+// EF3: gently floating decorations.
 @keyframes ul-float {
     0%, 100% { transform: translateY(0) rotate(0deg); }
     50% { transform: translateY(-10px) rotate(4deg); }
@@ -3482,7 +3482,7 @@ html[data-bs-theme="dark"] {
 .ul-motion .ul-float--slow { animation-duration: 9s; }
 .ul-motion .ul-float--alt { animation-direction: reverse; }
 
-// EF4: gạch chân tự vẽ dưới "We've Got Answers!".
+// EF4: self-drawing underline under "We've Got Answers!".
 .ul-underline--draw svg path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
@@ -3493,7 +3493,7 @@ html:not(.ul-motion) .ul-underline--draw svg path {
     stroke-dashoffset: 0;
 }
 
-// EF5: rê chuột – thẻ nhận xét (trang chủ + About) và thẻ giá nhấc nhẹ như thẻ khóa học / blog.
+// EF5: hover – testimonial cards (homepage + About) and pricing cards lift slightly like course / blog cards.
 #{$ul-home-testi} .card.rounded-custom,
 .ul-plan {
     transition: transform .25s ease, box-shadow .25s ease;
@@ -3503,7 +3503,7 @@ html:not(.ul-motion) .ul-underline--draw svg path {
     }
 }
 
-// EF5: nút mạng xã hội trượt lên khi rê chuột vào ảnh giảng viên.
+// EF5: social buttons slide up when hovering an instructor photo.
 .ul-instructor__socials {
     position: absolute;
     left: 50%;
@@ -3568,7 +3568,7 @@ html:not(.ul-motion) .ul-underline--draw svg path {
     font-size: 12px;
 }
 
-// EF6: thẻ giá "Popular" nổi bật nhẹ khi xuất hiện.
+// EF6: "Popular" pricing card gently highlighted when it appears.
 .ul-plan--popular {
     transition: transform .6s cubic-bezier(.2, .7, .2, 1) .25s, box-shadow .6s ease .25s, border-color .6s ease .25s, opacity .7s ease;
 }
@@ -3605,10 +3605,10 @@ html[data-bs-theme="dark"] {
 
 
 // =====================================================================
-// 26. AT1, AF1–AF3, AO1–AO2, AP1–AP5: tinh chỉnh trang About Us theo ảnh mẫu
+// 26. AT1, AF1–AF3, AO1–AO2, AP1–AP5: About Us page refinements following the design
 // =====================================================================
 
-// AT1: tên học viên + "Student" nằm bên phải avatar (chỉ trang About Us).
+// AT1: learner name + "Student" to the right of the avatar (About Us page only).
 body.pagelayout-about #{$ul-home-testi} .card .card-body {
     display: grid;
     grid-template-columns: 70px 1fr;
@@ -3646,7 +3646,7 @@ body.pagelayout-about #{$ul-home-testi} .card .card-body {
     }
 }
 
-// AF1: nét cong dưới chữ "We've" (ảnh Path 351), hiện dần từ trái sang phải.
+// AF1: curved stroke under "We've" (Path 351 image), revealed from left to right.
 .ul-swoosh {
     position: relative;
     display: inline-block;
@@ -3671,8 +3671,8 @@ html[data-bs-theme="dark"] .ul-swoosh img {
     filter: brightness(1.9) saturate(.8);
 }
 
-// AF2 + AF3 (+ HQ2 trang chủ): FAQ – chỉ bo 4 góc ngoài của khung, không còn nét gạch dưới câu
-// hỏi khi mở; hiệu ứng mở/đóng mượt (trang About Us và trang chủ).
+// AF2 + AF3 (+ HQ2 homepage): FAQ – only the 4 outer corners of the frame are rounded, no underline below the
+// question when open; smooth open/close animation (About Us page and homepage).
 body:is(.pagelayout-about, .pagelayout-frontpage) #{$ul-home-faq} {
     .accordion-item {
         overflow: hidden;
@@ -3730,7 +3730,7 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     }
 }
 
-// AO1: hình trang trí khối Our Team định vị theo cả section (theo ảnh mẫu @1440px).
+// AO1: Our Team decorations positioned relative to the whole section (per the design @1440px).
 .ul-about-instructors > img.ul-shape--star {
     top: 110px;
     left: 120px;
@@ -3738,24 +3738,24 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
 }
 .ul-about-instructors > img.ul-shape--triangle-mint {
     top: 66%;
-    right: 12px; // nằm trong khoảng trống giữa thẻ cuối và mép màn hình (lưới thẻ rộng 1320px)
+    right: 12px; // sits in the gap between the last card and the screen edge (card grid is 1320px wide)
     width: 45px;
 }
 
-// AO2: cỡ chữ thẻ giảng viên.
+// AO2: instructor card font sizes.
 .ul-instructor__name { font-size: 20px; font-weight: 700; }
 .ul-instructor__role { font-size: 16px; }
 .ul-instructor__stars { font-size: 16px; gap: 3px; }
 .ul-instructor__rating { font-size: 18px; }
 
-// AP1: tam giác khối Pricing ngang tầm tiêu đề.
+// AP1: Pricing triangle level with the title.
 .ul-about-pricing > img.ul-shape--triangle-left {
     top: 130px;
     left: 87px;
     width: 76px;
 }
 
-// AP2: tiêu đề 2 dòng ("... And" ở dòng 1).
+// AP2: 2-line title ("... And" on line 1).
 .ul-about-pricing__title {
     max-width: none;
 
@@ -3767,7 +3767,7 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     max-width: none;
 }
 
-// AP3: cỡ chữ bảng giá.
+// AP3: pricing table font sizes.
 .ul-plan__name { font-size: 24px; }
 .ul-plan__price {
     strong { font-size: 48px; }
@@ -3778,12 +3778,12 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
 .ul-plan__features li { font-size: 16px; }
 .ul-plan__button { font-size: 16px; }
 
-// AP4: từ dòng mô tả xuống 3 bảng giá 60px.
+// AP4: 60px from the description line to the 3 pricing tables.
 .ul-about-pricing .ul-about-head {
     margin-bottom: 60px;
 }
 
-// AP5: nền section bảng giá tím xám nhạt như mẫu.
+// AP5: light purple-grey pricing section background as in the design.
 .ul-about-pricing {
     background-color: $ul-soft;
 }
@@ -3805,12 +3805,12 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
 
 // =====================================================================
 // 27. EV1–EV8: Trang Events (/local/moon/page.php?id=events)
-//     Phần tử Moon của theme: unilearn_events (Sự kiện site trong Lịch Moodle).
-//     Theo mẫu 4.1_Events: lưới 3 cột, khoảng cách 40px, thẻ trắng đệm 20px, ảnh 5:3 bo 10px,
-//     tiêu đề 22px/700, 4 dòng thông tin 15px có icon tím, nút "READ MORE" bo tròn màu tím đậm.
+//     The theme's Moon element: unilearn_events (Site events in the Moodle calendar).
+//     Following the 4.1_Events design: 3-column grid, 40px gap, white cards with 20px padding, 5:3 images with 10px radius,
+//     22px/700 title, 4 info lines of 15px with purple icons, rounded dark purple "READ MORE" button.
 // =====================================================================
 
-// EV1: khối nội dung rộng tối đa 1400px như mẫu; lưới 3 / 2 / 1 cột.
+// EV1: content block up to 1400px wide as in the design; 3 / 2 / 1 column grid.
 .ul-events {
     max-width: 1400px;
     margin-inline: auto;
@@ -3832,7 +3832,7 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     }
 }
 
-// EV2: thẻ sự kiện (cùng kiểu với thẻ Blog / khóa học).
+// EV2: event card (same style as Blog / course cards).
 .ul-event-card {
     display: flex;
     flex-direction: column;
@@ -3857,7 +3857,7 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     }
 }
 
-// EV3: ảnh 5:3, bo 10px, phóng nhẹ khi rê chuột.
+// EV3: 5:3 image, 10px radius, slight zoom on hover.
 .ul-event-media {
     display: block;
     overflow: hidden;
@@ -3884,7 +3884,7 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     padding: 0 10px 10px;
 }
 
-// EV4: tiêu đề 22px/700, tối đa 2 dòng.
+// EV4: title 22px/700, at most 2 lines.
 .ul-event-title {
     display: -webkit-box;
     overflow: hidden;
@@ -3913,7 +3913,7 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     }
 }
 
-// EV5: các dòng thông tin, icon tím canh theo dòng đầu.
+// EV5: info lines, purple icons aligned with the first line.
 .ul-event-meta {
     display: flex;
     flex-direction: column;
@@ -3951,7 +3951,7 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     }
 }
 
-// EV6: nút "READ MORE" bo tròn màu tím đậm, luôn ở đáy thẻ.
+// EV6: rounded dark purple "READ MORE" button, always at the bottom of the card.
 .ul-event-btn {
     align-self: flex-start;
     margin-top: auto;
@@ -3975,7 +3975,7 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     }
 }
 
-// EV7: phân trang (giống trang Blog), trống, liên kết quản lý cho quản trị viên.
+// EV7: pagination (like the Blog page), empty state, management link for administrators.
 .ul-events {
     > nav.pagination {
         justify-content: center;
@@ -4041,12 +4041,12 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
     }
 }
 
-// Trang Events: nội dung chính của Moodle (rỗng) không chiếm chỗ dưới lưới.
+// Events page: Moodle's (empty) main content takes no space below the grid.
 #page-local-moon-page.pagelayout-events #region-main:not(:has(.alert)) {
     display: none;
 }
 
-// EV8: chế độ tối.
+// EV8: dark mode.
 [data-bs-theme="dark"] {
     .ul-events-section {
         background-color: transparent !important;
@@ -4097,15 +4097,15 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
 }
 
 // =====================================================================
-// 28. ED1–ED10: Trang chi tiết sự kiện (/theme/unilearn/event.php?id=…) theo ảnh mẫu 4.2
-//     Layout Moon "event": hàng 1 = cột 8 (unilearn_event_detail) + cột 4 (unilearn_event_sidebar),
-//     hàng 2 = unilearn_event_related ("Other events").
+// 28. ED1–ED10: Event detail page (/theme/unilearn/event.php?id=…) following design 4.2
+//     Moon "event" layout: row 1 = 8-column (unilearn_event_detail) + 4-column (unilearn_event_sidebar),
+//     row 2 = unilearn_event_related ("Other events").
 // =====================================================================
 $ev-ink: #3C3350;
 $ev-muted: #575B65;
 $ev-line: #ECE9F2;
 
-// ED1: khoảng cách giữa 2 cột; cột phải dính khi cuộn trên màn hình lớn.
+// ED1: gap between the 2 columns; the right column is sticky on scroll on large screens.
 .ul-event-detail-section .ul-event-detail-row {
     --bs-gutter-x: 30px;
     --bs-gutter-y: 30px;
@@ -4118,7 +4118,7 @@ $ev-line: #ECE9F2;
     }
 }
 
-// Thẻ nội dung chính.
+// Main content card.
 .ul-event-detail-main,
 .ul-event-side {
     padding: 16px;
@@ -4143,7 +4143,7 @@ $ev-line: #ECE9F2;
     padding: 0 14px 14px;
 }
 
-// ED3: tiêu đề 30px/700 và dòng thông tin (nhãn 16px/400 xám, giá trị 16px/500 màu tiêu đề).
+// ED3: 30px/700 title and info line (16px/400 grey labels, 16px/500 values in the title colour).
 .ul-event-detail-title {
     margin: 0 0 14px;
     color: $ev-ink;
@@ -4179,7 +4179,7 @@ $ev-line: #ECE9F2;
     }
 }
 
-// ED4: nội dung bài (tiêu đề nhỏ 20px/700, danh sách 2 cột, ảnh bo góc).
+// ED4: entry content (20px/700 subheadings, 2-column lists, rounded images).
 .ul-event-detail-text {
     color: $ev-muted;
     font-size: 16px;
@@ -4235,7 +4235,7 @@ $ev-line: #ECE9F2;
     }
 }
 
-// ED6: dòng Share.
+// ED6: Share line.
 .ul-event-share {
     display: flex;
     align-items: center;
@@ -4280,7 +4280,7 @@ $ev-line: #ECE9F2;
     text-align: left;
 }
 
-// ED7: cột phải – bản đồ, đếm ngược, nút Join.
+// ED7: right column – map, countdown, Join button.
 .ul-event-map {
     position: relative;
     overflow: hidden;
@@ -4354,7 +4354,7 @@ $ev-line: #ECE9F2;
     }
 }
 
-// ED8: danh sách thông tin có icon, không nhãn.
+// ED8: info list with icons, no labels.
 .ul-event-facts {
     display: flex;
     flex-direction: column;
@@ -4388,7 +4388,7 @@ $ev-line: #ECE9F2;
     }
 }
 
-// ED9 + ED12A: "Other Events" – đầu mục căn trái (nhãn + tiêu đề), link "View all events" bên phải.
+// ED9 + ED12A: "Other Events" – left-aligned header (label + title), "View all events" link on the right.
 .ul-event-related {
     margin-top: 60px;
 }
@@ -4450,7 +4450,7 @@ $ev-line: #ECE9F2;
     display: none;
 }
 
-// ED10: màn hình nhỏ.
+// ED10: small screens.
 @media (max-width: 767.98px) {
     .ul-event-detail-title { font-size: 24px; }
     .ul-event-detail-text ul { columns: 1; }
@@ -4463,7 +4463,7 @@ $ev-line: #ECE9F2;
     .ul-event-detail-body { padding: 0 6px 6px; }
 }
 
-// ED10: chế độ tối.
+// ED10: dark mode.
 [data-bs-theme="dark"] {
     .ul-event-detail-main,
     .ul-event-side {
@@ -4511,10 +4511,10 @@ $ev-line: #ECE9F2;
 }
 
 // =====================================================================
-// 29. MN1: Menu chính theo thiết kế (Home | Pages ▾ | Courses ▾ | Event ▾ | Blog | Contact)
-//     Khoảng đệm mỗi mục 16px (mẫu ~21px, trước đây 25px) để đủ chỗ trong cột menu ~650px,
-//     ít bị dồn vào "More" hơn. Menu sắp bằng scripts/menu_setup.php; lỗi tô sáng nhầm nút
-//     thả xuống khi mục bị dồn vào "More" được sửa bằng JS trong theme_unilearn_moremenu_active_fix().
+// 29. MN1: Primary menu following the design (Home | Pages ▾ | Courses ▾ | Event ▾ | Blog | Contact)
+//     16px padding per item (design ~21px, previously 25px) so it fits in the ~650px menu column
+//     and fewer items move into "More". The menu is set up by scripts/menu_setup.php; the wrong dropdown
+//     highlight when items move into "More" is fixed in JS by theme_unilearn_moremenu_active_fix().
 // =====================================================================
 @media (min-width: 992px) {
     .primary-navigation .moremenu > .nav > .nav-item > .nav-link {
@@ -4524,9 +4524,9 @@ $ev-line: #ECE9F2;
 }
 
 // =====================================================================
-// 30. ED14: Banner trang Events + chi tiết sự kiện giống Blog / Courses (mục 17 S1-S2):
-//     đệm 80px (40px trên điện thoại), tiêu đề 40 / 32 / 26px.
-//     ED18B: footer ở chế độ tối dùng xám than #1F1F23 thay cho tím #1D0061.
+// 30. ED14: Events + event detail banner like Blog / Courses (section 17 S1-S2):
+//     80px padding (40px on phones), titles 40 / 32 / 26px.
+//     ED18B: dark mode footer uses charcoal #1F1F23 instead of purple #1D0061.
 // =====================================================================
 body.pagelayout-event,
 body.pagelayout-events,
@@ -4567,18 +4567,18 @@ body.pagelayout-contact {
     }
 }
 
-// Footer Moon ở chế độ tối: xem mục 34 (AD1).
+// Moon footer in dark mode: see section 34 (AD1).
 
 // =====================================================================
-// 31. CT2–CT6: Trang Contact (/local/moon/page.php?id=contact) theo ảnh mẫu 6.0
-//     Layout Moon "contact": banner | khối liên hệ (unilearn_contact_info + contact_form của Moon)
-//     | đối tác (unilearn_partners) | bản đồ (unilearn_contact_map).
+// 31. CT2–CT6: Contact page (/local/moon/page.php?id=contact) following design 6.0
+//     Moon "contact" layout: banner | contact block (unilearn_contact_info + Moon's contact_form)
+//     | partners (unilearn_partners) | map (unilearn_contact_map).
 // =====================================================================
 $ct-ink: #3C3350;
 $ct-muted: #575B65;
 $ct-line: #DDD9E3;
 
-// Nhãn viên nhỏ giống heading-meta trang chủ (nền trắng vì nền section là #F8F6FB).
+// Small pill label like the homepage heading-meta (white background because the section background is #F8F6FB).
 .ul-section-label {
     display: inline-block;
     margin-bottom: 20px;
@@ -4594,7 +4594,7 @@ $ct-line: #DDD9E3;
     text-transform: uppercase;
 }
 
-// Khối liên hệ: 2 cột canh giữa theo chiều dọc (đệm 100/80/60px đặt trong layout Moon).
+// Contact block: 2 vertically centred columns (100/80/60px padding set in the Moon layout).
 .ul-contact-section {
     .ul-contact-row {
         align-items: center;
@@ -4671,7 +4671,7 @@ a.ul-contact-value:focus-visible {
     text-decoration: underline;
 }
 
-// Form liên hệ (phần tử contact_form của Moon; SCSS của plugin không nạp vào theme nên viết ở đây).
+// Contact form (Moon's contact_form element; the plugin's SCSS is not loaded into the theme, so it is written here).
 .ul-contact-section .moon-contact-form {
     max-width: 680px;
     margin-left: auto;
@@ -4743,7 +4743,7 @@ a.ul-contact-value:focus-visible {
             cursor: progress;
         }
     }
-    // Ô bẫy bot: đưa ra ngoài màn hình (không display:none vì vài bot bỏ qua ô ẩn).
+    // Bot trap field: moved off screen (not display:none because some bots skip hidden fields).
     &__hp {
         position: absolute !important;
         left: -10000px;
@@ -4756,7 +4756,7 @@ a.ul-contact-value:focus-visible {
     }
 }
 
-// Đối tác: tiêu đề 24px in hoa, 5 thẻ trắng cao 150px.
+// Partners: 24px uppercase title, 5 white cards 150px high.
 .ul-partners-title {
     margin: 0 0 40px;
     color: $ct-ink;
@@ -4807,12 +4807,12 @@ a.ul-contact-value:focus-visible {
     }
 }
 
-// Vùng nội dung Moodle rỗng của trang Contact (chỉ hiện khi có thông báo).
+// Empty Moodle content area of the Contact page (only shown when there is a notification).
 body.pagelayout-contact #region-main:not(:has(.alert)) {
     display: none;
 }
 
-// Bản đồ rộng hết màn hình (section kiểu no-container, cao 700/500/360px): tông xám, ghim tím ở giữa.
+// Full-width map (no-container section, 700/500/360px high): grey tones, purple pin in the centre.
 .ul-contact-map {
     position: relative;
     height: 700px;
@@ -4838,7 +4838,7 @@ body.pagelayout-contact #region-main:not(:has(.alert)) {
     pointer-events: none;
 }
 
-// CT6: màn hình nhỏ.
+// CT6: small screens.
 @media (max-width: 1199.98px) {
     .ul-contact-title { font-size: 40px; }
     .ul-partners-grid { gap: 24px; }
@@ -4858,9 +4858,9 @@ body.pagelayout-contact #region-main:not(:has(.alert)) {
     .ul-contact-map { height: 360px; }
 }
 
-// CT6: chế độ tối.
+// CT6: dark mode.
 [data-bs-theme="dark"] {
-    // Nền tím nhạt #F8F6FB của layout chỉ dành cho chế độ sáng (giống .ul-events-section).
+    // The layout's light purple #F8F6FB background is for light mode only (like .ul-events-section).
     .ul-contact-section,
     .ul-contact-partners-section {
         background-color: transparent !important;
@@ -4898,7 +4898,7 @@ body.pagelayout-contact #region-main:not(:has(.alert)) {
 
         &::placeholder { color: rgba(255, 255, 255, .45); }
     }
-    // Logo đen: đảo màu thành trắng trên thẻ tối.
+    // Black logos: inverted to white on dark cards.
     .ul-partner img {
         filter: invert(1);
     }
@@ -4906,9 +4906,9 @@ body.pagelayout-contact #region-main:not(:has(.alert)) {
 }
 
 // =====================================================================
-// 32. CT10–CT11: Banner trên màn hình nhỏ (< 768px), áp dụng cho mọi trang có banner.
-//     CT10: tiêu đề và breadcrumb gần nhau hơn (khoảng chữ ~12px thay cho ~26px).
-//     CT11: breadcrumb ≤ 3 cấp hiện đủ (vd. "Home / Contact"); dài hơn giữ cách rút gọn ở C9.
+// 32. CT10–CT11: Banner on small screens (< 768px), applies to every page with a banner.
+//     CT10: title and breadcrumb closer together (~12px text gap instead of ~26px).
+//     CT11: breadcrumbs of ≤ 3 levels shown in full (e.g. "Home / Contact"); longer ones keep the C9 shortening.
 // =====================================================================
 @media (max-width: 767.98px) {
     body[class] .moon-breadcrumb .breadcrumb-heading {
@@ -4941,8 +4941,8 @@ body.pagelayout-contact #region-main:not(:has(.alert)) {
 }
 
 // =====================================================================
-// 33. CT16: Menu điện thoại (drawer): mục đang chọn chữ trắng trên nền tím. Trước đây chữ dùng
-//     --mf-offcanvas-active-link-color (#3B1693) trên nền tím #4A1BB8, tương phản ~1.2:1.
+// 33. CT16: Mobile menu (drawer): selected item in white text on purple. Previously the text used
+//     --mf-offcanvas-active-link-color (#3B1693) on purple #4A1BB8, contrast ~1.2:1.
 // =====================================================================
 .drawer-primary .list-group-item.active,
 .drawer-primary .list-group-item.active:hover,
@@ -4956,15 +4956,15 @@ body.pagelayout-contact #region-main:not(:has(.alert)) {
 }
 
 // =====================================================================
-// 34. AD1–AD10: Footer tối mọi trang, trang About Us (theo ảnh mẫu 2.1 @1920px) ở chế độ tối.
+// 34. AD1–AD10: Dark footer on every page, About Us page (per design 2.1 @1920px) in dark mode.
 // =====================================================================
 $ad-dark-band: linear-gradient(120deg, #241E37 0%, #1E1A29 55%, #1A1724 100%);
 $ad-about: "#as-6605f5eacd0c8050470835";
 $ad-testi: "#as-660607c601414465154138";
 $ad-faq: "#as-66070fe8378bcc59873633";
 
-// AD1: footer (sublayout chung) xám than ở chế độ tối. Khối bọc ngoài có mã khác nhau theo layout
-// (trang chủ, Courses...) nên chọn theo khối nội dung bên trong #as-658d62e57cb25455763614.
+// AD1: footer (shared sublayout) in charcoal in dark mode. The outer wrapper has a different ID per layout
+// (homepage, Courses...), so select it via the inner content block #as-658d62e57cb25455763614.
 html[data-bs-theme="dark"] .moon-section:has(#as-658d62e57cb25455763614):not(#as-658d62e57cb25455763614) {
     background-color: var(--ul-dark-footer) !important;
     border-top: 1px solid rgba(255, 255, 255, .06);
@@ -4978,12 +4978,12 @@ html[data-bs-theme="dark"] .moon-section:has(#as-658d62e57cb25455763614):not(#as
     }
 }
 
-// AD2: icon check danh sách phần About màu cam như mẫu (rõ ở cả nền sáng và tối).
+// AD2: About section list check icons in orange as in the design (visible on light and dark backgrounds).
 #{$ad-about} .as-list-icon > i {
     color: #F5A623 !important;
 }
 
-// AD10: dòng đầu tiêu đề "A Smarter Way To Learn" màu tím như mẫu (tím nhạt ở nền tối).
+// AD10: first line of the "A Smarter Way To Learn" title in purple as in the design (light purple on dark).
 #{$ad-about} h2.heading::first-line {
     color: var(--bs-primary);
 }
@@ -4991,7 +4991,7 @@ html[data-bs-theme="dark"] #{$ad-about} h2.heading::first-line {
     color: #c9b8ff;
 }
 
-// AD9: nút "VIEW OUR PROGRAMS" ở nền tối dùng tím chính (tím than #1D0061 gần như chìm vào nền).
+// AD9: "VIEW OUR PROGRAMS" button on dark uses the main purple (dark purple #1D0061 almost vanishes into the background).
 html[data-bs-theme="dark"] #{$ad-about} .btn-custom {
     border-color: var(--bs-primary) !important;
     background-color: var(--bs-primary) !important;
@@ -5004,7 +5004,7 @@ html[data-bs-theme="dark"] #{$ad-about} .btn-custom {
     }
 }
 
-// AD3 (A): Testimonials + giảng viên ở nền tối: tím than rất sẫm, thẻ có viền mảnh để tách nền.
+// AD3 (A): Testimonials + instructors on dark: very dark purple, cards with a thin border to stand out.
 html[data-bs-theme="dark"] {
     #{$ad-testi},
     .ul-about-instructors {
@@ -5015,13 +5015,13 @@ html[data-bs-theme="dark"] {
     .ul-instructor {
         border: 1px solid rgba(255, 255, 255, .06) !important;
     }
-    // Icon dấu ngoặc kép: tím nhạt thay cho tím đậm #4A1BB8 (tương phản ~1.8:1 trên thẻ tối).
+    // Quote icon: light purple instead of dark purple #4A1BB8 (contrast ~1.8:1 on dark cards).
     #{$ad-testi} .testimonial_icon i {
         color: #c9b8ff !important;
     }
 }
 
-// AD4: nét cong SVG dưới chữ "We" (94×13 @ chữ 48px = 1.96em), không kéo giãn.
+// AD4: SVG curved stroke under "We" (94×13 @ 48px text = 1.96em), not stretched.
 .ul-swoosh {
     color: var(--bs-primary);
 
@@ -5046,7 +5046,7 @@ html[data-bs-theme="dark"] .ul-swoosh {
     color: #c9b8ff;
 }
 
-// AD5: FAQ khi mở – câu hỏi cách câu trả lời ~20px (trước ~56px).
+// AD5: open FAQ – question ~20px from the answer (previously ~56px).
 #{$ad-faq} {
     .accordion-button {
         transition: color .25s ease, padding-bottom .3s ease;
@@ -5061,13 +5061,13 @@ html[data-bs-theme="dark"] .ul-swoosh {
     }
 }
 
-// AD6: giảng viên – tiêu đề cách thẻ 60px như Testimonials.
+// AD6: instructors – title 60px from the cards like Testimonials.
 .ul-about-instructors .ul-about-head {
     margin-bottom: 60px;
 }
 
-// AD7 + AD8: hình trang trí đúng vị trí/kích thước như mẫu @1920px, tính theo tâm màn hình;
-// tự ẩn khi khoảng trống hai bên khung nội dung (1320px) không đủ chỗ.
+// AD7 + AD8: decorations at the exact position/size of the @1920px design, relative to the screen centre;
+// hidden automatically when there is not enough room on either side of the content (1320px).
 .ul-about-instructors > img.ul-shape--star {
     display: block;
     top: 104px;
@@ -5084,7 +5084,7 @@ html[data-bs-theme="dark"] .ul-swoosh {
 .ul-about-pricing > img.ul-shape--triangle-left {
     display: block;
     top: 141px;
-    left: unquote("max(-17px, calc(50% - 875px))"); // ảnh có 33px trong suốt bên trái
+    left: unquote("max(-17px, calc(50% - 875px))"); // the image has 33px of transparency on the left
     width: 131px;
 }
 @media (max-width: 1579.98px) {
@@ -5098,7 +5098,7 @@ html[data-bs-theme="dark"] .ul-swoosh {
 }
 
 // =====================================================================
-// 35. HP1–HP14: Trang chủ theo ảnh mẫu 1.1 Homepage 1 (@1920px) + sửa lỗi chế độ tối.
+// 35. HP1–HP14: Homepage following design 1.1 Homepage 1 (@1920px) + dark mode fixes.
 // =====================================================================
 $hp-hero: "#as-660102ea62207012355371";
 $hp-video: "#as-6601f09575c1a488447397";
@@ -5110,8 +5110,8 @@ $hp-faq: "#as-66070fe8378bcc59873633";
 $hp-header: "#hs-643e8da546de6c54303899";
 $hp-card-dark: var(--ul-dark-card);
 
-// HP1: chữ nhấn màu tím + nét cong (JS theme_unilearn_frontpage_js bọc chữ). Nét cong ~94px như mẫu
-// ở mọi tiêu đề; tiêu đề hero 80px nên dùng 1.2em.
+// HP1: purple highlighted words + curved stroke (JS theme_unilearn_frontpage_js wraps the words). Stroke ~94px as in the design
+// on every heading; the hero title is 80px so it uses 1.2em.
 body.pagelayout-frontpage {
     .ul-accent {
         color: var(--bs-primary);
@@ -5124,13 +5124,13 @@ body.pagelayout-frontpage {
 html[data-bs-theme="dark"] body.pagelayout-frontpage .ul-accent {
     color: #c9b8ff;
 }
-// CTA giữ nền tím của trang (HP7 không đổi) nên chữ nhấn dùng tím nhạt để đọc được.
+// The CTA keeps the page's purple background (HP7 unchanged), so highlighted words use light purple to stay readable.
 body.pagelayout-frontpage #as-6608971b5432a419105383 :is(.ul-accent, .ul-swoosh) {
     color: #D9CCFF;
 }
 
-// HP2: logo đối tác trong thẻ nền tím nhạt 150px, bo 10px như mẫu. Ảnh logo cũ có nhiều nền
-// trong suốt phía trên nên layout kéo carousel lên 30px; thẻ mới cần cách tiêu đề ~30px.
+// HP2: partner logos in 150px light purple cards with 10px radius as in the design. The old logo images have a lot of
+// transparent space at the top, so the layout pulls the carousel up 30px; the new cards need ~30px from the title.
 #{$hp-partners} .moon-uk-image-carousel {
     margin-top: 30px !important;
 }
@@ -5146,7 +5146,7 @@ body.pagelayout-frontpage #as-6608971b5432a419105383 :is(.ul-accent, .ul-swoosh)
         border: 0 !important;
         border-radius: 10px;
         background-color: #F7F5FB;
-        // logo vuông có nhiều nền trống: cắt bớt trên/dưới để chữ logo to như mẫu
+        // square logos have a lot of empty space: crop top/bottom so the logo text is as large as in the design
         object-fit: cover;
         transition: background-color .25s ease, transform .25s ease;
     }
@@ -5157,11 +5157,11 @@ body.pagelayout-frontpage #as-6608971b5432a419105383 :is(.ul-accent, .ul-swoosh)
 }
 html[data-bs-theme="dark"] #{$hp-partners} .uk-slider-items > * .uk-card-media-top img {
     filter: invert(1);
-    // invert đảo luôn nền thẻ → đặt nền "đảo ngược" để sau khi đảo ra #262136 (--ul-dark-card).
+    // invert also inverts the card background → set an "inverted" background so it ends up as #262136 (--ul-dark-card).
     background-color: #D9DEC9;
 }
 
-// HP3: tên danh mục + "20 Courses" luôn hiện trên dải mờ tối ở đáy ảnh (trước chỉ hiện khi rê chuột).
+// HP3: category name + "20 Courses" always shown on a dark translucent band at the bottom of the image (previously only on hover).
 #{$hp-cats} .card.uk-transition-toggle {
     > .uk-position-bottom {
         opacity: 1 !important;
@@ -5189,7 +5189,7 @@ html[data-bs-theme="dark"] #{$hp-partners} .uk-slider-items > * .uk-card-media-t
     }
 }
 
-// HP4 + HP13: thẻ khoá học nổi bật (phần tử unilearn_featured_courses).
+// HP4 + HP13: featured course cards (unilearn_featured_courses element).
 .ul-featured {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5347,8 +5347,8 @@ html[data-bs-theme="dark"] {
     .ul-featured__btn:focus-visible { background-color: #5b2bd6; }
 }
 
-// HP4: hình trang trí như mẫu – zigzag hồng trái tiêu đề, sợi cong cam bên phải; ẩn khi hai bên
-// khung nội dung (1400px) không đủ chỗ.
+// HP4: decorations as in the design – pink zigzag left of the title, orange curved line on the right; hidden when there is
+// not enough room on either side of the content (1400px).
 #{$hp-featured} {
     position: relative;
     overflow: hidden;
@@ -5373,8 +5373,8 @@ html[data-bs-theme="dark"] {
     #{$hp-featured} > .ul-hp-shape { display: none; }
 }
 
-// HP5: Testimonials trang chủ giống trang About (avatar trái, tên + vai trò phải) và nền có
-// đường sóng mờ như mẫu (cả hai trang).
+// HP5: homepage Testimonials like the About page (avatar left, name + role right) and a background with
+// soft wave lines as in the design (both pages).
 body.pagelayout-frontpage #{$hp-testi} .card .card-body {
     display: grid;
     grid-template-columns: 70px 1fr;
@@ -5416,8 +5416,8 @@ body.pagelayout-frontpage #{$hp-testi} .card .card-body {
         position: absolute;
         inset: 0;
         z-index: -1;
-        // HR8: đường sóng mảnh (pix/home/waves.svg) thay cho vòng tròn CSS – trước đây mép vòng
-        // tròn tạo thành một đường gần như thẳng cắt ngang hàng thẻ.
+        // HR8: thin wave lines (pix/home/waves.svg) instead of the CSS circles – previously the circle edges
+        // formed an almost straight line cutting across the card row.
         background: url([[pix:theme_unilearn|home/waves]]) center / cover no-repeat;
         opacity: .35;
         pointer-events: none;
@@ -5427,14 +5427,14 @@ html[data-bs-theme="dark"] #{$hp-testi}::after {
     opacity: .18;
 }
 
-// HP6: FAQ trang chủ rộng 1160px như mẫu.
+// HP6: homepage FAQ 1160px wide as in the design.
 body.pagelayout-frontpage #{$hp-faq} .moon-accordion {
     max-width: 1160px;
     margin-right: auto;
     margin-left: auto;
 }
 
-// HP8: khách chưa đăng nhập – nút "SIGN IN" dạng viên thuốc tím than như mẫu (ẩn dòng chữ dài
+// HP8: guests – dark purple pill "SIGN IN" button as in the design (hides the long text
 // "You are currently using guest access").
 .usermenu .login {
     font-size: 0;
@@ -5471,7 +5471,7 @@ html[data-bs-theme="dark"] .usermenu .login a {
     background-color: var(--bs-primary);
 }
 
-// HP9: footer – email gạch chân, số điện thoại in đậm như mẫu.
+// HP9: footer – underlined email, bold phone number as in the design.
 #l-658d64d39f9a2472747351 .list-item:nth-child(2) .as-list-title {
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -5480,13 +5480,13 @@ html[data-bs-theme="dark"] .usermenu .login a {
     font-weight: 700;
 }
 
-// HP10–HP12: trang chủ ở chế độ tối.
+// HP10–HP12: homepage in dark mode.
 html[data-bs-theme="dark"] {
-    // HP10: header nền tối như các trang khác (trước là tím rất nhạt #F8F6FB).
+    // HP10: dark header like other pages (previously very light purple #F8F6FB).
     #{$hp-header} {
         background-color: var(--bs-body-bg) !important;
     }
-    // HP11: hero – tiêu đề trắng, mô tả xám sáng, ảnh sóng nền dịu lại.
+    // HP11: hero – white title, light grey description, softer background wave image.
     #{$hp-hero} {
         background-color: var(--bs-body-bg) !important;
         background-blend-mode: multiply;
@@ -5499,8 +5499,8 @@ html[data-bs-theme="dark"] {
             color: rgba(255, 255, 255, .72) !important;
         }
     }
-    // HP12: video, đối tác, danh mục – bỏ nền trắng (mô tả danh mục tự về màu chữ sáng); tiêu đề
-    // tím than #3C3350 của các mục này đổi sang trắng.
+    // HP12: video, partners, categories – remove the white background (category descriptions fall back to light text); the
+    // dark purple #3C3350 titles of these sections become white.
     #{$hp-video},
     #{$hp-partners},
     #{$hp-cats} {
@@ -5514,17 +5514,17 @@ html[data-bs-theme="dark"] {
 }
 
 // =====================================================================
-// 36. HQ1–HQ8: Bảng màu nền tối "Tím than đêm" cho toàn site + tinh chỉnh trang chủ.
+// 36. HQ1–HQ8: "Midnight purple" dark palette for the whole site + homepage refinements.
 // =====================================================================
 
-// HQ4: bảng màu tối (thay xám #3C3C3C lấy từ cài đặt Moon trong database). Đặt trên html để
-// thắng rule [data-bs-theme="dark"] Moon sinh ra; khai báo ở theme nên đi theo GitHub.
+// HQ4: dark palette (replaces the grey #3C3C3C taken from the Moon settings in the database). Set on html to
+// beat the [data-bs-theme="dark"] rule Moon generates; declared in the theme so it is versioned on GitHub.
 html[data-bs-theme="dark"] {
-    --ul-dark-footer: #110F17;      // footer, tối nhất
-    --ul-dark-bg: #17141F;          // nền trang
-    --ul-dark-alt: #1E1A29;         // nền mục xen kẽ
-    --ul-dark-card: #262136;        // thẻ
-    --ul-dark-card-hover: #302A44;  // thẻ khi rê chuột
+    --ul-dark-footer: #110F17;      // footer, darkest
+    --ul-dark-bg: #17141F;          // page background
+    --ul-dark-alt: #1E1A29;         // alternating section background
+    --ul-dark-card: #262136;        // cards
+    --ul-dark-card-hover: #302A44;  // cards on hover
     --ul-dark-border: rgba(255, 255, 255, .08);
     --ul-dark-text: #EEEBF6;
     --ul-dark-muted: #A9A3BC;
@@ -5547,11 +5547,11 @@ html[data-bs-theme="dark"] {
     --bs-link-color-rgb: 201, 184, 255;
     --bs-link-hover-color: #DDD0FF;
     --bs-link-hover-color-rgb: 221, 208, 255;
-    // Tím chính sáng hơn một bậc để nút nổi trên nền tối (#4A1BB8 → #5B2BD6).
+    // Main purple one step lighter so buttons stand out on dark (#4A1BB8 → #5B2BD6).
     --bs-primary: #5B2BD6;
     --bs-primary-rgb: 91, 43, 214;
 
-    // Biến của Moon: header, menu (trước là xanh ngọc #6ECDFC), menu điện thoại.
+    // Moon variables: header, menu (previously cyan #6ECDFC), mobile menu.
     --mf-header-bg: #17141F;
     --mf-header-link-hover-color: #C9B8FF;
     --mf-main-menu-link-hover-color: #C9B8FF;
@@ -5568,7 +5568,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// HQ8: các khối tối trang chủ dùng chung bảng màu (thẻ đối tác, FAQ, nút sáng hơn khi rê chuột).
+// HQ8: dark homepage blocks share the palette (partner cards, FAQ, lighter buttons on hover).
 html[data-bs-theme="dark"] {
     .ul-featured__card:hover {
         background-color: var(--ul-dark-card-hover);
@@ -5588,15 +5588,15 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// HQ3: nhãn nhỏ trên tiêu đề ở nền tối – cùng một kiểu nền mờ chữ sáng (trước hero, Category,
-// Our Courses vẫn là viên trắng chữ đen).
+// HQ3: small labels above titles on dark – one translucent style with light text (previously the hero, Category,
+// Our Courses labels were still white pills with black text).
 html[data-bs-theme="dark"] .moon-heading .heading-meta {
     border-color: rgba(255, 255, 255, .14) !important;
     background-color: rgba(255, 255, 255, .08) !important;
     color: rgba(255, 255, 255, .86) !important;
 }
 
-// HQ1: logo đối tác cách nhãn "CATEGORY" ~100px như mẫu (trước 10px).
+// HQ1: partner logos ~100px from the "CATEGORY" label as in the design (previously 10px).
 #{$hp-partners} {
     padding-bottom: 100px !important;
 }
@@ -5606,15 +5606,15 @@ html[data-bs-theme="dark"] .moon-heading .heading-meta {
     }
 }
 
-// HQ6: ẩn mục "Calendar" cấp cao nhất của menu chính (trùng với Event ▸ Calendar), kể cả menu
-// điện thoại; mục con trong Event vẫn giữ.
+// HQ6: hide the top-level "Calendar" item of the primary menu (duplicates Event ▸ Calendar), including the mobile
+// menu; the sub-item under Event is kept.
 nav.moremenu > ul > li:has(> a.nav-link[href*="/calendar/view.php"]),
 .drawer-primary .list-group > a.list-group-item[href*="/calendar/view.php"] {
     display: none !important;
 }
 
-// HQ8: trang quản trị ở nền tối – phần tử nội dung chính của layout admin (Moon) tô màu chữ của nền
-// sáng cho tiêu đề nhóm (#3C3350) và link (#575B65) nên gần như chìm vào nền.
+// HQ8: admin pages in dark mode – the main content element of Moon's admin layout uses light-mode text colours
+// for group headings (#3C3350) and links (#575B65), so they almost vanish into the background.
 html[data-bs-theme="dark"] #mc-64247c186d40dc91719484 .tab-content {
     h4 a {
         color: #fff;
@@ -5629,25 +5629,25 @@ html[data-bs-theme="dark"] #mc-64247c186d40dc91719484 .tab-content {
 }
 
 // =====================================================================
-// 37. HR1–HR8: nhịp màu nền tối trang chủ, sóng hero, menu xổ xuống, menu điện thoại, header < 992px.
+// 37. HR1–HR8: dark homepage background rhythm, hero waves, dropdown menu, mobile menu, header < 992px.
 // =====================================================================
 
-// HR1 + HR2: nền tối theo đúng nhịp của nền sáng – các phần nền tím nhạt (header, hero, khoá học nổi
-// bật, FAQ, CTA) dùng --ul-dark-alt; các phần nền trắng (video, đối tác, danh mục, About) dùng nền trang.
+// HR1 + HR2: dark backgrounds follow the light rhythm – the light purple parts (header, hero, featured
+// courses, FAQ, CTA) use --ul-dark-alt; the white parts (video, partners, categories, About) use the page background.
 html[data-bs-theme="dark"] body.pagelayout-frontpage {
     #{$hp-header},
     #{$hp-hero},
     #{$hp-featured},
     #{$hp-faq},
     #as-6608971b5432a419105383,
-    #ms-64247c1664bddc67130228 { // dải 27px giữa CTA và footer
+    #ms-64247c1664bddc67130228 { // 27px band between the CTA and the footer
         background-color: var(--ul-dark-alt) !important;
     }
 }
 
-// HR3: sóng nền hero ở nền tối. Ảnh sóng là các nét gần trong suốt; trước đây hoà trộn "multiply"
-// với nền tối làm nét biến mất. Hiện lại ảnh như thường và chồng thêm 2 lớp chính ảnh đó (::before,
-// ::after kế thừa nền) để nét rõ như ở nền sáng.
+// HR3: hero background waves on dark. The wave image is made of near-transparent strokes; previously "multiply" blending
+// with the dark background made them disappear. Show the image normally and stack 2 more layers of the same image (::before,
+// ::after inherit the background) so the strokes are as clear as on light.
 html[data-bs-theme="dark"] #{$hp-hero} {
     position: relative;
     isolation: isolate;
@@ -5665,8 +5665,8 @@ html[data-bs-theme="dark"] #{$hp-hero} {
     }
 }
 
-// HR4: menu xổ xuống của menu chính (desktop) – chữ tím than, rê chuột / đang chọn mới tím; khung
-// trắng có bóng đổ để tách khỏi header (nền tối: thẻ #262136 có viền mảnh).
+// HR4: primary menu dropdown (desktop) – dark purple text, purple only on hover / selected; white panel
+// with a drop shadow to separate it from the header (dark: #262136 card with a thin border).
 .primary-navigation .dropdown-menu {
     padding: 8px;
     border: 0;
@@ -5707,8 +5707,8 @@ html[data-bs-theme="dark"] .primary-navigation .dropdown-menu {
     }
 }
 
-// HR5: menu điện thoại – khung theo bảng màu (trước là xám Bootstrap), mục cấp 1 tím than / trắng ngà,
-// mục con xám, rê chuột chuyển tím; mục đang chọn giữ thanh tím chữ trắng.
+// HR5: mobile menu – panel follows the palette (previously Bootstrap grey), level-1 items dark purple / off-white,
+// sub-items grey, purple on hover; the selected item keeps the purple bar with white text.
 .drawer-primary {
     background-color: #fff !important;
 
@@ -5759,7 +5759,7 @@ html[data-bs-theme="dark"] .drawer-primary {
     }
 }
 
-// HR7: nút sáng/tối trong menu điện thoại (JS chuyển công tắc của header vào đây khi < 992px).
+// HR7: light/dark switch in the mobile menu (JS moves the header switch here below 992px).
 .ul-drawer-colormode {
     display: none;
     align-items: center;
@@ -5785,7 +5785,7 @@ html[data-bs-theme="dark"] .ul-drawer-colormode {
         display: flex;
     }
 
-    // HR6: logo chính giữa màn hình, nút menu bên trái.
+    // HR6: logo centred on screen, menu button on the left.
     .moon-header .header-wrap {
         position: relative;
     }
@@ -5796,7 +5796,7 @@ html[data-bs-theme="dark"] .ul-drawer-colormode {
         transform: translate(-50%, -50%);
     }
 
-    // HR7: góc phải chỉ giữ SIGN IN (khách) hoặc ảnh đại diện (đã đăng nhập).
+    // HR7: the right corner only keeps SIGN IN (guests) or the avatar (logged in).
     .moon-header .header-wrap > .header-right-section {
         display: flex !important;
         margin-left: auto;
@@ -5831,13 +5831,13 @@ html[data-bs-theme="dark"] .ul-drawer-colormode {
 }
 
 // =====================================================================
-// 38. HC1–HC4: trang Contact + khoảng cách banner thống nhất.
+// 38. HC1–HC4: Contact page + consistent banner spacing.
 // =====================================================================
 
-// HC2 (phương án B): mọi trang có banner, nội dung bắt đầu cách banner 80px (desktop), 60px (tablet),
-// 48px (điện thoại). Thay cho các giá trị riêng lẻ trước đây (60–120px). :not(#ul-banner-gap) chỉ để
-// tăng độ ưu tiên hơn các rule cũ dạng "body.pagelayout-x .moon-component-section:has(#region-main)".
-// Trừ trang có dải menu khoá học (Course, Participants…): dải menu nằm sát banner như trước.
+// HC2 (option B): on every page with a banner, content starts 80px below it (desktop), 60px (tablet),
+// 48px (phone). Replaces the previous one-off values (60–120px). :not(#ul-banner-gap) only serves to
+// raise specificity above the older "body.pagelayout-x .moon-component-section:has(#region-main)" rules.
+// Except pages with the course menu band (Course, Participants…): the band stays flush with the banner as before.
 html body .moon-section:has(.moon-breadcrumb) + .moon-section:not(#ul-banner-gap, :has(.moon-menu > .secondary-navigation)) {
     padding-top: 80px !important;
 }
@@ -5852,20 +5852,20 @@ html body .moon-section:has(.moon-breadcrumb) + .moon-section:not(#ul-banner-gap
     }
 }
 @media (max-width: 767.98px) {
-    // Thanh công cụ (Courses, Search…) có đệm trên 10px trên điện thoại, làm nội dung cách banner 59px.
+    // The toolbar (Courses, Search…) has 10px top padding on phones, putting the content 59px below the banner.
     html body .moon-section:has(.moon-breadcrumb) + .moon-section .tertiary-navigation {
         padding-top: 0 !important;
     }
 }
 
-// HC1b: bản đồ xám không dùng filter trên iframe. Bản đồ Google là iframe khác tên miền; trên Edge/Chrome
-// (thấy rõ ở chế độ Responsive của DevTools) filter đặt lên loại iframe này làm bản đồ vẽ sai tỉ lệ, chỉ phủ
-// 1/4 khung ở góc trên trái. Màu xám (và đảo màu ở nền tối) lấy từ lớp phủ hoà trộn phía trên bản đồ.
+// HC1b: grey map without a filter on the iframe. The Google map is a cross-origin iframe; in Edge/Chrome
+// (clearly visible in DevTools Responsive mode) a filter on this kind of iframe makes the map render at the wrong scale,
+// covering only 1/4 of the frame at the top left. The grey (and the inversion on dark) comes from a blend overlay above the map.
 .ul-contact-map,
 .ul-event-map {
     isolation: isolate;
 
-    // Lớp trắng chế độ "saturation": lấy độ bão hoà 0 của lớp phủ, giữ sáng/tối của bản đồ → bản đồ xám.
+    // White "saturation" layer: takes the overlay's zero saturation and keeps the map's lightness → grey map.
     &::before {
         content: "";
         position: absolute;
@@ -5881,7 +5881,7 @@ html body .moon-section:has(.moon-breadcrumb) + .moon-section:not(#ul-banner-gap
     z-index: 2;
 }
 html[data-bs-theme="dark"] {
-    // Nền tối: đảo màu bản đồ bằng lớp "difference" (thay cho filter invert()).
+    // Dark background: invert the map colours with a "difference" layer (instead of filter invert()).
     .ul-contact-map::after,
     .ul-event-map::after {
         content: "";
