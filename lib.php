@@ -30,40 +30,6 @@ use local_moon\library\helper\utilities;
 use local_moon\library\helper\media;
 
 /**
- * Returns the SCSS content used by the moon theme.
- *
- * @param theme_config $theme
- * @return string
- */
-/**
- * Moon colour SCSS variables, ALWAYS taking the light-mode values.
- *
- * utilities::get_moon_scss_variables() picks light/dark values from the cookie of whoever
- * is viewing a page when the CSS cache is rebuilt. The CSS is shared by everyone, so purging caches
- * while in dark mode freezes dark colours for the whole site (e.g. the primary colour turns cyan).
- * Dark mode is handled at runtime with CSS variables (data-bs-theme="dark"), so compiling against
- * light mode is correct and stable.
- *
- * @return string
- */
-function theme_unilearn_get_moon_scss_variables(): string {
-    $template = \local_moon\library\framework::get_theme();
-    $variables = $template->get_theme_variables();
-    $content = '';
-    foreach ((array)$variables as $key => $variable) {
-        $result = json_decode((string)$variable);
-        if (json_last_error() === JSON_ERROR_NONE) {
-            if (is_object($result) && !empty($result->light)) {
-                $content .= '$' . $key . ': ' . $result->light . ' !default;';
-            }
-        } else {
-            $content .= '$' . $key . ': ' . $variable . ' !default;';
-        }
-    }
-    return $content;
-}
-
-/**
  * Page initialisation (Moodle calls theme_<name>_page_init for every page).
  *
  * Moon layouts do not load theme_boost/loader like Boost layouts do, so Boost's JS features
@@ -977,20 +943,19 @@ function theme_unilearn_usermenu_email(moodle_page $page): void {
     $page->requires->js_init_code($js, true);
 }
 
+/**
+ * Main SCSS of the theme.
+ *
+ * @param theme_config $theme The theme being compiled.
+ * @return string
+ */
 function theme_unilearn_get_main_scss_content($theme) {
     global $CFG;
-    $scss = theme_unilearn_get_moon_scss_variables();
-    $scss .= file_get_contents($CFG->dirroot . '/theme/moon/scss/style.scss');
 
-    $version = $CFG->branch;
-    if(isset($version)){
-        if ($version >= 500) {
-            $scss .= '@import "utility";';
-        }else{
-            $scss .= '@import "utility4x";';
-        }
-    }
-
+    // MK1: Moon variables (light values), UniLearn design tokens, Moon styles and the Moon Kit come from
+    // local_moon; the theme only adds its own styles.
+    $tokens = file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_tokens.scss');
+    $scss = \local_moon\library\helper\scss::get_main_scss($theme, $tokens);
     $scss .= file_get_contents($CFG->dirroot . '/theme/unilearn/scss/style.scss');
 
     return $scss;

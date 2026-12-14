@@ -1,0 +1,32 @@
+// UniLearn design tokens for the Moon Kit (local/moon/scss/kit/_tokens.scss).
+// Read before Bootstrap, Moon and the kit by \local_moon\library\helper\scss::get_main_scss().
+// Plain values only: Bootstrap variables are not defined yet at this point.
+
+// Light mode.
+$moon-brand: #5b2bd6;
+$moon-brand-hover: #6d41e6;
+$moon-brand-strong: #1d0061;
+$moon-brand-soft: #f3efff;
+$moon-accent: #c9b8ff;
+$moon-heading: #18171c;
+$moon-ink: #3c3350;
+$moon-muted: #77708a;
+$moon-surface: #fff;
+$moon-surface-alt: #f8f6fb;
+$moon-border: #ece8f4;
+$moon-success: #15803d;
+$moon-radius: 12px;
+$moon-radius-sm: 8px;
+$moon-shadow: 0 16px 40px rgba(29, 0, 97, .12);
+
+// Dark mode ("Midnight purple", HQ1).
+$moon-dark-bg: #17141f;
+$moon-dark-alt: #1e1a29;
+$moon-dark-card: #262136;
+$moon-dark-footer: #110f17;
+$moon-dark-border: rgba(255, 255, 255, .08);
+$moon-dark-ink: rgba(255, 255, 255, .85);
+$moon-dark-muted: rgba(255, 255, 255, .6);
+$moon-dark-accent: #c9b8ff;
+$moon-dark-success: #4ade80;
+$moon-dark-shadow: 0 16px 40px rgba(0, 0, 0, .45);
