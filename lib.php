@@ -1,0 +1,841 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+//
+
+/**
+ * Theme library functions for theme_unilearn.
+ *
+ * @package   theme_unilearn
+ * @author    Moon Framework Team https://moonframe.work
+ * @copyright Copyright (C) 2026 MoonFrame.work.
+ * @license https://www.gnu.org/licenses/gpl-3.0.html GNU/GPLv3 or Later
+ */
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalNotNeeded
+defined('MOODLE_INTERNAL') || die();
+
+use local_moon\library\helper\utilities;
+use local_moon\library\helper\media;
+
+/**
+ * Returns the SCSS content used by the moon theme.
+ *
+ * @param theme_config $theme
+ * @return string
+ */
+/**
+ * Biến SCSS màu của Moon, LUÔN lấy giá trị chế độ sáng.
+ *
+ * utilities::get_moon_scss_variables() chọn giá trị sáng/tối theo cookie của người đang
+ * xem trang lúc cache CSS được dựng lại. CSS lại dùng chung cho mọi người, nên nếu xoá cache
+ * khi đang ở chế độ tối, toàn site bị đóng cứng màu tối (vd. màu chủ đạo thành xanh lơ).
+ * Chế độ tối được xử lý lúc chạy bằng biến CSS (data-bs-theme="dark"), nên biên dịch cố định
+ * theo chế độ sáng là đúng và ổn định.
+ *
+ * @return string
+ */
+function theme_unilearn_get_moon_scss_variables(): string {
+    $template = \local_moon\library\framework::get_theme();
+    $variables = $template->get_theme_variables();
+    $content = '';
+    foreach ((array)$variables as $key => $variable) {
+        $result = json_decode((string)$variable);
+        if (json_last_error() === JSON_ERROR_NONE) {
+            if (is_object($result) && !empty($result->light)) {
+                $content .= '$' . $key . ': ' . $result->light . ' !default;';
+            }
+        } else {
+            $content .= '$' . $key . ': ' . $variable . ' !default;';
+        }
+    }
+    return $content;
+}
+
+/**
+ * Khởi tạo trang (Moodle gọi theme_<tên>_page_init cho mọi trang).
+ *
+ * Layout của Moon không nạp theme_boost/loader như layout của Boost, nên các tính năng JS
+ * của Boost không chạy: chọn mục trong menu dạng combobox (vd. "Enrolled users" ->
+ * "Enrolment methods"), popover của icon trợ giúp "?", tooltip, nhớ tab đang mở.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_page_init(moodle_page $page) {
+    $page->requires->js_amd_inline("require(['theme_boost/loader']);");
+    theme_unilearn_use_admin_layout_for_course_pages($page);
+    theme_unilearn_section_page_secondary_nav($page);
+    theme_unilearn_editmode_switch_in_header($page);
+    theme_unilearn_blog_page_size($page);
+    theme_unilearn_about_page($page);
+    theme_unilearn_events_page($page);
+    theme_unilearn_contact_page($page);
+    theme_unilearn_event_detail_menu($page);
+    theme_unilearn_moremenu_active_fix($page);
+    theme_unilearn_header_tweaks($page);
+    theme_unilearn_frontpage($page);
+}
+
+/**
+ * HP8 + HP14: chỉnh header dùng chung mọi trang.
+ *
+ * - HP8: khách chưa đăng nhập thấy nút "SIGN IN" (CSS mục 35 vẽ nút, JS đổi chữ "Log in").
+ * - HR7: dưới 992px công tắc sáng/tối chuyển vào cuối menu điện thoại.
+ * - HP14 + HQ5: core/moremenu chỉ tính chỗ cho menu chính khi tải trang / đổi cỡ cửa sổ, nên mục
+ *   cuối ("Contact") rơi xuống dòng 2 khi font web tải chậm hoặc khi header chuyển sang dạng dính.
+ *   Phát lại sự kiện resize khi font sẵn sàng, khi khung menu đổi độ rộng hoặc menu bị xuống dòng
+ *   để core tính lại (mục thừa vào "More").
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_header_tweaks(moodle_page $page): void {
+    $signin = json_encode(get_string('home_signin', 'theme_unilearn'));
+    $colormode = json_encode(get_string('drawer_colormode', 'theme_unilearn'));
+    $page->requires->js_init_code(<<<JS
+(function() {
+    document.querySelectorAll('.usermenu .login a').forEach(function(a) {
+        a.textContent = {$signin};
+    });
+    // HR7: dưới 992px phần phải header bị ẩn nên đưa công tắc sáng/tối của Moon vào cuối menu điện
+    // thoại (chuyển chính phần tử, không nhân bản, để giữ nguyên xử lý của Moon); >= 992px trả về chỗ cũ.
+    var mode = document.querySelector('#usernavigation .moon-color-mode');
+    var drawer = document.querySelector('.drawer-primary .drawercontent');
+    if (mode && drawer && window.matchMedia) {
+        var home = mode.parentNode;
+        var next = mode.nextSibling;
+        var row = document.createElement('div');
+        row.className = 'ul-drawer-colormode';
+        var label = document.createElement('span');
+        label.textContent = {$colormode};
+        row.appendChild(label);
+        row.addEventListener('click', function(e) {
+            var input = mode.querySelector('input');
+            if (input && !mode.contains(e.target)) {
+                input.click();
+            }
+        });
+        drawer.appendChild(row);
+        var mq = window.matchMedia('(max-width: 991.98px)');
+        var place = function() {
+            if (mq.matches) {
+                row.appendChild(mode);
+            } else if (mode.parentNode !== home) {
+                home.insertBefore(mode, next);
+            }
+        };
+        if (mq.addEventListener) {
+            mq.addEventListener('change', place);
+        } else {
+            mq.addListener(place);
+        }
+        place();
+    }
+    var timer = null;
+    var relayout = function() {
+        clearTimeout(timer);
+        timer = setTimeout(function() {
+            window.dispatchEvent(new Event('resize'));
+        }, 80);
+    };
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(relayout);
+    }
+    window.addEventListener('load', relayout);
+    // HQ5: khi cuộn, header chuyển sang dạng dính và khung menu đổi độ rộng mà cửa sổ không đổi
+    // kích thước, nên core không tính lại. Theo dõi độ rộng khung chứa menu để tính lại.
+    if ('ResizeObserver' in window) {
+        document.querySelectorAll('nav.moremenu').forEach(function(menu) {
+            var box = menu.closest('.primary-navigation') || menu.parentElement;
+            var last = 0;
+            new ResizeObserver(function(entries) {
+                var w = Math.round(entries[0].contentRect.width);
+                if (Math.abs(w - last) > 1) {
+                    last = w;
+                    relayout();
+                }
+            }).observe(box.parentElement || box);
+        });
+        // Menu xuống dòng (cao hơn một hàng) cũng là tín hiệu cần tính lại.
+        document.querySelectorAll('nav.moremenu > ul').forEach(function(ul) {
+            new ResizeObserver(function() {
+                var first = ul.firstElementChild;
+                if (first && ul.offsetHeight > first.offsetHeight * 1.5) {
+                    relayout();
+                }
+            }).observe(ul);
+        });
+    }
+})();
+JS
+    , true);
+}
+
+/**
+ * HP1 + HP4: trang chủ – chữ nhấn màu tím có nét cong như mẫu, hình trang trí phần khoá học.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_frontpage(moodle_page $page): void {
+    if ($page->pagetype !== 'site-index') {
+        return;
+    }
+    $page->requires->js_init_code(theme_unilearn_frontpage_js(), true);
+}
+
+/**
+ * JS trang chủ (xem theme_unilearn_frontpage).
+ *
+ * @return string
+ */
+function theme_unilearn_frontpage_js(): string {
+    return <<<'JS'
+(function() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var makeSvg = function(viewBox, paths, cls) {
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', viewBox);
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        if (cls) {
+            svg.setAttribute('class', cls);
+        }
+        paths.forEach(function(p) {
+            var path = document.createElementNS(ns, 'path');
+            path.setAttribute('d', p.d);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', p.stroke || 'currentColor');
+            path.setAttribute('stroke-width', p.width || '3');
+            path.setAttribute('stroke-linecap', 'round');
+            path.setAttribute('stroke-linejoin', p.join || 'round');
+            svg.appendChild(path);
+        });
+        return svg;
+    };
+
+    // HP1: [mục, cụm chữ nhấn, chữ có nét cong] – so khớp không phân biệt hoa thường.
+    var accents = [
+        ['#as-660102ea62207012355371', 'skills', 'skills'],
+        ['#as-660256e537a4241201385', 'Categories', 'Categories'],
+        ['#as-6605c9023d829878765191', 'Courses', 'Courses'],
+        ['#as-66070fe8378bcc59873633', "We've Got Answers!", "We've"],
+        ['#as-6608971b5432a419105383', 'Start Learning', 'Start']
+    ];
+    accents.forEach(function(a) {
+        var h = document.querySelector(a[0] + ' .heading');
+        if (!h || h.querySelector('.ul-accent')) {
+            return;
+        }
+        var walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+            var at = node.nodeValue.toLowerCase().lastIndexOf(a[1].toLowerCase());
+            if (at === -1) {
+                continue;
+            }
+            var phrase = node.nodeValue.substr(at, a[1].length);
+            var after = node.splitText(at);
+            after.nodeValue = after.nodeValue.substr(a[1].length);
+            var accent = document.createElement('span');
+            accent.className = 'ul-accent';
+            var word = document.createElement('span');
+            word.className = 'ul-swoosh';
+            word.textContent = phrase.substr(0, a[2].length);
+            word.appendChild(makeSvg('0 0 94 13', [{d: 'M2 9.5C24 6.6 50 3.2 92 2'}]));
+            accent.appendChild(word);
+            accent.appendChild(document.createTextNode(phrase.substr(a[2].length)));
+            node.parentNode.insertBefore(accent, after);
+            break;
+        }
+    });
+
+    // HP4: zigzag hồng bên trái tiêu đề, sợi cong cam bên phải lưới khoá học.
+    var featured = document.getElementById('as-6605c9023d829878765191');
+    if (featured && !featured.querySelector(':scope > .ul-hp-shape')) {
+        var zig = 'M4 92v-10h12v-12h12v-12h12v-12h12v-12h12v-12h12v-12';
+        featured.appendChild(makeSvg('0 0 112 98', [
+            {d: zig, stroke: '#FF9FBC', width: '5', join: 'miter'},
+            {d: 'M26 96v-10h12v-12h12v-12h12v-12h12v-12h12v-12h12v-12', stroke: '#FF9FBC', width: '5', join: 'miter'}
+        ], 'ul-hp-shape ul-hp-shape--zigzag'));
+        featured.appendChild(makeSvg('0 0 28 84', [
+            {d: 'M15 3c-14 8 12 16-1 26s12 16-1 26 12 16-1 26', stroke: '#FFA54F', width: '6'}
+        ], 'ul-hp-shape ul-hp-shape--squiggle'));
+    }
+
+    // Nét cong hiện dần (dùng chung hiệu ứng .ul-motion của trang About).
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var swooshes = document.querySelectorAll('.ul-swoosh');
+    if (reduce || !('IntersectionObserver' in window)) {
+        return;
+    }
+    document.documentElement.classList.add('ul-motion');
+    var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+            }
+        });
+    }, {threshold: .6});
+    swooshes.forEach(function(s) {
+        io.observe(s);
+    });
+})();
+JS;
+}
+
+/**
+ * Sửa lỗi tô sáng nhầm mục menu chính (lỗi của core/moremenu).
+ *
+ * Khi menu không đủ chỗ, Moodle dồn bớt mục vào nút "More". Nếu mục đang xem bị dồn vào đó,
+ * core muốn tô sáng nút "More" nhưng lại chọn nhầm nút thả xuống ĐẦU TIÊN của menu
+ * (menu.querySelector('[data-bs-toggle="dropdown"]')), vd. "Home ▾" / "Pages ▾". Đoạn JS này
+ * tính lại sau mỗi lần menu thay đổi: nút thả xuống chỉ sáng khi trong nó có mục đang xem.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_moremenu_active_fix(moodle_page $page): void {
+    $page->requires->js_amd_inline(<<<'JS'
+(function() {
+    var sel = '[data-bs-toggle="dropdown"]';
+    var isCurrent = function(root) {
+        return !!root.querySelector('.dropdown-item.active, .dropdown-item[aria-current="true"],' +
+            ' .nav-link.active, [data-region="moredropdown"] [aria-current="true"]');
+    };
+    var fix = function(menu) {
+        var nav = menu.querySelector(':scope > ul');
+        if (!nav) {
+            return;
+        }
+        Array.prototype.forEach.call(nav.children, function(li) {
+            if (!li.classList.contains('dropdown')) {
+                return;
+            }
+            var toggle = li.querySelector(':scope > ' + sel);
+            var menuel = li.querySelector(':scope > .dropdown-menu');
+            if (!toggle || !menuel) {
+                return;
+            }
+            var on = isCurrent(menuel);
+            toggle.classList.toggle('active', on);
+            if (on) {
+                toggle.setAttribute('aria-current', 'true');
+            } else {
+                toggle.removeAttribute('aria-current');
+            }
+        });
+    };
+    var init = function() {
+        document.querySelectorAll('nav.moremenu').forEach(function(menu) {
+            fix(menu);
+            new MutationObserver(function() {
+                fix(menu);
+            }).observe(menu, {childList: true, subtree: true});
+        });
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+    window.addEventListener('load', function() {
+        document.querySelectorAll('nav.moremenu').forEach(fix);
+    });
+})();
+JS
+    );
+}
+
+/**
+ * Trang Events (/local/moon/page.php?id=events): breadcrumb "Home / Events" và
+ * không tô sáng mục "Home" của menu chính (giống trang About Us).
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_events_page(moodle_page $page) {
+    if ($page->pagetype !== 'local-moon-page' || optional_param('id', '', PARAM_ALPHANUMEXT) !== 'events') {
+        return;
+    }
+    $page->navbar->add(get_string('events_page_title', 'theme_unilearn'));
+    $page->set_primary_active_tab('events');
+}
+
+/**
+ * CT3. Trang Contact (/local/moon/page.php?id=contact): breadcrumb "Home / Contact" và không tô sáng
+ * mục "Home" (mục "Contact" của menu trỏ đúng URL này nên core tự tô sáng nó).
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_contact_page(moodle_page $page) {
+    if ($page->pagetype !== 'local-moon-page' || optional_param('id', '', PARAM_ALPHANUMEXT) !== 'contact') {
+        return;
+    }
+    $page->navbar->add(get_string('contact_page_title', 'theme_unilearn'));
+    $page->set_primary_active_tab('contact');
+}
+
+/**
+ * ED19. Trang chi tiết sự kiện (/theme/unilearn/event.php): tô sáng mục "Event" của menu chính.
+ *
+ * Mục "Events" nằm trong menu thả xuống "Event" và core chỉ tô sáng khi URL trùng hệt
+ * (/local/moon/page.php?id=events), nên ở trang chi tiết không mục nào khớp và core tô sáng "Home".
+ * Đánh dấu mục "Events" là trang hiện tại (menu ngang + menu điện thoại) và bỏ tô sáng "Home";
+ * theme_unilearn_moremenu_active_fix() sau đó tô sáng nút "Event" chứa nó.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_event_detail_menu(moodle_page $page): void {
+    if ($page->pagetype !== 'theme-unilearn-event') {
+        return;
+    }
+    $page->requires->js_amd_inline(<<<'JS'
+(function() {
+    var mark = function() {
+        var items = document.querySelectorAll('a[href*="/local/moon/page.php?id=events"]');
+        if (!items.length) {
+            return;
+        }
+        document.querySelectorAll('nav.moremenu .nav-link.active, .drawer-primary .list-group-item.active, ' +
+            '#theme_boost-drawers-primary .list-group-item.active').forEach(function(a) {
+            if (a.getAttribute('href') && a.getAttribute('href').indexOf('page.php?id=events') === -1) {
+                a.classList.remove('active');
+                a.removeAttribute('aria-current');
+            }
+        });
+        items.forEach(function(a) {
+            if (a.closest('nav.moremenu, .drawer-primary, #theme_boost-drawers-primary')) {
+                a.classList.add('active');
+                a.setAttribute('aria-current', 'true');
+            }
+        });
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mark);
+    } else {
+        mark();
+    }
+})();
+JS
+    );
+}
+
+/**
+ * AU1/AU8. Trang About Us (/local/moon/page.php?id=about): breadcrumb "Home / About Us" và
+ * không tô sáng mục "Home" của menu chính.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_about_page(moodle_page $page) {
+    if ($page->pagetype !== 'local-moon-page' || optional_param('id', '', PARAM_ALPHANUMEXT) !== 'about') {
+        return;
+    }
+    $page->navbar->add(get_string('about_page_title', 'theme_unilearn'));
+    $page->set_primary_active_tab('about');
+    $page->requires->js_init_code(theme_unilearn_about_motion_js(), true);
+}
+
+/**
+ * EF1–EF6. Hiệu ứng trang About Us: hiện dần khi cuộn, số đếm, hình trang trí trôi nhẹ,
+ * gạch chân tự vẽ, thẻ giá Popular nổi bật. Không chạy khi người dùng bật "giảm chuyển động".
+ *
+ * @return string
+ */
+function theme_unilearn_about_motion_js(): string {
+    return <<<'JS'
+(function() {
+    var root = document.documentElement;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var canObserve = 'IntersectionObserver' in window;
+
+    // EF4 / AF1 / AD4: "We've Got Answers!" màu tím, nét cong dưới chữ "We" như mẫu.
+    var key = "We've Got Answers!";
+    document.querySelectorAll('.moon-section h2.heading').forEach(function(h) {
+        if (h.querySelector('.ul-swoosh') || h.textContent.indexOf(key) === -1) {
+            return;
+        }
+        h.textContent = h.textContent.replace(key, '');
+        var accent = document.createElement('span');
+        accent.className = 'ul-accent';
+        var word = document.createElement('span');
+        word.className = 'ul-swoosh';
+        word.textContent = "We've";
+        // AD4: nét cong vẽ bằng SVG (luôn sắc nét), chỉ dưới chữ "We" như mẫu (theo hình Path 351).
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 94 13');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        var path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M2 9.5C24 6.6 50 3.2 92 2');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '3');
+        path.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(path);
+        word.appendChild(svg);
+        accent.appendChild(word);
+        accent.appendChild(document.createTextNode(key.replace("We've", '')));
+        h.appendChild(accent);
+    });
+
+    if (reduce || !canObserve) {
+        return;
+    }
+    root.classList.add('ul-motion');
+
+    // EF1: đánh dấu các phần tử hiện dần (khối của theme; section trang chủ đã có hiệu ứng Moon).
+    var groups = [
+        ['.ul-about-stat', 100],
+        ['.ul-about-instructors .ul-about-head', 0],
+        ['.ul-instructor', 100],
+        ['.ul-about-pricing .ul-about-head', 0],
+        ['.ul-plan', 100]
+    ];
+    var targets = [];
+    groups.forEach(function(g) {
+        document.querySelectorAll(g[0]).forEach(function(el, i) {
+            el.classList.add('ul-reveal');
+            el.style.transitionDelay = (i * g[1]) + 'ms';
+            targets.push(el);
+        });
+    });
+
+    // EF3: hình trang trí trôi nhẹ (ảnh của theme + ảnh trang trí trong section trang chủ).
+    var shapeRe = /(Ellipse|Wave|Group%20(6787|5358)|Group (6787|5358)|Triangular|star\.png|Sun\.png|shape-)/;
+    var n = 0;
+    document.querySelectorAll('img.ul-shape, .moon-section .moon-image img').forEach(function(img) {
+        if (!shapeRe.test(img.getAttribute('src') || '')) {
+            return;
+        }
+        img.classList.add('ul-float');
+        if (n % 2) { img.classList.add('ul-float--alt'); }
+        if (n % 3 === 2) { img.classList.add('ul-float--slow'); }
+        img.style.animationDelay = (-1.3 * n) + 's';
+        n++;
+    });
+
+    // EF2: số liệu tự đếm lên.
+    function countUp(el) {
+        var raw = el.getAttribute('data-ul-count') || el.textContent;
+        var m = raw.match(/^(\D*)([\d.,]+)(.*)$/);
+        if (!m) { return; }
+        var target = parseFloat(m[2].replace(/,/g, ''));
+        var decimals = (m[2].split('.')[1] || '').length;
+        var start = null, duration = 1400;
+        function frame(t) {
+            if (start === null) { start = t; }
+            var p = Math.min((t - start) / duration, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = m[1] + (target * eased).toFixed(decimals) + m[3];
+            if (p < 1) { requestAnimationFrame(frame); } else { el.textContent = raw; }
+        }
+        requestAnimationFrame(frame);
+    }
+    var counters = document.querySelectorAll('[data-ul-count]');
+    counters.forEach(function(el) {
+        var raw = el.getAttribute('data-ul-count');
+        var m = raw.match(/^(\D*)([\d.,]+)(.*)$/);
+        if (m) { el.textContent = m[1] + (0).toFixed((m[2].split('.')[1] || '').length) + m[3]; }
+    });
+
+    var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (!e.isIntersecting) { return; }
+            var el = e.target;
+            el.classList.add('is-in');
+            if (el.hasAttribute('data-ul-count')) { countUp(el); }
+            io.unobserve(el);
+        });
+    }, {threshold: 0.15, rootMargin: '0px 0px -40px 0px'});
+
+    targets.forEach(function(el) { io.observe(el); });
+    counters.forEach(function(el) { io.observe(el); });
+    document.querySelectorAll('.ul-swoosh').forEach(function(el) { io.observe(el); });
+})();
+JS;
+}
+
+/**
+ * BL6. Trang danh sách blog: mặc định 9 bài một trang (lưới 3 cột x 3 hàng) thay vì 10 của core.
+ * Chỉ đặt tạm trong phiên khi người dùng chưa tự chọn kích thước trang; không ghi vào CSDL.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_blog_page_size(moodle_page $page) {
+    global $USER;
+    if (strpos((string) $page->pagetype, 'blog-index') !== 0 || empty($USER)) {
+        return;
+    }
+    get_user_preferences(); // Nạp sẵn preference để giá trị đặt tạm không bị ghi đè.
+    if (!isset($USER->preference['blogpagesize'])) {
+        $USER->preference['blogpagesize'] = 9;
+    }
+}
+
+/**
+ * C6. Trang một mục (course/section.php) cũng có menu phụ của khóa học như trang Course.
+ * Core tắt menu phụ ở trang này; page_init chạy trước khi Moodle dựng layout nên bật lại ở đây.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_section_page_secondary_nav(moodle_page $page): void {
+    if (during_initial_install() || $page->pagelayout !== 'course') {
+        return;
+    }
+    if (strpos((string) $page->pagetype, 'course-view-section-') === 0) {
+        $page->set_secondary_navigation(true);
+    }
+}
+
+/**
+ * G5/C2. Đưa nút Edit mode (đang nổi ở góc trái dưới) lên header, cạnh nút sáng/tối, khi màn hình
+ * rộng (>= 992px, lúc header hiện vùng người dùng). Màn hình hẹp giữ nút nổi (CSS đặt ở góc phải).
+ * Di chuyển nguyên phần tử nên sự kiện của switch (React) vẫn giữ nguyên.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_editmode_switch_in_header(moodle_page $page): void {
+    $js = <<<'JS'
+(function() {
+    var form = document.querySelector('.editmode-switch-form');
+    var nav = document.getElementById('usernavigation');
+    if (!form || !nav || !window.matchMedia) {
+        return;
+    }
+    var home = form.parentNode;
+    var mq = window.matchMedia('(min-width: 992px)');
+    var place = function() {
+        if (mq.matches) {
+            nav.insertBefore(form, nav.querySelector('.moon-color-mode'));
+            form.classList.add('ul-in-header');
+        } else if (form.parentNode !== home) {
+            home.appendChild(form);
+            form.classList.remove('ul-in-header');
+        }
+    };
+    place();
+    if (mq.addEventListener) {
+        mq.addEventListener('change', place);
+    }
+})();
+JS;
+    $page->requires->js_init_code($js, true);
+}
+
+/**
+ * Đưa mọi trang của menu phụ khóa học (Settings, Participants, Grades, Activities và các
+ * mục trong More) về layout "admin", giống trang Edit course settings: không banner/
+ * breadcrumb, menu phụ nằm trên cùng. Tab "Course" (course/view.php) giữ nguyên.
+ *
+ * page_init được gọi trong $OUTPUT->header() ngay trước khi Moodle chốt class body và chọn
+ * file layout, nên đổi layout ở đây là an toàn. Trang hoạt động (bài học, quiz...) có
+ * ngữ cảnh module nên không bị ảnh hưởng.
+ *
+ * @param moodle_page $page
+ */
+function theme_unilearn_use_admin_layout_for_course_pages(moodle_page $page): void {
+    // Chỉ đổi các layout "trong khóa học"; giữ nguyên course, mypublic, popup, embedded...
+    $sourcelayouts = ['incourse', 'report', 'standard', 'base'];
+    // Trang trong ngữ cảnh khóa học vẫn giữ banner + breadcrumb.
+    $excludedpaths = [
+        '/course/view.php',     // Tab "Course".
+        '/course/section.php',  // Trang một mục của khóa học (thuộc tab Course).
+        '/enrol/index.php',     // Trang ghi danh cho người chưa vào khóa.
+    ];
+
+    if (during_initial_install() || !in_array($page->pagelayout, $sourcelayouts, true)) {
+        return;
+    }
+    $context = $page->context;
+    if (!$page->has_secondary_navigation()) {
+        return;
+    }
+
+    // F3. Trang của một hoạt động: chỉ tab đầu tiên (trang hoạt động, vd. "Forum") giữ banner.
+    // Các tab còn lại của menu phụ (Reports, Subscriptions, Advanced grading, Logs, Backup...)
+    // dùng layout "admin" giống tab Settings. Trang người học dùng (thảo luận, làm bài...) không
+    // nằm trong menu phụ nên không có tab nào được chọn -> giữ nguyên.
+    if ($context->contextlevel == CONTEXT_MODULE) {
+        $secondarynav = $page->secondarynav;
+        $secondarynav->initialise();
+        $active = $secondarynav->find_active_node();
+        if ($active && $active->key !== 'modulepage') {
+            $page->set_pagelayout('admin');
+        }
+        return;
+    }
+
+    if ($context->contextlevel != CONTEXT_COURSE || $context->instanceid == SITEID) {
+        return;
+    }
+    foreach ($excludedpaths as $path) {
+        if ($page->url->compare(new moodle_url($path), URL_MATCH_BASE)) {
+            return;
+        }
+    }
+    $page->set_pagelayout('admin');
+}
+
+function theme_unilearn_get_main_scss_content($theme) {
+    global $CFG;
+    $scss = theme_unilearn_get_moon_scss_variables();
+    $scss .= file_get_contents($CFG->dirroot . '/theme/moon/scss/style.scss');
+
+    $version = $CFG->branch;
+    if(isset($version)){
+        if ($version >= 500) {
+            $scss .= '@import "utility";';
+        }else{
+            $scss .= '@import "utility4x";';
+        }
+    }
+
+    $scss .= file_get_contents($CFG->dirroot . '/theme/unilearn/scss/style.scss');
+
+    return $scss;
+}
+
+/**
+ * Theme Moon component file.
+ * Serve the files from the theme file areas.
+ *
+ * @param stdClass $course
+ * @param stdClass $cm
+ * @param context  $context
+ * @param string   $filearea
+ * @param array    $args
+ * @param bool     $forcedownload
+ * @param array    $options
+ * @return bool
+ */
+function theme_unilearn_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    media::plugin_file('theme_unilearn', $context, $filearea, $args, $forcedownload, $options);
+    return true;
+}
+
+function theme_unilearn_is_course_index() {
+    $currentUrl = $_SERVER['REQUEST_URI'];
+    if (strpos($currentUrl, "/course/index.php") !== false) {
+        return TRUE;
+    } else {
+        return FALSE;
+    }
+}
+
+function theme_unilearn_get_setting($setting, $format = false) {
+    global $CFG;
+    require_once($CFG->dirroot . '/lib/weblib.php');
+    static $theme;
+    if (empty($theme)) {
+        $theme = theme_config::load('unilearn');
+    }
+    if (empty($theme->settings->$setting)) {
+        return false;
+    } else if (!$format) {
+        return $theme->settings->$setting;
+    } else if ($format === 'format_text') {
+        return format_text($theme->settings->$setting, FORMAT_PLAIN);
+    } else if ($format === 'format_html') {
+        return format_text($theme->settings->$setting, FORMAT_HTML, array('trusted' => true, 'noclean' => true));
+    } else {
+        return format_string($theme->settings->$setting);
+    }
+}
+
+function theme_unilearn_get_courseprice($courseid) {
+    global $DB;
+    $usedpayment = '';
+    $result = new stdClass;
+    $result->hascourseprice = FALSE;
+    $result->courseprice = 0;
+
+    $enrol_methods = $DB->get_records( 'enrol', array( 'courseid' => $courseid, 'status' => ENROL_INSTANCE_ENABLED ), '', 'id, enrol, name, sortorder' );
+    foreach ($enrol_methods as $method) {
+        if (in_array($method->enrol, array('paypal', 'fee', 'stripepayment'))) {
+            $result->hascourseprice = TRUE;
+            $usedpayment = $method->enrol;
+        }
+    }
+    if ($result->hascourseprice) {
+        $result->courseprice = $DB->get_record_sql(
+            'SELECT cost, currency FROM {enrol} WHERE courseid = ? AND enrol = ?',
+            array($courseid, $usedpayment),
+            IGNORE_MULTIPLE
+        );
+    }
+    return $result;
+}
+/**
+ * total student (role = student) 1 course.
+ *
+ * @param int $courseid
+ * @return int
+ */
+function theme_unilearn_count_students($courseid) {
+    global $DB;
+
+    $sql = "SELECT COUNT(*)
+              FROM {role_assignments} ra
+              JOIN {context} ctx ON ra.contextid = ctx.id
+             WHERE ctx.contextlevel = 50
+               AND ctx.instanceid = :courseid
+               AND ra.roleid = 5"; // 5 = student
+
+    return $DB->count_records_sql($sql, ['courseid' => $courseid]);
+}
+
+function theme_unilearn_course_sections(int $courseid): int {
+    global $DB;
+
+    if ($courseid <= 0) {
+        throw new coding_exception('Invalid course id');
+    }
+    $count = $DB->count_records('course_sections', ['course' => $courseid]);
+
+    return $count;
+}
+
+function theme_unilearn_get_blog_image_url(int $blogid): ?string {
+    global $CFG;
+
+    $context = context_system::instance();
+    $fs = get_file_storage();
+
+    $files = $fs->get_area_files(
+        $context->id,
+        'blog',
+        'attachment',
+        $blogid,
+        'filename',
+        false
+    );
+
+    if (empty($files)) {
+        return null;
+    }
+
+    foreach ($files as $file) {
+        if ($file->is_valid_image()) {
+            return moodle_url::make_pluginfile_url(
+                $file->get_contextid(),
+                $file->get_component(),
+                $file->get_filearea(),
+                $file->get_itemid(),
+                $file->get_filepath(),
+                $file->get_filename()
+            )->out(false);
+        }
+    }
+
+    return null;
+}

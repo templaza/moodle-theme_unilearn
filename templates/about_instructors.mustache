@@ -1,0 +1,41 @@
+{{!
+    @template theme_unilearn/about_instructors
+
+    About Us: giảng viên lấy tự động từ Moodle (vai trò giảng viên trong khóa học đang hiển thị).
+}}
+<section class="ul-about ul-about-instructors">
+    <img class="ul-shape ul-shape--star" src="{{shapestar}}" alt="" aria-hidden="true" width="100" height="100">
+    <img class="ul-shape ul-shape--triangle-mint" src="{{shapetriangle}}" alt="" aria-hidden="true" width="110" height="117">
+    <div class="ul-about-container">
+        <div class="ul-about-head">
+            <span class="ul-about-label">{{label}}</span>
+            <h2 class="ul-about-title">{{title}}</h2>
+        </div>
+        <div class="ul-instructors__grid">
+            {{#items}}
+            <article class="ul-instructor">
+                <div class="ul-instructor__media">
+                    {{#haspicture}}<img src="{{picture}}" alt="" loading="lazy" width="480" height="480">{{/haspicture}}
+                    {{^haspicture}}<span class="ul-instructor__initials" aria-hidden="true">{{initials}}</span>{{/haspicture}}
+                    {{#socials.0}}
+                    <ul class="ul-instructor__socials">
+                        {{#socials}}<li><a href="{{url}}" aria-label="{{label}}: {{name}}"><i class="{{icon}}" aria-hidden="true"></i></a></li>{{/socials}}
+                    </ul>
+                    {{/socials.0}}
+                    {{#profileurl}}<a class="ul-instructor__profile" href="{{profileurl}}">{{viewprofile}}<span class="visually-hidden">: {{name}}</span></a>{{/profileurl}}
+                </div>
+                <h3 class="ul-instructor__name">{{name}}</h3>
+                {{#subtitle}}<p class="ul-instructor__role">{{subtitle}}</p>{{/subtitle}}
+                {{#rating}}
+                <p class="ul-instructor__rating">
+                    <span class="ul-instructor__stars" aria-hidden="true">{{#stars}}<i class="fa-solid fa-star"></i>{{/stars}}</span>
+                    <span aria-hidden="true">({{rating}})</span>
+                    <span class="visually-hidden">{{rating}} / 5</span>
+                </p>
+                {{/rating}}
+                {{#courses}}<p class="ul-instructor__meta"><i class="fa-solid fa-book-open" aria-hidden="true"></i> {{courses}}</p>{{/courses}}
+            </article>
+            {{/items}}
+        </div>
+    </div>
+</section>

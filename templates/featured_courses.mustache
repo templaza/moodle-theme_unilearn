@@ -1,0 +1,26 @@
+{{!
+    @template theme_unilearn/featured_courses
+
+    Lưới thẻ khoá học nổi bật trên trang chủ (phần tử Moon unilearn_featured_courses).
+}}
+<div class="ul-featured">
+    {{#cards}}
+    <div class="ul-featured__item course-slider-item">
+        <article class="ul-featured__card">
+            <a class="ul-featured__image" href="{{url}}" tabindex="-1" aria-hidden="true">{{{image}}}</a>
+            <div class="ul-featured__body">
+                <h3 class="ul-featured__title"><a href="{{url}}">{{{name}}}</a></h3>
+                {{#teacher}}<p class="ul-featured__by">{{by}} <span>{{teacher}}</span></p>{{/teacher}}
+                <ul class="ul-featured__pills">
+                    <li><i class="fa-regular fa-file-lines" aria-hidden="true"></i>{{lessons}}</li>
+                    <li><i class="fa-solid fa-users" aria-hidden="true"></i>{{learners}}</li>
+                </ul>
+            </div>
+            <div class="ul-featured__foot">
+                <span class="ul-featured__price">{{price}}</span>
+                <a class="ul-featured__btn" href="{{url}}">{{enroll}}<span class="visually-hidden">: {{{name}}}</span></a>
+            </div>
+        </article>
+    </div>
+    {{/cards}}
+</div>

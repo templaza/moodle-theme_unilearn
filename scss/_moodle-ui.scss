@@ -1,0 +1,5895 @@
+// =============================================================================
+// UniLearn — chỉnh giao diện các trang chức năng của Moodle (form, autocomplete,
+// nút Edit mode, chế độ tối). Được nạp SAU theme Moon (xem lib.php), nên chỉ ghi đè
+// đúng những chỗ cần, không sửa core Moodle hay theme Moon.
+//
+// Dùng biến CSS (--bs-*) thay vì biến SCSS màu, vì Moon biên dịch biến SCSS theo
+// chế độ sáng/tối tại thời điểm dựng cache, còn biến CSS đổi đúng theo data-bs-theme.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. Font cho component MDS (Moodle Design System, Moodle 5.x)
+//    MDS khai báo font "Noto Sans" nhưng theme không tải font này -> trình duyệt
+//    rơi về font có chân (Times). Cho MDS dùng font của theme.
+// -----------------------------------------------------------------------------
+:root {
+    --mds-font-family-base: var(--bs-body-font-family);
+}
+
+// -----------------------------------------------------------------------------
+// 2. Thẻ đã chọn trong ô autocomplete (Course category, Tags, ghi danh...)
+//    Core dùng "badge bg-secondary text-dark": với màu secondary tím than của theme
+//    thì chữ gần đen trên nền tím than (tương phản ~1.1:1) -> không đọc được.
+// -----------------------------------------------------------------------------
+.form-autocomplete-selection {
+    gap: .25rem;
+
+    // Selector cụ thể (.badge.bg-secondary.text-dark) để thắng rule chung ở dưới.
+    .badge.bg-secondary.text-dark,
+    .badge,
+    [role="option"] {
+        display: inline-flex;
+        align-items: center;
+        gap: .35em;
+        background-color: rgba(var(--bs-primary-rgb), .08) !important;
+        color: var(--bs-primary) !important;
+        border: 1px solid rgba(var(--bs-primary-rgb), .25);
+        border-radius: 999px;
+        padding: .45em .9em;
+        font-size: .875rem !important;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        transition: background-color .15s ease, border-color .15s ease;
+
+        &:hover {
+            background-color: rgba(var(--bs-primary-rgb), .14) !important;
+            border-color: rgba(var(--bs-primary-rgb), .45);
+        }
+
+        > [aria-hidden="true"] {
+            opacity: .7;
+            font-weight: 600;
+        }
+    }
+
+    // Core luôn tô vòng sáng cho thẻ "active" (để người dùng bàn phím biết thẻ nào sẽ bị xoá).
+    // Chỉ hiện khi vùng chọn đang được focus (chuẩn của mẫu aria-activedescendant).
+    [data-active-selection="true"] {
+        box-shadow: none;
+    }
+
+    &:focus [data-active-selection="true"],
+    &:focus-visible [data-active-selection="true"] {
+        box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .35);
+    }
+}
+
+// Các badge khác của core dùng cùng tổ hợp màu này (vd. danh sách người dùng, nhóm).
+.badge.bg-secondary.text-dark {
+    color: #fff !important;
+}
+
+// -----------------------------------------------------------------------------
+// 3. Nút Edit mode nổi ở góc trái dưới (thiết kế của Moon)
+//    - Moodle 5.3 dùng switch MDS: chỉnh lại chữ cho khớp thiết kế của Moon.
+//    - Trên trang có thanh Save/Cancel dính đáy (form), căn nút gọn vào dải thanh đó.
+// -----------------------------------------------------------------------------
+.editmode-switch-form {
+    .mds-switch-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #63667d;
+        white-space: nowrap;
+    }
+}
+
+// G5/C2. Nút Edit mode: màn hình rộng (>= 992px) được JS đưa lên header, cạnh nút sáng/tối
+// (xem theme_unilearn_page_init). Màn hình hẹp vẫn nổi, đặt ở góc PHẢI dưới để không che đầu
+// nội dung; nút mục lục khoá học (course index) đặt ở góc TRÁI dưới (xem mục 12, C9).
+.editmode-switch-form.ul-in-header {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    margin: 0 4px 0 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+
+    &:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .mds-switch-label {
+        font-size: 14px;
+        color: inherit;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .editmode-switch-form:not(.ul-in-header) {
+        left: auto !important;
+        right: 16px !important;
+        bottom: 16px !important;
+    }
+
+    #page.hasstickyfooter .editmode-switch-form:not(.ul-in-header) {
+        bottom: 76px !important;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 4. Nút phụ trong form (Cancel, thanh công cụ File manager, hộp thoại)
+//    Màu secondary của theme là tím than đậm, khiến nút Cancel nổi bật ngang nút
+//    Save. Trong form, nút phụ nên trung tính để giữ thứ bậc thị giác.
+//    (Không áp dụng cho các khối thiết kế của Moon ở trang chủ.)
+// -----------------------------------------------------------------------------
+.mform,
+.stickyfooter,
+.filemanager,
+.file-picker,
+.moodle-dialogue,
+.modal {
+    .btn-secondary {
+        --bs-btn-color: #3c3350;
+        --bs-btn-bg: #fff;
+        --bs-btn-border-color: var(--bs-border-color);
+        --bs-btn-hover-color: var(--bs-primary);
+        --bs-btn-hover-bg: rgba(var(--bs-primary-rgb), .06);
+        --bs-btn-hover-border-color: rgba(var(--bs-primary-rgb), .35);
+        --bs-btn-active-color: var(--bs-primary);
+        --bs-btn-active-bg: rgba(var(--bs-primary-rgb), .12);
+        --bs-btn-active-border-color: rgba(var(--bs-primary-rgb), .45);
+        color: var(--bs-btn-color);
+        background-color: var(--bs-btn-bg);
+        border-color: var(--bs-btn-border-color);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-btn-hover-color);
+            background-color: var(--bs-btn-hover-bg);
+            border-color: var(--bs-btn-hover-border-color);
+        }
+
+        &:active,
+        &.active,
+        &.checked {
+            color: var(--bs-btn-active-color);
+            background-color: var(--bs-btn-active-bg);
+            border-color: var(--bs-btn-active-border-color);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 5. Chế độ tối
+// -----------------------------------------------------------------------------
+[data-bs-theme="dark"] {
+    // Ô nhập: Moon đóng cứng nền trắng lúc biên dịch -> chữ sáng trên nền trắng.
+    .form-control,
+    .form-select,
+    .custom-select {
+        background-color: rgba(255, 255, 255, .06);
+        color: var(--bs-body-color);
+        border-color: rgba(255, 255, 255, .16);
+
+        &:focus {
+            background-color: rgba(255, 255, 255, .09);
+            border-color: rgba(var(--bs-primary-rgb), .8);
+        }
+
+        &:disabled,
+        &[readonly] {
+            background-color: rgba(255, 255, 255, .03);
+        }
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, .45);
+    }
+
+    .form-select option {
+        background-color: var(--ul-dark-card);
+        color: #eee;
+    }
+
+    // Thẻ autocomplete
+    .form-autocomplete-selection {
+        .badge.bg-secondary.text-dark,
+        .badge,
+        [role="option"] {
+            background-color: rgba(255, 255, 255, .08) !important;
+            color: #e2d9ff !important;
+            border-color: rgba(255, 255, 255, .2);
+        }
+    }
+
+    // Menu phụ (Course / Settings / Participants...)
+    // Màu #3C3350 được đặt trong trình dựng Moon bằng selector có ID (#m-...), chỉ một màu
+    // cho cả hai chế độ -> cần !important để sửa riêng chế độ tối.
+    .secondary-navigation .nav-link,
+    .secondary-navigation .dropdown-toggle {
+        color: rgba(255, 255, 255, .8) !important;
+
+        &:hover,
+        &.active,
+        &[aria-current="true"] {
+            color: #fff !important;
+        }
+    }
+
+    // Nút Edit mode nổi
+    .editmode-switch-form {
+        background: var(--ul-dark-card);
+        border-color: rgba(255, 255, 255, .12);
+
+        .mds-switch-label {
+            color: #d6d6de;
+        }
+    }
+
+    // Nút phụ trong form
+    .mform,
+    .stickyfooter,
+    .filemanager,
+    .file-picker,
+    .moodle-dialogue,
+    .modal {
+        .btn-secondary {
+            --bs-btn-color: var(--bs-body-color);
+            --bs-btn-bg: transparent;
+            --bs-btn-border-color: rgba(255, 255, 255, .22);
+            --bs-btn-hover-color: #fff;
+            --bs-btn-hover-bg: rgba(255, 255, 255, .08);
+            --bs-btn-active-color: #fff;
+            --bs-btn-active-bg: rgba(255, 255, 255, .14);
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 6. Nút thu/mở mục trong form (mũi tên cạnh General, Description...)
+//    Trước: nền tím nhạt + mũi tên xám + viền xám (sáng); ô gần đen (tối).
+//    Sau: đồng bộ với thẻ autocomplete — nền tím 8%, mũi tên màu chủ đạo, bo 8px.
+// -----------------------------------------------------------------------------
+.mform fieldset.collapsible .icons-collapse-expand {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background-color: rgba(var(--bs-primary-rgb), .08);
+    color: var(--bs-primary);
+    transition: background-color .15s ease, color .15s ease;
+
+    &:hover {
+        background-color: rgba(var(--bs-primary-rgb), .15);
+        color: var(--bs-primary);
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .35);
+    }
+
+    .icon {
+        color: inherit;
+        font-size: 14px;
+        margin: 0;
+    }
+}
+
+[data-bs-theme="dark"] .mform fieldset.collapsible .icons-collapse-expand {
+    background-color: rgba(255, 255, 255, .08);
+    color: #cbbcff;
+
+    &:hover {
+        background-color: rgba(255, 255, 255, .15);
+        color: #fff;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 7. Hàng tiêu đề mục cân giữa giữa hai đường kẻ
+//    Trước: margin-top 20px + mb-2 (8px) + margin-bottom 8px -> trên 21px / dưới 8px.
+//    Sau: padding đều 14px trên/dưới, chiều cao hàng giữ nguyên (~60px).
+// -----------------------------------------------------------------------------
+.mform fieldset.collapsible {
+    margin-top: 0;
+    margin-bottom: 0;
+
+    // P11. 15px trên / 13px dưới: khung chữ có phần chừa cho nét xuống (g, y, p) ở dưới nên
+    // nét chữ hoa nằm cao hơn tâm khung ~2px; dịch xuống để chữ nằm đúng giữa hai đường kẻ.
+    > .d-flex.align-items-center {
+        margin-bottom: 0 !important;
+        padding: 15px 0 13px;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 8. Khoảng cách menu phụ -> tiêu đề trang: 102px -> ~60px
+//    Bỏ margin-top 40px của tiêu đề; phần còn lại là padding section do Moon đặt.
+// -----------------------------------------------------------------------------
+#region-main [role="main"] > h2:first-of-type {
+    margin-top: 0;
+}
+
+// ===== Trang Participants và các trang quản lý trong khóa học =====
+// C. Banner gọn cho trang quản lý (layout incourse / report)
+body.pagelayout-incourse,
+body.pagelayout-report {
+    .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
+        padding-top: 44px !important;
+        padding-bottom: 44px !important;
+    }
+    .moon-component-section:has(#region-main) {
+        padding-top: 32px !important;
+    }
+}
+
+// E. Thanh công cụ (tertiary navigation)
+.tertiary-navigation {
+    padding-left: 0;
+    padding-right: 0;
+    margin-bottom: 1rem;
+
+    > .d-flex {
+        gap: .75rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .navitem { display: flex; align-items: center; }
+
+    .select-menu .dropdown-toggle {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: .45rem 2.5rem .45rem .9rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--bs-body-color);
+        background-color: #fff;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 8px;
+
+        &::after {
+            position: absolute;
+            right: .9rem;
+            top: 50%;
+            margin-top: -.15em;
+        }
+
+        &:hover { border-color: rgba(var(--bs-primary-rgb), .45); }
+
+        &[aria-expanded="true"],
+        &:focus-visible {
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 .2rem rgba(var(--bs-primary-rgb), .15);
+        }
+    }
+
+    .select-menu .dropdown-menu {
+        min-width: 260px;
+        padding: .375rem;
+        margin-top: .25rem !important;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(29, 0, 97, .12);
+
+        ul[role="group"] { padding: 0; margin: 0; list-style: none; }
+        li[role="none"] + li[role="none"] { border-top: 1px solid var(--bs-border-color); margin-top: .25rem; padding-top: .25rem; }
+
+        li[role="presentation"] {
+            padding: .5rem .75rem .25rem 1.75rem;
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: #8a8698;
+        }
+
+        .dropdown-item {
+            position: relative;
+            border-radius: 6px;
+            padding: .45rem .75rem .45rem 1.75rem;
+            cursor: pointer;
+
+            &:hover,
+            &.active,
+            &[aria-selected="true"] {
+                background-color: rgba(var(--bs-primary-rgb), .08);
+                color: var(--bs-primary);
+            }
+
+            &[aria-selected="true"] { font-weight: 600; }
+        }
+    }
+
+    .btn { min-height: 40px; }
+}
+
+// F. Bảng lọc: một khối gọn, không lồng hộp
+.filter-group {
+    background-color: #fff !important;
+    border: 1px solid var(--bs-border-color) !important;
+    border-radius: 12px !important;
+    padding: 1rem !important;
+
+    [data-filterregion="filter"] fieldset > div {
+        background: transparent !important;
+        border: 0 !important;
+        padding: 0 !important;
+        margin: 0 0 .5rem !important;
+    }
+
+    [data-filteraction="reset"] {
+        color: #3c3350 !important;
+        background-color: #fff !important;
+        border-color: var(--bs-border-color) !important;
+
+        &:hover {
+            color: var(--bs-primary) !important;
+            background-color: rgba(var(--bs-primary-rgb), .06) !important;
+        }
+    }
+}
+
+// G. Thanh chữ cái A-Z: gọn, không ô viền
+.initialbar {
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .375rem !important;
+
+    .initialbarlabel {
+        min-width: 88px;
+        font-size: .875rem;
+        font-weight: 600;
+    }
+
+    .pagination { margin: 0; gap: 2px; flex-wrap: wrap; }
+
+    .page-link {
+        min-width: 28px;
+        height: 28px;
+        padding: 0 .4rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .8125rem;
+        color: var(--bs-body-color);
+        background: transparent;
+        border: 0 !important;
+        border-radius: 6px !important;
+
+        &:hover { background: rgba(var(--bs-primary-rgb), .08); color: var(--bs-primary); }
+    }
+
+    .page-item.active .page-link { background: var(--bs-primary); color: #fff; }
+}
+
+// H. Bảng người tham gia
+table#participants.generaltable {
+    --bs-table-hover-bg: rgba(var(--bs-primary-rgb), .04);
+    --bs-table-striped-bg: transparent;
+
+    thead th {
+        padding: .75rem;
+        font-size: .875rem;
+        font-weight: 600;
+        vertical-align: middle;
+        white-space: nowrap;
+        color: var(--bs-heading-color, #3c3350);
+        border-bottom: 1px solid var(--bs-border-color);
+
+        a { color: inherit; text-decoration: none; }
+        a:hover { color: var(--bs-primary); }
+
+        .commands {
+            display: inline-flex;
+            margin-left: .25rem;
+            opacity: 0;
+            transition: opacity .15s ease;
+        }
+
+        &:hover .commands,
+        .commands:focus-within { opacity: .6; }
+    }
+
+    tbody td,
+    tbody th {
+        padding: .75rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .userpicture { border-radius: 50%; margin-right: .5rem; }
+
+    .badge.bg-success {
+        background-color: rgba(25, 135, 84, .12) !important;
+        color: #146c43 !important;
+        font-weight: 600;
+    }
+}
+
+// Chế độ tối cho các phần trên
+[data-bs-theme="dark"] {
+    .tertiary-navigation .select-menu .dropdown-toggle { background-color: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); }
+    .tertiary-navigation .select-menu .dropdown-menu {
+        background-color: var(--ul-dark-card);
+        border-color: rgba(255, 255, 255, .12);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+        li[role="none"] + li[role="none"] { border-top-color: rgba(255, 255, 255, .1); }
+        li[role="presentation"] { color: #9d99ab; }
+        .dropdown-item:hover, .dropdown-item[aria-selected="true"] { background-color: rgba(255, 255, 255, .08); color: #e2d9ff; }
+    }
+    .filter-group { background-color: rgba(255, 255, 255, .04) !important; border-color: rgba(255, 255, 255, .12) !important; }
+    .filter-group [data-filteraction="reset"] { color: var(--bs-body-color) !important; background-color: transparent !important; border-color: rgba(255, 255, 255, .22) !important; }
+    .initialbar .page-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+    table#participants.generaltable {
+        --bs-table-hover-bg: rgba(255, 255, 255, .04);
+        a { text-decoration: none !important; }
+        tbody a:hover { text-decoration: underline !important; }
+        .badge.bg-success { background-color: rgba(117, 214, 163, .14) !important; color: #7ddba9 !important; }
+    }
+}
+
+
+// =============================================================================
+// 9. Menu phụ khóa học (Course / Settings / Participants / Grades / Activities / More)
+//    Màu chữ #3C3350 do trình dựng Moon đặt bằng selector có ID -> cần !important.
+// =============================================================================
+.secondary-navigation .moremenu {
+    // B3. Thẻ đang mở: chữ màu chủ đạo + gạch chân 3px. Moon bỏ border của .active nên
+    //     trước đây không thẻ nào được tô. Nút "More" cũng được tô khi trang con của nó
+    //     đang mở (core/moremenu tự thêm .active cho nút More trong trường hợp này).
+    .nav-tabs > .nav-item > .nav-link.active,
+    .nav-tabs > .nav-item > .nav-link[aria-current="true"],
+    .nav-tabs > .nav-item > .nav-link[aria-selected="true"],
+    .dropdownmoremenu > .dropdown-toggle.active,
+    .dropdownmoremenu:has(.dropdown-menu .active, .dropdown-menu [aria-current="true"]) > .dropdown-toggle {
+        color: var(--bs-primary) !important;
+        box-shadow: inset 0 -3px 0 var(--bs-primary);
+    }
+
+    // B2. Bỏ khung focus vuông, dày khi bấm chuột; chỉ hiện vòng mảnh, bo góc khi dùng bàn phím.
+    .nav-link,
+    .dropdown-toggle {
+        outline: 0;
+
+        &:focus {
+            outline: 0;
+            border-color: transparent;
+        }
+
+        &:focus:not(.active):not([aria-current="true"]) {
+            box-shadow: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid rgba(var(--bs-primary-rgb), .45) !important;
+            outline-offset: -2px;
+            border-radius: 8px;
+        }
+    }
+
+    // B1. Danh sách trong "More": mục đang trỏ/đang chọn có nền tím nhạt + chữ tím,
+    //     không còn nền tím đậm + chữ tím (mất chữ). Cùng kiểu với dropdown thanh công cụ.
+    .dropdown-menu {
+        min-width: 240px;
+        padding: .375rem;
+        margin-top: .25rem;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgba(29, 0, 97, .12);
+
+        .dropdown-item {
+            position: relative;
+            border-radius: 6px;
+            padding: .45rem .75rem .45rem 1.75rem;
+            color: var(--bs-body-color) !important;
+            background-color: transparent !important;
+            box-shadow: none !important;
+
+            &:hover,
+            &:focus,
+            &:focus-visible,
+            &:active,
+            &.active,
+            &[aria-current="true"] {
+                color: var(--bs-primary) !important;
+                background-color: rgba(var(--bs-primary-rgb), .08) !important;
+                outline: 0;
+            }
+
+            &.active,
+            &[aria-current="true"] {
+                font-weight: 600;
+            }
+        }
+    }
+}
+
+[data-bs-theme="dark"] .secondary-navigation .moremenu {
+    .nav-tabs > .nav-item > .nav-link.active,
+    .nav-tabs > .nav-item > .nav-link[aria-current="true"],
+    .nav-tabs > .nav-item > .nav-link[aria-selected="true"],
+    .dropdownmoremenu > .dropdown-toggle.active,
+    .dropdownmoremenu:has(.dropdown-menu .active, .dropdown-menu [aria-current="true"]) > .dropdown-toggle {
+        color: #fff !important;
+        box-shadow: inset 0 -3px 0 #b69cff;
+    }
+
+    .dropdown-menu {
+        background-color: var(--ul-dark-card);
+        border-color: rgba(255, 255, 255, .12);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+
+        .dropdown-item {
+            color: rgba(255, 255, 255, .85) !important;
+
+            &:hover,
+            &:focus,
+            &:focus-visible,
+            &:active,
+            &.active,
+            &[aria-current="true"] {
+                color: #e2d9ff !important;
+                background-color: rgba(255, 255, 255, .08) !important;
+            }
+        }
+    }
+}
+
+// =============================================================================
+// 10. C2. Icon trợ giúp "?" dùng màu chủ đạo thay cho xanh ngọc (text-info) của core
+// =============================================================================
+.help-icon .icon,
+a[data-bs-toggle="popover"] .icon.text-info {
+    color: var(--bs-primary) !important;
+}
+
+[data-bs-theme="dark"] {
+    .help-icon .icon,
+    a[data-bs-toggle="popover"] .icon.text-info {
+        color: #b69cff !important;
+    }
+}
+
+// =============================================================================
+// 11. Các trang quản lý khóa học (layout "admin", xem theme_unilearn_page_init)
+// =============================================================================
+body.pagelayout-admin {
+    // C4. Mọi trang cùng khoảng cách menu phụ -> phần đầu nội dung: phần tử đầu tiên của
+    //     vùng chính (tiêu đề, thanh công cụ, form) không tự thêm margin trên.
+    #region-main [role="main"] > :first-child,
+    #region-main [role="main"] > .tertiary-navigation:first-child + h2,
+    #region-main [role="main"] > h2:first-of-type {
+        margin-top: 0;
+    }
+
+    #region-main [role="main"] > h2:first-of-type {
+        margin-bottom: 1.5rem;
+    }
+
+    // A3. Bảng điểm (Grades) trên layout admin: giữ cùng bề rộng khung với các trang khác
+    //     (thẳng hàng với menu phụ). Thanh công cụ của core có class full-width-bottom-border
+    //     (lề âm -1.5rem) làm ô "Grader report" bị đẩy lệch ra mép trái -> trả về thẳng hàng.
+}
+
+// =============================================================================
+// 12. Rà soát khoảng cách / vị trí (đợt 2: G1-G5, P1-P6, C1-C10)
+// =============================================================================
+:root {
+    // Dải menu phụ: giống dải của layout admin (nền 5% đen + đường kẻ 10% đen trên nền trang),
+    // viết dạng màu đặc để dùng được cho box-shadow trải hết bề ngang.
+    --ul-band-bg: color-mix(in srgb, #000 5%, var(--bs-body-bg));
+    --ul-band-line: color-mix(in srgb, #000 10%, var(--bs-body-bg));
+}
+
+// ---- G1. Hai nút cạnh nhau cách 12px (form, thanh dính đáy, hộp thoại) ----------------------
+.mform [data-groupname="buttonar"] .d-flex.flex-wrap,
+.stickyfooter [data-groupname="buttonar"] .d-flex.flex-wrap {
+    column-gap: 12px;
+    row-gap: 8px;
+
+    > .fitem {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+.modal-footer,
+.moodle-dialogue-ft {
+    gap: 12px;
+
+    > * {
+        margin: 0 !important;
+    }
+}
+
+// ---- P1. Nút Save/Cancel cách đường kẻ của mục cuối 24px (form không có thanh dính đáy) ----
+.mform #fgroup_id_buttonar {
+    margin-top: 24px;
+}
+
+// ---- G2. Thanh công cụ (tertiary navigation) -------------------------------------------------
+//      Các ô cách nhau 12px (bỏ vạch chia + lề 20px), ô cách đường kẻ 16px, đường kẻ cách nội dung 24px.
+.tertiary-navigation {
+    .navitem {
+        margin-right: 0 !important;
+    }
+
+    .navitem-divider {
+        display: none !important;
+    }
+
+    &.border-bottom,
+    &.full-width-bottom-border {
+        padding-bottom: 16px !important;
+        margin-bottom: 24px !important;
+    }
+}
+
+// ---- G3. Ô nhập / ô chọn cao 40px trong vùng nội dung các trang chức năng --------------------
+body:not(.pagelayout-frontpage):not(.pagelayout-login) #region-main {
+    input.form-control:not([type="file"]):not([type="range"]):not([type="color"]),
+    select.form-select,
+    select.custom-select {
+        height: 40px;
+        min-height: 40px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    input.form-control:not([type="file"]):not([type="range"]):not([type="color"]) {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+
+// ---- G4 / P6. Thanh dính đáy ----------------------------------------------------------------
+//      Cùng khung với nội dung trang; nút bắt đầu thẳng cột ô nhập của form (col-md-3 | col-md-9);
+//      đệm 12px; bóng mờ phía trên để tách khỏi nội dung đang cuộn.
+.stickyfooter {
+    box-shadow: 0 -6px 20px rgba(29, 0, 97, .06);
+
+    // Boost lùi thanh sang phải 285px khi "ngăn mục lục" đang mở (class show-drawer-left), nhưng
+    // theme Moon dùng offcanvas nên ngăn này không chiếm chỗ -> bỏ phần lùi đó.
+    .sticky-footer-content-wrapper {
+        width: 100%;
+        max-width: 1320px;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding: 0 16px !important;
+    }
+
+    .sticky-footer-content {
+        max-width: none !important;
+        padding: 12px 0 !important;
+        column-gap: 12px;
+
+        .fitem,
+        [data-groupname="buttonar"] {
+            margin-bottom: 0 !important;
+        }
+    }
+}
+
+@media (min-width: 768px) {
+    .stickyfooter .sticky-footer-content:has([data-groupname="buttonar"]) {
+        justify-content: flex-start !important;
+        // Bề rộng cột nhãn của form = 25% của (khung + 24px gutter).
+        padding-left: calc((100% + 24px) * .25) !important;
+    }
+}
+
+[data-bs-theme="dark"] .stickyfooter {
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, .35);
+}
+
+// ---- P4b. Thanh "Show [20]" (số học viên mỗi trang) của bảng điểm: một hàng, căn phải ------
+.stickyfooter .sticky-footer-content:has(select[name="perpage"]) {
+    justify-content: flex-end !important;
+
+    > .col:empty {
+        display: none;
+    }
+
+    label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    select[name="perpage"] {
+        width: auto;
+        height: 36px;
+        min-height: 36px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+}
+
+// ---- P2a. Menu phụ luôn căn trái, rộng hết khung (Boost giới hạn 830px + căn giữa ở /admin) --
+.secondary-navigation .navigation .nav-tabs {
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+// ---- P2b, P2c. Course competencies ------------------------------------------------------------
+.path-admin-tool-lp #region-main .float-sm-start > .btn-secondary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: color-mix(in srgb, #000 12%, var(--bs-primary));
+    --bs-btn-hover-border-color: color-mix(in srgb, #000 12%, var(--bs-primary));
+    color: var(--bs-btn-color);
+    background-color: var(--bs-btn-bg);
+    border-color: var(--bs-btn-border-color);
+}
+
+#region-main {
+    // Đoạn ghi chú dùng class "alert" trơn (không màu): bỏ lề trong để thẳng hàng với tiêu đề.
+    p.alert:not([class*="alert-"]) {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .alert-info {
+        --bs-alert-color: var(--bs-body-color);
+        --bs-alert-bg: rgba(var(--bs-primary-rgb), .06);
+        --bs-alert-border-color: rgba(var(--bs-primary-rgb), .2);
+        --bs-alert-link-color: var(--bs-primary);
+        color: var(--bs-alert-color);
+        background-color: var(--bs-alert-bg);
+        border-color: var(--bs-alert-border-color);
+    }
+}
+
+// ---- P3. Content bank: Add = nút chính, Upload = nút viền, Grid/List = nhóm nút viền ----------
+.content-bank-container {
+    .cb-toolbar-container {
+        align-items: center;
+        gap: 16px;
+
+        > * {
+            margin: 0 !important;
+        }
+
+        > .text-nowrap:first-child {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 0 !important;
+
+            .form-check-input {
+                margin: 0;
+            }
+
+            label {
+                margin: 0;
+            }
+        }
+
+        .btn {
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 16px;
+            border-radius: 8px;
+        }
+
+        // Upload và nhóm Grid/List
+        .btn-secondary {
+            color: var(--bs-primary);
+            background-color: transparent;
+            border: 1px solid rgba(var(--bs-primary-rgb), .45);
+
+            &:hover,
+            &:focus-visible {
+                color: var(--bs-primary);
+                background-color: rgba(var(--bs-primary-rgb), .06);
+                border-color: var(--bs-primary);
+            }
+
+            &.active {
+                color: var(--bs-primary);
+                background-color: rgba(var(--bs-primary-rgb), .12);
+                border-color: var(--bs-primary);
+            }
+        }
+
+        .btn-group > .btn-secondary {
+            padding: 0 12px;
+        }
+
+        .btn-group > .btn-secondary:not(:first-child) {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        .btn-group > .btn-secondary:not(:last-child) {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+    }
+
+    .cb-search-container .form-control {
+        height: 40px;
+    }
+}
+
+[data-bs-theme="dark"] .content-bank-container .cb-toolbar-container .btn-secondary {
+    color: #d9ccff;
+    border-color: rgba(255, 255, 255, .25);
+
+    &:hover,
+    &.active {
+        color: #fff;
+        background-color: rgba(255, 255, 255, .1);
+        border-color: rgba(255, 255, 255, .4);
+    }
+}
+
+// ---- P5. Participants ------------------------------------------------------------------------
+// P5b. Nút "Enrol users" thứ hai lên cùng hàng với "With selected users…", bên phải.
+//      Hàng "With selected" cao 40px + lề dưới 16px -> kéo nút lên 56px. pointer-events để
+//      vùng trống của hàng nút không chặn thao tác với ô chọn bên trái.
+#region-main [role="main"]:has(.userlist #formactionid) > .d-flex.justify-content-end[data-table-uniqueid] {
+    margin-top: -56px;
+    pointer-events: none;
+
+    > * {
+        pointer-events: auto;
+    }
+}
+
+// P5c. Khoảng trống cuối trang quản lý: 100px -> 80px (cân hơn với 60px phía trên)
+body.pagelayout-admin .moon-component-section:has(#region-main) {
+    padding-bottom: 80px !important;
+}
+
+// ---- C1. Hộp thông báo (popover) -------------------------------------------------------------
+//      Nằm trên mọi lớp (banner trước đây đè lên vì cùng z-index 1); bo góc, bóng, đệm rộng hơn.
+.popover-region .popover-region-container {
+    z-index: 1060;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(29, 0, 97, .16);
+    overflow: hidden;
+
+    .popover-region-header-container {
+        height: 48px;
+        line-height: 48px;
+        padding: 0 8px 0 16px;
+
+        display: flex;
+        align-items: center;
+
+        .popover-region-header-text {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 48px;
+        }
+
+        .popover-region-header-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .popover-region-content-container {
+        height: calc(100% - 92px);
+    }
+
+    .popover-region-footer-container {
+        height: 44px;
+        line-height: 44px;
+        font-weight: 600;
+    }
+
+    .content-item-container {
+        padding: 12px 16px;
+
+        .content-item-body,
+        .notification-message {
+            font-size: .875rem;
+            line-height: 1.4;
+        }
+
+        .timestamp {
+            font-size: .75rem;
+            margin-top: 4px;
+        }
+    }
+
+    .popover-region-header-actions .btn:focus {
+        box-shadow: none;
+        outline: 0;
+    }
+}
+
+[data-bs-theme="dark"] .popover-region .popover-region-container {
+    background-color: var(--ul-dark-card);
+    border-color: rgba(255, 255, 255, .12);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+
+    .content-item-container {
+        color: var(--bs-body-color);
+        border-color: rgba(255, 255, 255, .08);
+    }
+}
+
+// ---- C2. Chỉ giữ một nút Edit mode (trên header): ẩn "Turn editing on/off" trong banner và
+//          trên đầu nội dung. Chỉ nhắm form có tham số "edit" (giữ "Blocks editing on" của admin).
+.moon-breadcrumb .singlebutton:has(input[name="edit"]),
+#page-header .singlebutton:has(input[name="edit"]) {
+    display: none !important;
+}
+
+// ---- C3. Tên khóa học / mục / hoạt động hiển thị đúng như nhập (không tự viết hoa mỗi từ);
+//          ẩn tiêu đề + breadcrumb lặp lại trong nội dung trang Course / Section (đã có ở banner).
+.moon-breadcrumb .breadcrumb-heading {
+    text-transform: none !important;
+}
+
+// Khi chỉnh sửa vẫn giữ khối này vì chứa nút "Bulk actions"; chỉ ẩn tiêu đề + breadcrumb lặp.
+body.pagelayout-course:has(.moon-breadcrumb):not(.editing) .moon-full-header {
+    display: none !important;
+}
+
+body.pagelayout-course.editing:has(.moon-breadcrumb) .moon-full-header {
+    #page-navbar,
+    .page-context-header {
+        display: none !important;
+    }
+
+    #page-header {
+        margin-bottom: 8px;
+    }
+}
+
+// ---- C4. Banner trang Course / Section thấp hơn: 403px -> ~285px ------------------------------
+body.pagelayout-course .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
+    padding-top: 80px !important;
+    padding-bottom: 80px !important;
+}
+
+// ---- C5 / F1 / F2. Menu phụ trên trang Course, Section, trang hoạt động và layout "report":
+//      dải xám toàn chiều ngang, sát ngay dưới banner, giống các trang quản lý (layout admin).
+//      Dải được vẽ bằng lớp nền ::before nằm sau menu (KHÔNG dùng clip-path, vì clip-path cắt
+//      mất danh sách thả xuống của "More"). overflow-x: clip trên section để lớp nền rộng
+//      không tạo thanh cuộn ngang; chiều dọc vẫn hiển thị bình thường.
+body.pagelayout-course,
+body.pagelayout-incourse,
+body.pagelayout-report {
+    .moon-component-section:has(#region-main):has(.moon-menu > .secondary-navigation) {
+        overflow-x: clip;
+    }
+
+    .moon-component-section:has(#region-main) .moon-menu:has(> .secondary-navigation) {
+        position: relative;
+        margin-bottom: 60px !important;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: -1px;
+            left: -100vmax;
+            right: -100vmax;
+            z-index: -1;
+            background-color: var(--ul-band-bg);
+            border-bottom: 1px solid var(--ul-band-line);
+            pointer-events: none;
+        }
+    }
+}
+
+body.pagelayout-course .moon-component-section:has(#region-main) .moon-menu:has(> .secondary-navigation) {
+    margin-top: -60px !important;
+}
+
+body.pagelayout-incourse,
+body.pagelayout-report {
+    .moon-component-section:has(#region-main) .moon-menu:has(> .secondary-navigation) {
+        margin-top: -32px !important;
+    }
+}
+
+// F2. Layout "report": nội dung cách đáy 80px như các trang quản lý.
+body.pagelayout-report .moon-component-section:has(#region-main) {
+    padding-bottom: 80px !important;
+}
+
+// ---- C6. Nút chuyển mục trước / sau trên trang Section ---------------------------------------
+.section-navigation.navigationtitle,
+.section-navigation.mdl-bottom {
+    gap: 16px;
+    align-items: center;
+    margin: 0 0 24px;
+
+    &.mdl-bottom {
+        margin: 24px 0 0;
+    }
+
+    .jumpmenu {
+        margin: 0;
+    }
+
+    > div {
+        min-width: 0;
+    }
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 100%;
+        padding: 8px 14px;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 8px;
+        background-color: var(--bs-body-bg);
+        color: var(--bs-primary);
+        font-size: .9375rem;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+            border-color: rgba(var(--bs-primary-rgb), .45);
+            background-color: rgba(var(--bs-primary-rgb), .06);
+        }
+    }
+
+    .larrow,
+    .rarrow {
+        font-size: 0;
+
+        &::before {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+    }
+
+    .larrow::before {
+        content: "\2039";
+    }
+
+    .rarrow::before {
+        content: "\203A";
+    }
+}
+
+// ---- C7. Chế độ chỉnh sửa: ẩn cột block TRỐNG (chỉ có nút "Add a block") để nội dung giữ đủ
+//          bề ngang; thêm block qua ngăn block bên phải (nút "Add a block" chuẩn của Moodle).
+body.editing {
+    .moon-row > .moon-column:has(> .moon-blocks):not(:has([data-block])) {
+        display: none !important;
+    }
+
+    .moon-row:has(> .moon-column > .moon-blocks):not(:has(> .moon-column > .moon-blocks [data-block])) > .moon-column:has(#region-main) {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+// ---- C8. Trang hoạt động -----------------------------------------------------------------------
+// Breadcrumb dài (> 4 cấp): giữ "Home", "…" và 2 cấp cuối.
+.moon-breadcrumb .breadcrumb:has(> .breadcrumb-item:nth-child(5)) {
+    > .breadcrumb-item:not(:first-child):not(:nth-last-child(-n+2)) {
+        display: none;
+    }
+
+    > .breadcrumb-item:first-child::after {
+        content: "/ \2026";
+        white-space: pre;
+        padding-left: var(--bs-breadcrumb-item-padding-x, .5rem);
+        color: inherit;
+    }
+}
+
+// Nội dung chính thẳng hàng với thanh công cụ (bỏ lề 16px của .container-fluid trong vùng nội dung).
+#region-main [role="main"] > .container-fluid {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+// ---- C9. Điện thoại / máy tính bảng ------------------------------------------------------------
+@media (max-width: 767.98px) {
+    .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
+        padding-top: 40px !important;
+        padding-bottom: 40px !important;
+    }
+
+    // Breadcrumb chỉ giữ MỘT cấp: cấp cha của trang (cấp cuối trùng với tiêu đề ngay phía trên),
+    // ví dụ trang hoạt động hiện tên mục, trang khóa học hiện danh mục. Không cắt chữ.
+    .moon-breadcrumb .breadcrumb {
+        > .breadcrumb-item:not(:nth-last-child(2)) {
+            display: none !important;
+        }
+
+        > .breadcrumb-item:nth-last-child(2)::before,
+        > .breadcrumb-item:nth-last-child(2)::after {
+            display: none !important;
+        }
+
+        > .breadcrumb-item:nth-last-child(2) {
+            padding-left: 0;
+            max-width: 100% !important;
+            white-space: normal !important;
+            overflow: visible !important;
+
+            a,
+            span {
+                max-width: none !important;
+                white-space: normal !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
+            }
+        }
+    }
+
+    body.pagelayout-course,
+    body.pagelayout-incourse,
+    body.pagelayout-report {
+        .moon-component-section:has(#region-main) .moon-menu:has(> .secondary-navigation) {
+            margin-bottom: 32px !important;
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    // Nút mục lục khoá học: chuyển xuống góc trái dưới, không che tiêu đề.
+    .course-index-trigger {
+        top: auto !important;
+        bottom: 16px !important;
+        left: 16px !important;
+        transform: none !important;
+    }
+
+    #page.hasstickyfooter .course-index-trigger {
+        bottom: 76px !important;
+    }
+}
+
+// ---- C10. Chế độ tối: tên mục và tên hoạt động không gạch chân (giống chế độ sáng).
+//      Core gạch chân mọi link trong #region-main ở chế độ tối bằng selector có ID + nhiều :not(),
+//      nên cần !important; vẫn gạch chân khi rê chuột để nhận biết là link.
+[data-bs-theme="dark"] #region-main .course-content {
+    .sectionname a,
+    .course-section-header a,
+    .activityname a,
+    .activity-item a.aalink {
+        text-decoration: none !important;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline !important;
+        }
+    }
+}
+
+[data-bs-theme="dark"] .popover-region .popover-region-container .popover-region-header-text {
+    color: var(--bs-body-color);
+}
+
+// =============================================================================
+// 13. Rà soát đợt 3: trang con của hoạt động (P7-P12)
+// =============================================================================
+
+// ---- P10 (chung). Đường kẻ dưới thanh công cụ thẳng mép khung (core cho tràn ra 1.5rem mỗi bên),
+//      ô chọn cách đường kẻ 16px (bỏ lề trên/dưới thừa của các ô trong thanh).
+.tertiary-navigation.border-bottom {
+    padding-top: 0 !important;
+}
+
+.tertiary-navigation.full-width-bottom-border {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-top: 0 !important;
+}
+
+.tertiary-navigation {
+    > .d-flex > *,
+    .navitem {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    // Một số trang (Backup, Restore...) bọc ô chọn trong .row + cột có lề trong 8px + 12px
+    // và lề dưới 16px -> ô bị thụt 20px và cách đường kẻ 33px. Bỏ lề thừa.
+    > .row {
+        margin-left: 0;
+        margin-right: 0;
+        padding: 0 !important;
+
+        > * {
+            padding-left: 0;
+            padding-right: 0;
+        }
+    }
+}
+
+// ---- P12. Icon "?" canh giữa theo chiều dọc khi nằm cạnh ô nhập / nút cao 40px
+#region-main .help-icon {
+    display: inline-flex;
+    align-items: center;
+}
+
+// ---- P7. Forum summary report: ô chọn forum -> 24px -> tiêu đề -> 16px -> Dates -> 16px -> bảng
+.path-mod-forum-report-summary #region-main [role="main"] {
+    > .singleselect {
+        margin-bottom: 8px;
+    }
+
+    > h2.pb-5 {
+        margin-top: 16px !important;
+        margin-bottom: 16px !important;
+        padding-bottom: 0 !important;
+    }
+
+    > .pb-4.pt-4 {
+        padding-top: 0 !important;
+        padding-bottom: 16px !important;
+    }
+}
+
+// ---- P8. Permissions: hàng lọc cách bảng 16px, các ô cách nhau 12px, nút Clear là nút phụ
+#region-main .capabilitysearchui {
+    gap: 12px;
+    margin-bottom: 16px;
+
+    > * {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    label {
+        margin-bottom: 0;
+    }
+
+    .form-control {
+        width: auto;
+    }
+
+    .btn-primary {
+        color: var(--bs-primary);
+        background-color: transparent;
+        border: 1px solid rgba(var(--bs-primary-rgb), .45);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-primary);
+            background-color: rgba(var(--bs-primary-rgb), .06);
+            border-color: var(--bs-primary);
+        }
+    }
+}
+
+// ---- P9. Logs: ô lọc và nút "Get these logs" cùng một hàng, cách nhau 12px, cách bảng 24px
+.path-report-log #region-main form.logselecform {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+
+    > .d-flex {
+        gap: 12px !important;
+    }
+
+    > .mt-2 {
+        margin-top: 0 !important;
+    }
+}
+
+.path-report-log #region-main table.reportlog thead th {
+    white-space: nowrap;
+}
+
+// Hàng "Download table data as" (dùng chung cho các bảng có nút tải xuống): canh giữa dọc,
+// thẳng mép trái, nút Download kiểu viền.
+#region-main form.dataformatselector {
+    margin: 16px 0 0 !important;
+
+    > .d-flex {
+        align-items: center !important;
+        gap: 8px;
+    }
+
+    label,
+    .form-select,
+    .btn {
+        margin: 0 !important;
+    }
+
+    .form-select {
+        width: auto;
+    }
+
+    .btn-secondary {
+        height: 40px;
+        color: var(--bs-primary);
+        background-color: transparent;
+        border: 1px solid rgba(var(--bs-primary-rgb), .45);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-primary);
+            background-color: rgba(var(--bs-primary-rgb), .06);
+            border-color: var(--bs-primary);
+        }
+    }
+}
+
+// ---- P10. Backup: checkbox thẳng hàng tiêu đề; chỉ "Next" là nút chính
+.path-backup #region-main form.mform {
+    .col-md-9.checkbox {
+        padding-left: 0;
+    }
+
+    input[name="oneclickbackup"] {
+        color: var(--bs-primary);
+        background-color: transparent;
+        border: 1px solid rgba(var(--bs-primary-rgb), .45);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-primary);
+            background-color: rgba(var(--bs-primary-rgb), .06);
+            border-color: var(--bs-primary);
+        }
+    }
+}
+
+[data-bs-theme="dark"] {
+    #region-main .capabilitysearchui .btn-primary,
+    #region-main form.dataformatselector .btn-secondary,
+    .path-backup #region-main form.mform input[name="oneclickbackup"] {
+        color: #d9ccff;
+        border-color: rgba(255, 255, 255, .25);
+    }
+}
+
+// =============================================================================
+// 14. Trang Restore và các bảng file backup (R1-R6)
+// =============================================================================
+
+// R1. Nút đặt ngay dưới bảng cách đường kẻ cuối bảng 16px (trước dính sát 0px).
+#region-main {
+    table + .singlebutton,
+    .table-responsive + .singlebutton,
+    table + .buttons,
+    .table-responsive + .buttons {
+        margin-top: 16px;
+    }
+}
+
+// R2. Bảng rỗng: ẩn hàng trắng (Moodle in một ô trống colspan) -> chỉ còn hàng tiêu đề cột.
+#region-main table tbody.empty > tr:only-child:has(> td:only-child:empty) {
+    display: none;
+}
+
+// R3. Nút phụ ngoài form ("Manage ... backups"...): kiểu viền, chỉ nút chính dùng màu đặc.
+#region-main .singlebutton .btn-secondary {
+    color: var(--bs-primary);
+    background-color: transparent;
+    border: 1px solid rgba(var(--bs-primary-rgb), .45);
+
+    &:hover,
+    &:focus-visible {
+        color: var(--bs-primary);
+        background-color: rgba(var(--bs-primary-rgb), .06);
+        border-color: var(--bs-primary);
+    }
+}
+
+[data-bs-theme="dark"] #region-main .singlebutton .btn-secondary {
+    color: #d9ccff;
+    border-color: rgba(255, 255, 255, .25);
+}
+
+// R4. Hàng nút không có nhãn của form: core thêm lề phải 32px làm cột nút hẹp lại và lệch
+//     trái 8px so với cột ô nhập -> bỏ để nút thẳng cột ô nhập.
+.mform .fitem.femptylabel.row {
+    padding-right: 0 !important;
+}
+
+// R5. Trang backup/restore: các vùng (Activity/Course/User private backup area, Restores in
+//     progress) cùng cỡ 24px; icon "?" cách chữ 8px, canh giữa theo dòng chữ.
+.path-backup #region-main [role="main"] > h2.mt-6 {
+    font-size: 1.5rem;
+}
+
+#region-main :is(h2, h3) > .help-icon {
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+// =============================================================================
+// 15. Chế độ tối - rà soát (D1-D8)
+// =============================================================================
+
+// D1. Header dính khi cuộn: Moon chỉ đặt màu cho chế độ sáng (nền trắng) nên ở chế độ tối nền
+//     vẫn trắng, chữ menu gần như vô hình. Đặt bộ màu tối (giống scripts/moon_sticky_colors.php).
+//     html[...] có độ ưu tiên cao hơn ":root, [data-bs-theme=light]" của Moon.
+html[data-bs-theme="dark"] {
+    --mf-stick-header-bg-color: rgba(38, 38, 44, 1);
+    --mf-stick-header-menu-link-color: rgba(255, 255, 255, .86);
+    --mf-stick-header-menu-link-hover-color: rgba(201, 184, 255, 1);
+    --mf-stick-header-menu-link-active-color: rgba(201, 184, 255, 1);
+    --mf-stick-header-mobile-menu-icon-color: rgba(255, 255, 255, .86);
+
+    // D2. Dải menu phụ ở chế độ tối giống dải của layout admin: nền 5% trắng, kẻ 10% trắng.
+    --ul-band-bg: color-mix(in srgb, #fff 5%, var(--bs-body-bg));
+    --ul-band-line: color-mix(in srgb, #fff 10%, var(--bs-body-bg));
+}
+
+[data-bs-theme="dark"] .sticky-header-active > .header-wrap {
+    .primary-navigation .nav-link {
+        color: var(--mf-stick-header-menu-link-color);
+
+        &:hover,
+        &.active {
+            color: var(--mf-stick-header-menu-link-hover-color);
+        }
+    }
+}
+
+// D3. Nút chuyển mục trước / sau trên trang Section.
+[data-bs-theme="dark"] .section-navigation a {
+    color: #c9b8ff;
+    background-color: rgba(255, 255, 255, .04);
+    border-color: rgba(255, 255, 255, .18);
+
+    &:hover {
+        color: #e2d9ff;
+        background-color: rgba(255, 255, 255, .08);
+        border-color: rgba(255, 255, 255, .3);
+    }
+}
+
+// D4. Nút Edit mode trên header: chữ cùng màu các icon bên cạnh; nút gạt khi tắt dùng nền mờ.
+[data-bs-theme="dark"] .editmode-switch-form {
+    &.ul-in-header .mds-switch-label {
+        color: rgba(255, 255, 255, .65);
+    }
+
+    .mds-switch-input:not(:checked) + .mds-switch-control .mds-switch-track {
+        background-color: rgba(255, 255, 255, .2);
+        border-color: rgba(255, 255, 255, .25);
+    }
+}
+
+// D5. Ngăn mục lục khóa học (course index). Moon tô màu link qua biến --mf-course-index-link-color
+//     (selector có ID, độ ưu tiên cao) -> đặt lại chính biến đó cho chế độ tối.
+html[data-bs-theme="dark"],
+[data-bs-theme="dark"] #moon-offcanvas-courseindex {
+    --mf-course-index-link-color: rgba(255, 255, 255, .86);
+}
+
+[data-bs-theme="dark"] #moon-offcanvas-courseindex,
+[data-bs-theme="dark"] .courseindex {
+    .courseindex-link,
+    .courseindex-chevron,
+    .courseindex-item {
+        color: rgba(255, 255, 255, .86);
+    }
+
+    .courseindex-link:hover {
+        color: #e2d9ff;
+    }
+
+    .courseindex-item.pageitem,
+    .courseindex-item.pageitem .courseindex-link {
+        color: #fff;
+        background-color: rgba(201, 184, 255, .16);
+    }
+
+    .courseindex-item.dimmed .courseindex-link {
+        color: rgba(255, 255, 255, .5);
+    }
+}
+
+// D6. Thanh dính đáy: cùng tông xám trung tính với menu thả xuống (core dùng bg-white = xám xanh).
+[data-bs-theme="dark"] .stickyfooter {
+    background-color: var(--ul-dark-card) !important;
+    border-top-color: rgba(255, 255, 255, .08) !important;
+}
+
+// D7. Hộp thông báo khi trống.
+[data-bs-theme="dark"] .popover-region-container .empty-message {
+    color: rgba(255, 255, 255, .72);
+}
+
+// D8. Chữ core gắn cứng "text-dark" trong form (vd. danh sách loại file của ô tải ảnh).
+[data-bs-theme="dark"] .mform .text-dark {
+    color: var(--bs-secondary-color) !important;
+}
+
+// =============================================================================
+// 16. Tiêu đề banner cân theo chiều cao banner (B1-B3) + hộp thông tin ở chế độ tối (B4)
+// =============================================================================
+
+// B3. Tiêu đề dài: giới hạn ~900px, xuống tối đa 2 dòng, chia dòng cân đối, giãn dòng 1.2.
+.moon-breadcrumb .breadcrumb-heading {
+    max-width: 900px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-top: 0 !important;
+    line-height: 1.2 !important;
+    text-wrap: balance;
+}
+
+// B1 + B2. Banner Course / Section (283px): tiêu đề 40px, cách breadcrumb 12px.
+body.pagelayout-course .moon-breadcrumb .breadcrumb-heading {
+    font-size: 40px !important;
+    margin-bottom: 12px !important;
+}
+
+// B1 + B2. Banner trang hoạt động (205px): tiêu đề 32px, cách breadcrumb 8px.
+body.pagelayout-incourse,
+body.pagelayout-report {
+    .moon-breadcrumb .breadcrumb-heading {
+        font-size: 32px !important;
+        margin-bottom: 8px !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    body.pagelayout-course .moon-breadcrumb .breadcrumb-heading {
+        font-size: 32px !important;
+    }
+
+    body.pagelayout-incourse,
+    body.pagelayout-report {
+        .moon-breadcrumb .breadcrumb-heading {
+            font-size: 28px !important;
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    // Banner trên điện thoại: đệm 40px (quy tắc theo layout ở trên dùng selector mạnh hơn).
+    body.pagelayout-course,
+    body.pagelayout-incourse,
+    body.pagelayout-report {
+        .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
+            padding-top: 40px !important;
+            padding-bottom: 40px !important;
+        }
+    }
+
+    body.pagelayout-course .moon-breadcrumb .breadcrumb-heading {
+        font-size: 26px !important;
+    }
+
+    body.pagelayout-incourse,
+    body.pagelayout-report {
+        .moon-breadcrumb .breadcrumb-heading {
+            font-size: 24px !important;
+        }
+    }
+}
+
+// B4. Hộp thông tin (alert-info) ở chế độ tối: nền trắng 6%, viền trắng 12%, vạch tím nhạt
+//     3px bên trái (nền tím 6% trước đây gần như trùng màu nền trang tối).
+[data-bs-theme="dark"] #region-main .alert-info {
+    --bs-alert-bg: rgba(255, 255, 255, .06);
+    --bs-alert-border-color: rgba(255, 255, 255, .12);
+    --bs-alert-link-color: #c9b8ff;
+    background-color: var(--bs-alert-bg);
+    border-color: var(--bs-alert-border-color);
+    border-left: 3px solid #b69cff;
+}
+
+// =============================================================================
+// 17. Trang cấp site (Search, Courses, Profile, Calendar, Blog, Grades overview, Badges...)
+//     S1-S5
+// =============================================================================
+
+// S1 + S2. Layout standard / mypublic / coursecategory: banner và khoảng cách giống trang Course.
+body.pagelayout-standard,
+body.pagelayout-mypublic,
+body.pagelayout-coursecategory,
+body.pagelayout-about {
+    .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
+        padding-top: 80px !important;
+        padding-bottom: 80px !important;
+    }
+
+    .moon-breadcrumb .breadcrumb-heading {
+        font-size: 40px !important;
+        margin-bottom: 12px !important;
+    }
+
+    // Nội dung cách banner 60px, cách footer 80px.
+    .moon-component-section:has(#region-main) {
+        padding-top: 60px !important;
+        padding-bottom: 80px !important;
+    }
+
+    #region-main [role="main"] > :not(.visually-hidden, .accesshide, .sr-only):first-child,
+    #region-main [role="main"] > #maincontent + * {
+        margin-top: 0 !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    body.pagelayout-standard,
+    body.pagelayout-mypublic,
+    body.pagelayout-coursecategory,
+    body.pagelayout-about {
+        .moon-breadcrumb .breadcrumb-heading {
+            font-size: 32px !important;
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    body.pagelayout-standard,
+    body.pagelayout-mypublic,
+    body.pagelayout-coursecategory,
+    body.pagelayout-about {
+        .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
+            padding-top: 40px !important;
+            padding-bottom: 40px !important;
+        }
+
+        .moon-breadcrumb .breadcrumb-heading {
+            font-size: 26px !important;
+        }
+    }
+}
+
+// S3. Thẻ khóa học + thanh danh mục ở chế độ tối (_course.scss đặt cứng nền trắng).
+[data-bs-theme="dark"] {
+    .course_category_tree .category .info .categoryname {
+        background-color: var(--ul-dark-card);
+        border: 1px solid rgba(255, 255, 255, .08);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .3);
+
+        a {
+            color: #e2d9ff;
+        }
+    }
+
+    .coursebox.grid,
+    .course_category_tree .content .coursebox {
+        background-color: var(--ul-dark-card);
+        border: 1px solid rgba(255, 255, 255, .08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+
+        &:hover {
+            box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+        }
+
+        .content .summary {
+            .coursecat,
+            .categoryname {
+                color: rgba(255, 255, 255, .6) !important;
+            }
+
+            h3 a {
+                color: rgba(255, 255, 255, .92);
+
+                &:hover {
+                    color: #c9b8ff;
+                }
+            }
+
+            .course-middle i {
+                color: rgba(255, 255, 255, .8);
+            }
+
+            .course-learners,
+            .course-lectures {
+                color: rgba(255, 255, 255, .86);
+                background-color: rgba(255, 255, 255, .08);
+                border-color: rgba(255, 255, 255, .14);
+            }
+        }
+
+        .course-info-bottom {
+            border-color: rgba(255, 255, 255, .1);
+
+            .teachers a {
+                color: #c9b8ff;
+            }
+
+            .badge-price {
+                color: #fff;
+            }
+        }
+    }
+}
+
+// S4. Thẻ bài viết blog ở chế độ tối.
+[data-bs-theme="dark"] .forumpost.blog_entry {
+    background-color: var(--ul-dark-card) !important;
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+    color: rgba(255, 255, 255, .86);
+
+    .author,
+    .audience,
+    .commands,
+    .mdl-left,
+    .mdl-right {
+        color: rgba(255, 255, 255, .65);
+    }
+
+    .subject h3 a {
+        color: rgba(255, 255, 255, .92);
+
+        &:hover {
+            color: #c9b8ff;
+        }
+    }
+
+    .author a {
+        color: #c9b8ff;
+    }
+}
+
+// S5. Chế độ tối: core gạch chân mọi link trong vùng nội dung. Bỏ gạch chân cho link dạng giao
+//     diện (tiêu đề thẻ, tên khóa học, link điều hướng...), chỉ gạch chân khi rê chuột; vẫn giữ
+//     gạch chân cho link nằm trong đoạn văn / nội dung bài viết để nhận biết là link.
+[data-bs-theme="dark"] #region-main {
+    a {
+        text-decoration: none !important;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline !important;
+        }
+    }
+
+    :is(p, blockquote, .no-overflow, .text_to_html, .post-content-container, .generalbox .content) a:not(.btn) {
+        text-decoration: underline !important;
+    }
+
+    // Link thao tác (Edit / Delete / Permalink...) không phải link trong văn bản.
+    :is(.commands, .options, .action-menu, .actions) a:not(:hover):not(:focus-visible) {
+        text-decoration: none !important;
+    }
+}
+
+// S2 (tiếp). Lề thừa ở cuối/đầu nội dung của một số trang cấp site:
+// - Courses: mỗi khối thẻ khóa học có lề dưới 30px (_course.scss) -> trừ lại ở khối cuối.
+// K4: chỉ bù khi trang hiển thị lưới thẻ khóa học (dạng danh sách danh mục không có lề 30px này).
+.path-course-index #region-main .course_category_tree:has(> .content > .card-deck:last-child) {
+    margin-bottom: -30px;
+}
+// Dạng danh sách: khi danh mục cuối được mở, lưới thẻ bên trong không thêm lề dưới.
+.path-course-index #region-main .course_category_tree .subcategories > .category:last-child > .content :is(.courses, .card-deck):last-child {
+    margin-bottom: 0 !important;
+}
+
+// - Blog: bố cục trang danh sách được viết lại ở mục 19 (BL1–BL8).
+
+.path-blog #region-main [role="main"] {
+    > h2:first-of-type {
+        display: none;
+    }
+
+    > br {
+        display: none;
+    }
+}
+
+// - Calendar: phần tử cuối của lịch có lề dưới.
+.path-calendar #region-main .maincalendar {
+    > :last-child,
+    > :last-child > :last-child {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+}
+
+
+// =====================================================================
+// 18. K1–K5: Danh sách danh mục (Courses), icon dạng ảnh ở chế độ tối
+// =====================================================================
+
+// K1 + K5: thay ảnh mũi tên đen của Moodle (t/collapsed, t/expanded) bằng mũi tên vẽ bằng CSS,
+// lấy màu theo chữ nên rõ ở cả chế độ sáng và tối, đổi màu nhấn khi rê chuột.
+.course_category_tree .category.with_children > .info > .categoryname {
+    position: relative;
+    background-image: none !important;
+    cursor: pointer;
+    transition: background-color .15s ease, box-shadow .15s ease;
+
+    &::before {
+        content: "";
+        position: absolute;
+        left: 22px;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        opacity: .7;
+        transform: translateY(-50%) rotate(45deg);   // mở: mũi tên xuống
+        transition: transform .15s ease, color .15s ease, opacity .15s ease;
+    }
+
+    &:hover {
+        background-color: #faf8ff;
+        box-shadow: 0 6px 18px rgba(74, 27, 184, .10);
+
+        &::before {
+            color: var(--bs-primary);
+            opacity: 1;
+        }
+    }
+}
+.course_category_tree .category.with_children.collapsed > .info > .categoryname::before {
+    transform: translateY(-50%) rotate(-45deg);      // đóng: mũi tên sang phải
+}
+
+// K4: khoảng cách các dòng danh mục.
+.course_category_tree .category > .info > .categoryname {
+    margin: 0 !important;
+}
+.course_category_tree .subcategories > .category {
+    & + .category {
+        margin-top: 12px;
+    }
+    &:first-child {
+        margin-top: 16px;
+    }
+}
+
+html[data-bs-theme="dark"] {
+    // K1 + K5 (tối)
+    .course_category_tree .category.with_children > .info > .categoryname:hover {
+        background-color: var(--ul-dark-card-hover) !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+
+        &::before {
+            color: #c9b8ff;
+        }
+    }
+
+    // K2: icon dạng ảnh của Moodle (màu đen) chưa được đổi màu -> chuyển sang sáng.
+    // Không đụng tới icon hoạt động đã có màu riêng (.activityiconcontainer).
+    #page :is(img.icon.itemicon, img.icon[src*="/t/"], img.icon[src*="/i/"]):not(.activityicon):not(.activityiconcontainer img) {
+        filter: invert(1) brightness(.92) !important;
+    }
+
+    // K3: mũi tên thu gọn/mở rộng danh mục điểm (Gradebook setup) và các nút icon tương tự.
+    #region-main .btn-icon > :is(span, .icon) > .icon,
+    #region-main .btn-icon > .icon,
+    #region-main .toggle-category .icon {
+        color: rgba(255, 255, 255, .78) !important;
+    }
+    #region-main .btn-icon:hover .icon {
+        color: #c9b8ff !important;
+    }
+}
+
+
+// =====================================================================
+// 19. BL1–BL8: Trang danh sách Blog theo mẫu (thẻ gọn, nhãn ngày, phân trang)
+// =====================================================================
+#page-blog-index div[role="main"] {
+    --bs-gutter-y: 30px;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    // Core in "<br />&nbsp;&nbsp;" ở cuối danh sách -> tạo một hàng trống 26px trong flex.
+    // Ẩn chữ trần của khối, khôi phục cỡ chữ cho các phần tử con.
+    font-size: 0;
+    line-height: 0;
+
+    > * {
+        font-size: var(--bs-body-font-size, 1rem);
+        line-height: var(--bs-body-line-height, 1.5);
+    }
+
+    // Cột chứa thẻ: kéo thẻ cao bằng nhau trong cùng hàng (BL4).
+    > [class*="col-"] {
+        display: flex;
+    }
+
+    // BL6: thanh phân trang canh giữa, trên và dưới danh sách.
+    > nav.pagination {
+        width: 100%;
+        margin-bottom: 0;
+
+        ul {
+            margin: 0 !important;
+            gap: 8px;
+        }
+
+        .page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+            margin: 0 !important;
+            padding: 0 12px;
+            border: 1px solid #e6e3ee;
+            border-radius: 8px !important;
+            background-color: #fff;
+            color: #3c3350;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none;
+            transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--bs-primary);
+                color: var(--bs-primary);
+                background-color: #fff;
+            }
+        }
+
+        .page-item.active .page-link {
+            border-color: var(--bs-primary);
+            background-color: var(--bs-primary);
+            color: #fff;
+        }
+
+        .page-item.disabled .page-link {
+            opacity: .45;
+        }
+    }
+
+    // BL7: nút "Add a new entry" cùng hàng với phân trang, canh phải.
+    .addbloglink {
+        position: static !important;
+        top: auto !important;
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            height: 40px;
+            padding: 0 20px !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            line-height: 1 !important;
+        }
+    }
+
+    > nav.pagination:first-of-type + .addbloglink {
+        position: absolute !important;
+        top: var(--bs-gutter-y) !important;
+        right: 0;
+        width: auto;
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    #page-blog-index div[role="main"] > nav.pagination:first-of-type + .addbloglink {
+        position: static !important;
+        width: 100%;
+        justify-content: center;
+        order: -1;
+    }
+}
+
+// BL1–BL4: thẻ bài viết.
+.blog-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 16px !important;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .06) !important;
+    transition: transform .2s ease, box-shadow .2s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(60, 51, 80, .12) !important;
+    }
+
+    .blog-card-media {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .blog-card-media-empty {
+        min-height: 42px;
+        margin-bottom: 4px;
+    }
+
+    .blog-card-image {
+        display: block;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-radius: 8px;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .4s ease;
+        }
+    }
+
+    &:hover .blog-card-image img {
+        transform: scale(1.04);
+    }
+
+    // BL5: nút sửa / xóa dạng icon trên ảnh.
+    .blog-card-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        gap: 6px;
+    }
+
+    .blog-card-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, .94);
+        color: #3c3350;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+        text-decoration: none !important;
+        transition: background-color .15s ease, color .15s ease;
+
+        .icon {
+            width: auto;
+            height: auto;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--bs-primary);
+            color: #fff;
+        }
+
+        &.blog-card-action-delete:hover,
+        &.blog-card-action-delete:focus-visible {
+            background-color: #d63939;
+        }
+    }
+
+    .blog-card-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        padding: 0 8px 8px;
+    }
+
+    // BL2: nhãn ngày.
+    .blog-card-date {
+        display: inline-flex;
+        align-self: flex-start;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 14px;
+        padding: 3px 12px;
+        border: 1px solid #e6e3ee;
+        border-radius: 999px;
+        color: #5b5670;
+        font-size: 12px;
+        line-height: 1.5;
+
+        .icon {
+            width: auto;
+            height: auto;
+            margin: 0;
+            font-size: 11px;
+        }
+    }
+
+    // BL3: tiêu đề tối đa 2 dòng, đoạn trích 3 dòng.
+    .blog-card-title {
+        display: -webkit-box;
+        margin: 0 0 10px;
+        overflow: hidden;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.3;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+
+        a {
+            color: #241f33;
+            text-decoration: none;
+            transition: color .15s ease;
+
+            &:hover,
+            &:focus-visible {
+                color: var(--bs-primary);
+            }
+        }
+    }
+
+    .blog-card-excerpt {
+        display: -webkit-box;
+        margin: 0;
+        overflow: hidden;
+        color: #6b6880;
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+}
+
+// BL8: chế độ tối.
+html[data-bs-theme="dark"] {
+    .blog-card {
+        &:hover {
+            box-shadow: 0 14px 30px rgba(0, 0, 0, .45) !important;
+        }
+
+        .blog-card-date {
+            border-color: rgba(255, 255, 255, .14);
+            color: rgba(255, 255, 255, .7);
+        }
+
+        .blog-card-title a {
+            color: rgba(255, 255, 255, .92);
+
+            &:hover,
+            &:focus-visible {
+                color: #c9b8ff;
+            }
+        }
+
+        .blog-card-excerpt {
+            color: rgba(255, 255, 255, .62);
+        }
+
+        .blog-card-action {
+            background-color: rgba(30, 30, 34, .88);
+            color: rgba(255, 255, 255, .9);
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--bs-primary);
+                color: #fff;
+            }
+
+            &.blog-card-action-delete:hover,
+            &.blog-card-action-delete:focus-visible {
+                background-color: #d63939;
+            }
+        }
+    }
+
+    #region-main .blog-card a:hover {
+        text-decoration: none !important;
+    }
+
+    #page-blog-index div[role="main"] > nav.pagination {
+        .page-link {
+            border-color: rgba(255, 255, 255, .12);
+            background-color: var(--ul-dark-card);
+            color: rgba(255, 255, 255, .86);
+
+            &:hover,
+            &:focus-visible {
+                border-color: #c9b8ff;
+                color: #c9b8ff;
+            }
+        }
+
+        .page-item.active .page-link {
+            border-color: var(--bs-primary);
+            background-color: var(--bs-primary);
+            color: #fff;
+        }
+    }
+}
+
+
+// =====================================================================
+// 20. BC1–BC5: Đồng bộ thẻ Blog với thẻ khóa học
+// =====================================================================
+
+// BC1 + BC5: tiêu đề thẻ khóa học 22px / 700 / 1.2em, tối đa 2 dòng; luôn chiếm đủ 2 dòng để
+// hàng "Learners / Lectures" và giảng viên thẳng hàng giữa các thẻ cùng hàng.
+.coursebox.grid .content .summary .coursename {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    line-height: 1.2em !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    a {
+        font: inherit !important;
+        color: #3C3350;
+    }
+}
+
+// BC4: ảnh thẻ khóa học phóng to nhẹ khi rê chuột (thẻ đã nhấc lên sẵn trong _course.scss).
+.coursebox.grid .content .image {
+    overflow: hidden;
+    border-radius: 10px;
+
+    img {
+        transition: transform .4s ease;
+    }
+}
+.coursebox.grid:hover .content .image img {
+    transform: scale(1.04);
+}
+
+// BC2: khoảng cách thẻ Blog theo thẻ khóa học.
+#page-blog-index div[role="main"] {
+    --bs-gutter-x: 30px;
+}
+
+.blog-card {
+    padding: 20px !important;
+    box-shadow: 0 4px 12px rgba(31, 30, 45, .08) !important;
+    transition: transform .25s ease, box-shadow .25s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(31, 30, 45, .12) !important;
+    }
+
+    .blog-card-media {
+        margin-bottom: 26px;
+    }
+
+    .blog-card-image {
+        border-radius: 10px;
+    }
+
+    .blog-card-body {
+        padding: 0 10px 10px;
+    }
+
+    // BC1: tiêu đề.
+    .blog-card-title {
+        margin-bottom: 12px;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2em;
+
+        a {
+            color: #3C3350;
+        }
+    }
+
+    // BC3: nhãn ngày theo mẫu (cùng bộ màu với nhãn Learners / Lectures).
+    .blog-card-date {
+        margin-bottom: 16px;
+        padding: 4px 14px;
+        border-color: #DDD9E3;
+        background-color: #F8F6FB;
+        color: #3C3350;
+        font-size: 13px;
+
+        .icon {
+            color: #3C3350;
+            font-size: 12px;
+        }
+    }
+}
+
+html[data-bs-theme="dark"] {
+    .coursebox.grid .content .summary .coursename a {
+        color: rgba(255, 255, 255, .92);
+
+        &:hover,
+        &:focus-visible {
+            color: #c9b8ff;
+        }
+    }
+
+    .blog-card .blog-card-date {
+        border-color: rgba(255, 255, 255, .14);
+        background-color: rgba(255, 255, 255, .08);
+        color: rgba(255, 255, 255, .86);
+
+        .icon {
+            color: rgba(255, 255, 255, .86);
+        }
+    }
+
+    .blog-card .blog-card-title a {
+        color: rgba(255, 255, 255, .92);
+    }
+}
+
+
+// =====================================================================
+// 21. BD1–BD4: Khoảng cách cuối thẻ, cỡ chữ đoạn trích, tiêu đề theo màn hình
+// =====================================================================
+
+// BD1: bỏ lề dưới 16px thừa hưởng từ .forumpost và lề dưới phần thân -> chữ cuối cách đáy 20px.
+.blog-card {
+    margin-bottom: 0 !important;
+
+    .blog-card-body {
+        padding-bottom: 7px; // chữ cuối cách đáy thẻ 27px (20px lề thẻ + 7px)
+    }
+
+    // BD2: đoạn trích 16px, tối đa 3 dòng.
+    .blog-card-excerpt {
+        display: -webkit-box !important;
+        font-size: 16px;
+        line-height: 1.6;
+    }
+}
+
+// BD4: thẻ khóa học cùng hàng cao bằng nhau; nhãn Learners/Lectures ngay dưới tiêu đề,
+// dòng giảng viên / giá luôn nằm sát đáy thẻ.
+.course_category_tree .content :is(.courses, .card-deck) {
+    align-items: stretch !important;
+}
+.coursebox.grid {
+    display: flex;
+    flex-direction: column;
+
+    .course_category_tree & {
+        align-self: stretch !important;
+    }
+
+    // Trang chủ (Featured courses): thẻ nằm trong khung slider -> cao hết khung.
+    .course-slider-item > & {
+        height: 100%;
+    }
+
+    > .content {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+    }
+
+    > .content > .course-info-bottom,
+    > .content > .summary > .course-info-bottom {
+        margin-top: auto !important;
+    }
+
+    // Trang chủ: dòng giảng viên / giá nằm bên trong .summary.
+    > .content > .summary:has(> .course-info-bottom) {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: flex-start;
+
+        > .course-info-bottom {
+            align-self: stretch;
+        }
+    }
+
+    > .content > .summary {
+        margin-bottom: 10px;
+    }
+}
+
+// BD3: cỡ chữ tiêu đề thẻ (Blog và khóa học) theo màn hình.
+//   >= 1200: 22px | 992–1199: 20px | 768–991: 22px | 576–767: 18px | < 576: 22px
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .coursebox.grid .content .summary .coursename,
+    .blog-card .blog-card-title {
+        font-size: 20px !important;
+    }
+}
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .coursebox.grid .content .summary .coursename,
+    .blog-card .blog-card-title {
+        font-size: 18px !important;
+    }
+}
+
+
+// =====================================================================
+// 22. AU1–AU7: Trang About Us (/local/moon/page.php?id=about)
+//     Phần tử Moon của theme: unilearn_about_{intro,testimonials,faq,instructors,pricing}
+// =====================================================================
+$ul-ink: #3C3350;
+$ul-navy: #1f0a5c;
+$ul-muted: #6b6880;
+$ul-line: #e6e3ee;
+$ul-soft: #F8F6FB;
+
+// AU1: banner dùng chung quy tắc S1 (đã thêm pagelayout-about); section nội dung không có lề
+// (quy tắc S1 cho .moon-component-section không áp dụng ở đây).
+body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#region-main) {
+    padding: 0 !important;
+}
+
+// Section chứa các khối: tràn hết màn hình, không lề.
+.moon-section.ul-about-page,
+.moon-section.ul-about-page > [class*="container"],
+.moon-section.ul-about-page .moon-row,
+.moon-section.ul-about-page .moon-column,
+.moon-section.ul-about-page .moon-element {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+}
+.moon-section.ul-about-page .row {
+    --bs-gutter-x: 0;
+    --bs-gutter-y: 0;
+    margin: 0 !important;
+}
+
+.ul-about {
+    position: relative;
+    padding: 100px 0;
+    overflow: hidden;
+    color: $ul-muted;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.ul-about-container {
+    position: relative;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.ul-about-head {
+    max-width: 760px;
+    margin: 0 auto 50px;
+    text-align: center;
+}
+
+.ul-about-head__text {
+    margin: 14px 0 0;
+}
+
+.ul-about-label {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 3px 12px;
+    border: 1px solid #DDD9E3;
+    border-radius: 999px;
+    background-color: $ul-soft;
+    color: $ul-ink;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.ul-about-title {
+    margin: 0;
+    color: $ul-ink;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ul-accent {
+    color: var(--bs-primary);
+}
+
+.ul-about-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 46px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background-color: $ul-navy;
+    color: #fff !important;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-decoration: none !important;
+    text-transform: uppercase;
+    transition: background-color .2s ease;
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--bs-primary);
+    }
+}
+
+.ul-about-preview {
+    position: relative;
+    z-index: 2;
+    max-width: 860px;
+    margin: 0 auto 30px;
+    padding: 10px 16px;
+    border: 1px dashed #f0c36d;
+    border-radius: 8px;
+    background-color: #fff8e5;
+    color: #6b4e00;
+    font-size: 14px;
+    text-align: center;
+}
+
+// Hình trang trí.
+.ul-shape {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+}
+.ul-shape--dot { top: 0; left: 18%; width: 12px; fill: #b69cff; }
+.ul-shape--squiggle { top: 70px; left: -70px; width: 48px; fill: none; stroke: #f7a541; stroke-width: 4; stroke-linecap: round; }
+.ul-shape--triangle { top: 52%; right: 40px; width: 54px; fill: #c9a6ec; }
+.ul-shape--circle { top: 60%; right: -40px; width: 90px; fill: #a8e6cf; }
+.ul-shape--triangle-left { top: 0; left: -40px; width: 56px; fill: #c9a6ec; }
+.ul-shape--zigzag { right: 0; bottom: 40px; width: 22px; fill: none; stroke: #f39ac3; stroke-width: 2; }
+.ul-shape--star { top: 0; left: -10px; width: 40px; fill: #ffc83d; }
+.ul-shape--triangle-mint { top: 45%; right: -30px; width: 34px; fill: #8fe3c5; }
+
+// --- AU2: Giới thiệu + số liệu ---------------------------------------
+.ul-about-intro {
+    background-color: #fff;
+}
+
+.ul-about-intro__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 70px;
+}
+
+.ul-about-intro__media {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+
+    > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .ul-shape {
+        position: absolute;
+        z-index: 0;
+    }
+}
+
+.ul-about-intro__img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(31, 30, 45, .10);
+}
+.ul-about-intro__img--1 { grid-row: 1 / span 2; aspect-ratio: 560 / 720; margin-top: 40px; }
+.ul-about-intro__img--2 { aspect-ratio: 560 / 600; }
+.ul-about-intro__img--3 { aspect-ratio: 560 / 420; }
+
+.ul-about-intro__content {
+    position: relative;
+    z-index: 1;
+}
+
+.ul-about-intro__title {
+    margin-bottom: 18px;
+
+    .ul-accent {
+        display: block;
+    }
+}
+
+.ul-about-intro__text {
+    margin: 0 0 20px;
+}
+
+.ul-about-checks {
+    margin: 0 0 30px;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 8px;
+        color: $ul-ink;
+        font-weight: 600;
+    }
+
+    i {
+        color: #f7a541;
+        font-size: 13px;
+    }
+}
+
+.ul-about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin-top: 70px;
+    padding-top: 50px;
+    border-top: 1px solid $ul-line;
+}
+
+.ul-about-stat {
+    display: flex;
+    gap: 20px;
+}
+
+.ul-about-stat__icon {
+    flex: 0 0 auto;
+    margin-top: 6px;
+    color: var(--bs-primary);
+    font-size: 28px;
+}
+
+.ul-about-stat__value {
+    color: $ul-ink;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.ul-about-stat__label {
+    margin: 6px 0 8px;
+    color: $ul-ink;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ul-about-stat__text {
+    margin: 0;
+    font-size: 15px;
+}
+
+// --- AU3: Cảm nhận học viên -------------------------------------------
+.ul-about-testimonials {
+    background-color: var(--bs-primary);
+    background-image:
+        radial-gradient(120% 90% at 0% 100%, rgba(255, 255, 255, .10), transparent 60%),
+        repeating-radial-gradient(140% 120% at 100% 0%, transparent 0 22px, rgba(255, 255, 255, .05) 22px 23px);
+
+    .ul-about-label {
+        border-color: rgba(255, 255, 255, .5);
+        background-color: #fff;
+    }
+
+    .ul-about-title {
+        color: #fff;
+    }
+}
+
+// Ảnh học sinh tràn mép trái (chỉ màn >= 1400px, khi đủ chỗ trống bên trái lưới thẻ).
+.ul-about-testimonials__student {
+    display: none;
+}
+
+@media (min-width: 1400px) {
+    .ul-about-testimonials {
+        .ul-about-testimonials__grid {
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+
+        .ul-about-testimonials__student {
+            position: absolute;
+            z-index: 2;
+            bottom: 0;
+            left: calc(50% - 820px); // mép phải ảnh đè lên lưới thẻ 20px (lưới rộng 1040px)
+            display: block;
+            width: 320px;
+            height: auto;
+            pointer-events: none;
+        }
+    }
+}
+
+.ul-about-testimonials__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.ul-testimonial {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 30px;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 10px 30px rgba(20, 8, 60, .18);
+}
+
+.ul-testimonial__mark {
+    width: 30px;
+    margin-bottom: 18px;
+    fill: var(--bs-primary);
+}
+
+.ul-testimonial__quote {
+    flex: 1;
+    margin: 0 0 24px;
+    padding: 0 !important;
+    border: 0 !important;
+    font-style: normal !important;
+
+    p {
+        margin: 0;
+        color: $ul-muted;
+        font-size: 16px;
+        font-style: normal;
+    }
+}
+
+.ul-testimonial__author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    strong {
+        display: block;
+        color: $ul-ink;
+        font-size: 16px;
+    }
+
+    small {
+        display: block;
+        font-size: 12px;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+    }
+}
+
+// --- AU4: Hỏi đáp ------------------------------------------------------
+.ul-about-faq {
+    background-color: $ul-soft;
+}
+
+.ul-underline {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+
+    svg {
+        position: absolute;
+        left: 0;
+        bottom: -10px;
+        width: 100%;
+        height: 12px;
+        fill: none;
+        stroke: var(--bs-primary);
+        stroke-width: 3;
+        stroke-linecap: round;
+    }
+}
+
+.ul-faq {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+
+    .accordion-item {
+        margin-bottom: 16px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 10px !important;
+        background-color: #fff;
+        box-shadow: 0 4px 12px rgba(31, 30, 45, .06);
+    }
+
+    .accordion-header {
+        margin: 0;
+    }
+
+    .accordion-button {
+        padding: 20px 24px;
+        background-color: transparent;
+        box-shadow: none;
+        color: $ul-ink;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.4;
+
+        &:not(.collapsed) {
+            padding-bottom: 10px;
+            color: $ul-ink;
+        }
+
+        &:focus-visible {
+            box-shadow: inset 0 0 0 2px var(--bs-primary);
+        }
+    }
+
+    .accordion-body {
+        padding: 0 24px 22px;
+        font-size: 15px;
+    }
+}
+
+// --- AU5: Giảng viên ----------------------------------------------------
+.ul-about-instructors {
+    background: linear-gradient(120deg, var(--bs-primary) 0%, #2a1683 55%, #14205e 100%);
+
+    .ul-about-label {
+        border-color: rgba(255, 255, 255, .5);
+        background-color: #fff;
+    }
+
+    .ul-about-title {
+        color: #fff;
+    }
+}
+
+.ul-instructors__grid {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+}
+
+.ul-instructor {
+    flex: 0 1 calc((100% - 90px) / 4);
+    min-width: 0;
+    padding: 16px 16px 24px;
+    border-radius: 10px;
+    background-color: #fff;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(10, 6, 40, .25);
+    transition: transform .25s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+    }
+}
+
+.ul-instructor__media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: $ul-soft;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .4s ease;
+    }
+}
+
+.ul-instructor:hover .ul-instructor__media img {
+    transform: scale(1.04);
+}
+
+.ul-instructor__initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--bs-primary);
+    font-size: 56px;
+    font-weight: 700;
+}
+
+.ul-instructor__profile {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background-color: #fff;
+    color: $ul-ink !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    transition: opacity .2s ease, transform .2s ease;
+
+    .ul-instructor:hover &,
+    &:focus-visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    @media (hover: none) {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+.ul-instructor__name {
+    margin: 0 0 4px;
+    color: $ul-ink;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.ul-instructor__role {
+    margin: 0 0 6px;
+    color: var(--bs-primary);
+    font-size: 14px;
+}
+
+.ul-instructor__meta {
+    margin: 0;
+    font-size: 14px;
+
+    i {
+        margin-right: 4px;
+        color: #f7a541;
+    }
+}
+
+// --- AU6: Bảng giá --------------------------------------------------------
+.ul-about-pricing {
+    background-color: #fff;
+}
+
+.ul-about-pricing__title {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.ul-pricing__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.ul-plan {
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+    border: 1px solid $ul-line;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 4px 12px rgba(31, 30, 45, .06);
+}
+
+.ul-plan--popular {
+    border-color: var(--bs-primary);
+    box-shadow: 0 14px 34px rgba(74, 27, 184, .14);
+}
+
+.ul-plan__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.ul-plan__name {
+    margin: 0;
+    color: $ul-ink;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ul-plan__badge {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background-color: var(--bs-primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ul-plan__price {
+    margin: 0 0 24px;
+
+    strong {
+        color: $ul-ink;
+        font-size: 40px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    span {
+        font-size: 14px;
+    }
+}
+
+.ul-plan__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    margin-bottom: 30px;
+    border-radius: 999px;
+    background-color: $ul-navy;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    cursor: default;
+}
+
+.ul-plan__features-title {
+    margin: 0 0 4px;
+    padding-top: 24px;
+    border-top: 1px solid $ul-line;
+    color: $ul-ink;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ul-plan__intro {
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+
+.ul-plan__features {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 15px;
+    }
+
+    i {
+        color: var(--bs-primary);
+    }
+}
+
+// --- AU7: Màn hình nhỏ -------------------------------------------------
+@media (max-width: 1199.98px) {
+    .ul-about-title { font-size: 34px; }
+    .ul-about-intro__grid { gap: 40px; }
+    .ul-instructor { flex-basis: calc((100% - 60px) / 3); }
+}
+
+@media (max-width: 991.98px) {
+    .ul-about { padding: 70px 0; }
+    .ul-about-intro__grid { grid-template-columns: 1fr; }
+    .ul-about-intro__media { max-width: 560px; width: 100%; margin: 0 auto; }
+    .ul-about-testimonials__grid { grid-template-columns: repeat(2, 1fr); }
+    .ul-instructor { flex-basis: calc((100% - 30px) / 2); }
+    .ul-pricing__grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+    .ul-shape--squiggle,
+    .ul-shape--triangle,
+    .ul-shape--circle,
+    .ul-shape--triangle-left,
+    .ul-shape--zigzag,
+    .ul-shape--triangle-mint { display: none; }
+}
+
+@media (max-width: 767.98px) {
+    .ul-about { padding: 60px 0; }
+    .ul-about-title { font-size: 28px; }
+    .ul-about-head { margin-bottom: 36px; }
+    .ul-about-stats { grid-template-columns: 1fr; margin-top: 50px; padding-top: 36px; }
+    .ul-about-testimonials__grid { grid-template-columns: 1fr; }
+    .ul-testimonial { padding: 24px; }
+    .ul-faq .accordion-button { padding: 18px 20px; font-size: 16px; }
+    .ul-faq .accordion-body { padding: 0 20px 20px; }
+    .ul-underline { white-space: normal; }
+}
+
+@media (max-width: 575.98px) {
+    .ul-instructor { flex-basis: 100%; max-width: 340px; }
+    .ul-plan { padding: 24px; }
+}
+
+// --- AU7: Chế độ tối ----------------------------------------------------
+html[data-bs-theme="dark"] {
+    .ul-about,
+    .ul-testimonial__quote p { color: rgba(255, 255, 255, .7); }
+
+    .ul-about-intro,
+    .ul-about-pricing { background-color: transparent; }
+
+    .ul-about-faq { background-color: rgba(255, 255, 255, .03); }
+
+    .ul-about-title,
+    .ul-about-checks li,
+    .ul-about-stat__value,
+    .ul-about-stat__label,
+    .ul-testimonial__author strong,
+    .ul-faq .accordion-button,
+    .ul-instructor__name,
+    .ul-plan__name,
+    .ul-plan__price strong,
+    .ul-plan__features-title { color: rgba(255, 255, 255, .92); }
+
+    .ul-accent,
+    .ul-instructor__role { color: #c9b8ff; }
+
+    .ul-underline svg { stroke: #c9b8ff; }
+
+    .ul-about-label {
+        border-color: rgba(255, 255, 255, .14);
+        background-color: rgba(255, 255, 255, .08);
+        color: rgba(255, 255, 255, .86);
+    }
+
+    .ul-about-testimonials .ul-about-label,
+    .ul-about-instructors .ul-about-label {
+        border-color: rgba(255, 255, 255, .3);
+        background-color: rgba(255, 255, 255, .14);
+        color: #fff;
+    }
+
+    .ul-about-btn,
+    .ul-plan__button { background-color: var(--bs-primary); }
+
+    .ul-about-btn:hover,
+    .ul-about-btn:focus-visible { background-color: #6c45e0; }
+
+    .ul-about-stat__icon,
+    .ul-testimonial__mark { color: #c9b8ff; fill: #c9b8ff; }
+
+    .ul-about-stats,
+    .ul-plan__features-title { border-color: rgba(255, 255, 255, .1); }
+
+    .ul-about-testimonials { background-color: #2f1380; }
+
+    .ul-about-instructors { background: linear-gradient(120deg, #2f1380 0%, #1d1260 55%, #101845 100%); }
+
+    .ul-testimonial,
+    .ul-faq .accordion-item,
+    .ul-instructor,
+    .ul-plan {
+        border-color: rgba(255, 255, 255, .08);
+        background-color: var(--ul-dark-card);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+    }
+
+    .ul-plan--popular { border-color: #8f6cf0; }
+
+    .ul-instructor__media { background-color: rgba(255, 255, 255, .06); }
+    .ul-instructor__initials { color: #c9b8ff; }
+    .ul-instructor__profile { background-color: var(--ul-dark-card); color: #fff !important; }
+    .ul-plan__features i { color: #c9b8ff; }
+
+    .ul-faq .accordion-button::after { filter: brightness(0) invert(1); opacity: .8; }
+
+    .ul-about-preview {
+        border-color: rgba(240, 195, 109, .6);
+        background-color: rgba(240, 195, 109, .12);
+        color: #f3d79c;
+    }
+}
+
+
+// =====================================================================
+// 23. About Us: đồng bộ với các section lấy từ trang chủ
+//     (tiêu đề 48/40/36/30px, nhãn 14px, lề section, hình trang trí gốc)
+// =====================================================================
+.ul-about {
+    padding: 100px 0;
+}
+
+.ul-about-head {
+    margin-bottom: 40px;
+}
+
+.ul-about-label {
+    margin-bottom: 19px;
+    padding: 6px 15px 5px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    line-height: 1.2;
+}
+
+.ul-about-title {
+    font-size: 48px;
+    line-height: 1.2;
+    text-transform: capitalize;
+}
+
+// Hình trang trí: ảnh gốc của trang chủ.
+img.ul-shape {
+    height: auto;
+    fill: none;
+}
+img.ul-shape--star { top: 0; left: -20px; width: 72px; }
+img.ul-shape--triangle-mint { top: 45%; right: -30px; width: 60px; }
+img.ul-shape--triangle-left { top: 0; left: -40px; width: 110px; }
+
+// Hàng số liệu ngay dưới section About của trang chủ (cùng nền trắng, đường kẻ phân cách).
+.ul-about-statsband {
+    margin-top: -48px;
+    padding: 0 0 100px;
+    overflow: visible;
+    background-color: #fff;
+
+    .ul-about-stats {
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .ul-about { padding: 80px 0 70px; }
+    .ul-about-title { font-size: 40px; }
+    .ul-about-statsband { padding-bottom: 70px; }
+}
+
+@media (max-width: 991.98px) {
+    .ul-about-title { font-size: 36px; }
+    img.ul-shape--triangle-left,
+    img.ul-shape--triangle-mint { display: none; }
+}
+
+@media (max-width: 767.98px) {
+    .ul-about { padding: 60px 0 48px; }
+    .ul-about-statsband { margin-top: -24px; padding-bottom: 48px; }
+}
+
+@media (max-width: 575.98px) {
+    .ul-about-title { font-size: 30px; }
+    img.ul-shape--star { width: 48px; }
+}
+
+html[data-bs-theme="dark"] .ul-about-statsband {
+    background-color: transparent;
+}
+
+// Ảnh trang trí của các section trang chủ đặt tràn ra ngoài mép (đúng thiết kế) -> cắt phần tràn
+// theo chiều ngang để không sinh thanh cuộn ngang. Không áp dụng cho section đầu trang (sticky).
+body.pagelayout-about .moon-section:not(.moon-header-section) {
+    overflow-x: clip;
+}
+
+
+// =====================================================================
+// 24. AB5: Chế độ tối cho 3 section lấy từ trang chủ (About, Testimonials, FAQs).
+//     Cùng ID trên trang chủ và trang About Us nên áp dụng cho cả hai trang.
+// =====================================================================
+$ul-home-about: "#as-6605f5eacd0c8050470835";
+$ul-home-testi: "#as-660607c601414465154138";
+$ul-home-faq: "#as-66070fe8378bcc59873633";
+
+html[data-bs-theme="dark"] {
+    #{$ul-home-about} {
+        background-color: transparent !important;
+    }
+
+    #{$ul-home-faq} {
+        background-color: rgba(255, 255, 255, .03) !important;
+    }
+
+    #{$ul-home-about},
+    #{$ul-home-testi},
+    #{$ul-home-faq} {
+        .heading-meta {
+            border-color: rgba(255, 255, 255, .14) !important;
+            background-color: rgba(255, 255, 255, .08) !important;
+            color: rgba(255, 255, 255, .86) !important;
+        }
+    }
+
+    #{$ul-home-about},
+    #{$ul-home-faq} {
+        :is(h1, h2, h3, h4, h5, h6, .heading) {
+            color: rgba(255, 255, 255, .92) !important;
+        }
+
+        :is(p, .moon-text, .moon-content-heading, .accordion-body) {
+            color: rgba(255, 255, 255, .7) !important;
+        }
+
+        .moon-list :is(li, span, a:not(.btn)) {
+            color: rgba(255, 255, 255, .86) !important;
+        }
+
+        :is(.accordion-item, .accordion-button, .accordion-body) {
+            border-color: rgba(255, 255, 255, .08) !important;
+            background-color: var(--ul-dark-card) !important;
+        }
+
+        .accordion-button {
+            color: rgba(255, 255, 255, .92) !important;
+
+            :is(i, svg, .icon) {
+                color: rgba(255, 255, 255, .8) !important;
+            }
+        }
+    }
+
+    #{$ul-home-testi} .card.rounded-custom {
+        border-color: rgba(255, 255, 255, .08) !important;
+        background-color: var(--ul-dark-card) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .35) !important;
+
+        :is(h1, h2, h3, h4, h5, h6, .title, .moon-testimonial-title) {
+            color: rgba(255, 255, 255, .92) !important;
+        }
+
+        :is(p, .moon-testimonial-content, .content) {
+            color: rgba(255, 255, 255, .7) !important;
+        }
+
+        :is(.designation, .moon-testimonial-designation, .as-author-designation, small) {
+            color: rgba(255, 255, 255, .6) !important;
+        }
+    }
+}
+
+// =====================================================================
+// 25. EF1–EF6: Hiệu ứng trang About Us (JS trong lib.php: theme_unilearn_about_page)
+//     Tôn trọng prefers-reduced-motion: không chạy hiệu ứng nào.
+// =====================================================================
+
+// EF1: hiện dần từ dưới lên khi cuộn tới (thông số giống hiệu ứng Moon của trang chủ: 700ms).
+.ul-motion .ul-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
+
+    &.is-in {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// EF3: hình trang trí trôi nhẹ.
+@keyframes ul-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(4deg); }
+}
+.ul-motion .ul-float {
+    animation: ul-float 7s ease-in-out infinite;
+    will-change: transform;
+}
+.ul-motion .ul-float--slow { animation-duration: 9s; }
+.ul-motion .ul-float--alt { animation-direction: reverse; }
+
+// EF4: gạch chân tự vẽ dưới "We've Got Answers!".
+.ul-underline--draw svg path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset .9s cubic-bezier(.65, 0, .35, 1) .2s;
+}
+.ul-underline--draw.is-in svg path,
+html:not(.ul-motion) .ul-underline--draw svg path {
+    stroke-dashoffset: 0;
+}
+
+// EF5: rê chuột – thẻ nhận xét (trang chủ + About) và thẻ giá nhấc nhẹ như thẻ khóa học / blog.
+#{$ul-home-testi} .card.rounded-custom,
+.ul-plan {
+    transition: transform .25s ease, box-shadow .25s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+    }
+}
+
+// EF5: nút mạng xã hội trượt lên khi rê chuột vào ảnh giảng viên.
+.ul-instructor__socials {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background-color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    list-style: none;
+    opacity: 0;
+    transform: translate(-50%, 12px);
+    transition: opacity .25s ease, transform .25s ease;
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        color: $ul-ink !important;
+        font-size: 12px;
+        text-decoration: none !important;
+        transition: background-color .15s ease, color .15s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--bs-primary);
+            color: #fff !important;
+        }
+    }
+
+    .ul-instructor:hover &,
+    &:focus-within {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    @media (hover: none) {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+.ul-instructor__rating {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 14px;
+}
+
+.ul-instructor__stars {
+    display: inline-flex;
+    gap: 2px;
+    color: #f7a541;
+    font-size: 12px;
+}
+
+// EF6: thẻ giá "Popular" nổi bật nhẹ khi xuất hiện.
+.ul-plan--popular {
+    transition: transform .6s cubic-bezier(.2, .7, .2, 1) .25s, box-shadow .6s ease .25s, border-color .6s ease .25s, opacity .7s ease;
+}
+.ul-motion .ul-plan--popular.is-in,
+html:not(.ul-motion) .ul-plan--popular {
+    border-color: var(--bs-primary);
+    box-shadow: 0 18px 40px rgba(74, 27, 184, .2);
+    transform: scale(1.02);
+
+    &:hover {
+        transform: scale(1.02) translateY(-4px);
+    }
+}
+
+html[data-bs-theme="dark"] {
+    .ul-instructor__socials {
+        background-color: var(--ul-dark-card);
+
+        a { color: rgba(255, 255, 255, .86) !important; }
+    }
+
+    .ul-motion .ul-plan--popular.is-in,
+    html:not(.ul-motion) .ul-plan--popular {
+        border-color: #8f6cf0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ul-motion .ul-reveal { opacity: 1; transform: none; transition: none; }
+    .ul-motion .ul-float { animation: none; }
+    .ul-underline--draw svg path { stroke-dashoffset: 0; transition: none; }
+    .ul-plan--popular { transition: none; }
+}
+
+
+// =====================================================================
+// 26. AT1, AF1–AF3, AO1–AO2, AP1–AP5: tinh chỉnh trang About Us theo ảnh mẫu
+// =====================================================================
+
+// AT1: tên học viên + "Student" nằm bên phải avatar (chỉ trang About Us).
+body.pagelayout-about #{$ul-home-testi} .card .card-body {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 16px;
+
+    > .testimonial_icon,
+    > .as-author-message {
+        grid-column: 1 / -1;
+    }
+
+    > .as-author-message {
+        align-self: start;
+    }
+
+    > .as-author-avatar {
+        grid-column: 1;
+        grid-row: 3 / span 2;
+        align-self: center;
+        margin: 0 !important;
+    }
+
+    > .as-author-name {
+        grid-column: 2;
+        grid-row: 3;
+        align-self: end;
+        margin: 0 0 2px !important;
+    }
+
+    > .as-author-designation {
+        grid-column: 2;
+        grid-row: 4;
+        align-self: start;
+        margin: 0 !important;
+    }
+}
+
+// AF1: nét cong dưới chữ "We've" (ảnh Path 351), hiện dần từ trái sang phải.
+.ul-swoosh {
+    position: relative;
+    display: inline-block;
+
+    img {
+        position: absolute;
+        left: 0;
+        bottom: -10px;
+        width: 100%;
+        height: auto;
+        pointer-events: none;
+    }
+}
+.ul-motion .ul-swoosh img {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path .8s cubic-bezier(.65, 0, .35, 1) .2s;
+}
+.ul-motion .ul-swoosh.is-in img {
+    clip-path: inset(0 0 0 0);
+}
+html[data-bs-theme="dark"] .ul-swoosh img {
+    filter: brightness(1.9) saturate(.8);
+}
+
+// AF2 + AF3 (+ HQ2 trang chủ): FAQ – chỉ bo 4 góc ngoài của khung, không còn nét gạch dưới câu
+// hỏi khi mở; hiệu ứng mở/đóng mượt (trang About Us và trang chủ).
+body:is(.pagelayout-about, .pagelayout-frontpage) #{$ul-home-faq} {
+    .accordion-item {
+        overflow: hidden;
+        border-radius: 10px !important;
+        transition: box-shadow .3s ease;
+
+        &:has(.accordion-collapse.show),
+        &:has(.accordion-collapse.collapsing) {
+            box-shadow: 0 12px 30px rgba(31, 30, 45, .10) !important;
+        }
+    }
+
+    .accordion-button {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transition: color .25s ease;
+
+        &::after {
+            transition: transform .3s ease;
+        }
+
+        &:not(.collapsed) {
+            color: var(--bs-primary) !important;
+        }
+
+        &:focus-visible {
+            box-shadow: inset 0 0 0 2px var(--bs-primary) !important;
+        }
+    }
+
+    .accordion-collapse,
+    .accordion-body {
+        border-radius: 0 !important;
+    }
+
+    .accordion-collapse .accordion-body {
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity .3s ease .05s, transform .3s ease .05s;
+    }
+
+    .accordion-collapse:is(.show, .collapsing) .accordion-body {
+        opacity: 1;
+        transform: none;
+    }
+}
+html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$ul-home-faq} .accordion-button:not(.collapsed) {
+    color: #c9b8ff !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    body:is(.pagelayout-about, .pagelayout-frontpage) #{$ul-home-faq} .accordion-collapse .accordion-body {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+// AO1: hình trang trí khối Our Team định vị theo cả section (theo ảnh mẫu @1440px).
+.ul-about-instructors > img.ul-shape--star {
+    top: 110px;
+    left: 120px;
+    width: 70px;
+}
+.ul-about-instructors > img.ul-shape--triangle-mint {
+    top: 66%;
+    right: 12px; // nằm trong khoảng trống giữa thẻ cuối và mép màn hình (lưới thẻ rộng 1320px)
+    width: 45px;
+}
+
+// AO2: cỡ chữ thẻ giảng viên.
+.ul-instructor__name { font-size: 20px; font-weight: 700; }
+.ul-instructor__role { font-size: 16px; }
+.ul-instructor__stars { font-size: 16px; gap: 3px; }
+.ul-instructor__rating { font-size: 18px; }
+
+// AP1: tam giác khối Pricing ngang tầm tiêu đề.
+.ul-about-pricing > img.ul-shape--triangle-left {
+    top: 130px;
+    left: 87px;
+    width: 76px;
+}
+
+// AP2: tiêu đề 2 dòng ("... And" ở dòng 1).
+.ul-about-pricing__title {
+    max-width: none;
+
+    .ul-line {
+        display: block;
+    }
+}
+.ul-about-pricing .ul-about-head {
+    max-width: none;
+}
+
+// AP3: cỡ chữ bảng giá.
+.ul-plan__name { font-size: 24px; }
+.ul-plan__price {
+    strong { font-size: 48px; }
+    span { font-size: 18px; }
+}
+.ul-plan__features-title { font-size: 20px; }
+.ul-plan__intro,
+.ul-plan__features li { font-size: 16px; }
+.ul-plan__button { font-size: 16px; }
+
+// AP4: từ dòng mô tả xuống 3 bảng giá 60px.
+.ul-about-pricing .ul-about-head {
+    margin-bottom: 60px;
+}
+
+// AP5: nền section bảng giá tím xám nhạt như mẫu.
+.ul-about-pricing {
+    background-color: $ul-soft;
+}
+
+@media (max-width: 1199.98px) {
+    .ul-about-instructors > img.ul-shape--star { top: 60px; left: 40px; width: 56px; }
+    .ul-about-pricing > img.ul-shape--triangle-left { top: 80px; left: 24px; width: 60px; }
+}
+
+@media (max-width: 991.98px) {
+    .ul-about-instructors > img.ul-shape--star { top: 30px; left: 20px; width: 44px; }
+    .ul-about-pricing .ul-about-head { margin-bottom: 40px; }
+}
+
+@media (max-width: 767.98px) {
+    .ul-plan__price strong { font-size: 40px; }
+    .ul-about-pricing__title .ul-line { display: inline; }
+}
+
+// =====================================================================
+// 27. EV1–EV8: Trang Events (/local/moon/page.php?id=events)
+//     Phần tử Moon của theme: unilearn_events (Sự kiện site trong Lịch Moodle).
+//     Theo mẫu 4.1_Events: lưới 3 cột, khoảng cách 40px, thẻ trắng đệm 20px, ảnh 5:3 bo 10px,
+//     tiêu đề 22px/700, 4 dòng thông tin 15px có icon tím, nút "READ MORE" bo tròn màu tím đậm.
+// =====================================================================
+
+// EV1: khối nội dung rộng tối đa 1400px như mẫu; lưới 3 / 2 / 1 cột.
+.ul-events {
+    max-width: 1400px;
+    margin-inline: auto;
+}
+.ul-events-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+
+    @media (max-width: 1199.98px) {
+        gap: 30px;
+    }
+    @media (max-width: 991.98px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 575.98px) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+}
+
+// EV2: thẻ sự kiện (cùng kiểu với thẻ Blog / khóa học).
+.ul-event-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 4px 12px rgba(31, 30, 45, .06);
+    transition: transform .25s ease, box-shadow .25s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(31, 30, 45, .12);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+
+        &:hover {
+            transform: none;
+        }
+    }
+}
+
+// EV3: ảnh 5:3, bo 10px, phóng nhẹ khi rê chuột.
+.ul-event-media {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 5 / 3;
+    margin-bottom: 26px;
+    border-radius: 10px;
+    background-color: #f1eef7;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .4s ease;
+    }
+}
+.ul-event-card:hover .ul-event-media img {
+    transform: scale(1.04);
+}
+
+.ul-event-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: 0 10px 10px;
+}
+
+// EV4: tiêu đề 22px/700, tối đa 2 dòng.
+.ul-event-title {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0 0 18px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    a {
+        color: #3C3350;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-primary);
+        }
+    }
+
+    @media (max-width: 1199.98px) and (min-width: 992px) {
+        font-size: 20px;
+    }
+    @media (max-width: 767.98px) {
+        font-size: 20px;
+    }
+}
+
+// EV5: các dòng thông tin, icon tím canh theo dòng đầu.
+.ul-event-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 26px;
+    padding: 0;
+    list-style: none;
+    color: #575B65;
+    font-size: 15px;
+    line-height: 1.6;
+
+    li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    i {
+        flex: 0 0 16px;
+        width: 16px;
+        margin-top: .3em;
+        color: var(--bs-primary);
+        font-size: 14px;
+        text-align: center;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-primary);
+        }
+    }
+}
+
+// EV6: nút "READ MORE" bo tròn màu tím đậm, luôn ở đáy thẻ.
+.ul-event-btn {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 17px 36px;
+    border-radius: 100px;
+    background-color: var(--bs-indigo, #1D0061);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color .2s ease, transform .2s ease;
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--bs-primary);
+        color: #fff;
+        text-decoration: none;
+    }
+}
+
+// EV7: phân trang (giống trang Blog), trống, liên kết quản lý cho quản trị viên.
+.ul-events {
+    > nav.pagination {
+        justify-content: center;
+        width: 100%;
+        margin: 50px 0 0;
+
+        ul {
+            margin: 0 !important;
+            gap: 8px;
+        }
+
+        .page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+            margin: 0 !important;
+            padding: 0 12px;
+            border: 1px solid #e6e3ee;
+            border-radius: 8px !important;
+            background-color: #fff;
+            color: #3c3350;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none;
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--bs-primary);
+                color: var(--bs-primary);
+            }
+        }
+
+        .page-item.active .page-link {
+            border-color: var(--bs-primary);
+            background-color: var(--bs-primary);
+            color: #fff;
+        }
+
+        .page-item.disabled .page-link {
+            opacity: .45;
+        }
+    }
+}
+.ul-events-empty {
+    margin: 0;
+    padding: 60px 20px;
+    border-radius: 10px;
+    background-color: #fff;
+    color: #575B65;
+    font-size: 16px;
+    text-align: center;
+}
+.ul-events-manage {
+    margin: 30px 0 0;
+    font-size: 14px;
+    text-align: center;
+
+    a {
+        color: var(--bs-primary);
+    }
+}
+
+// Trang Events: nội dung chính của Moodle (rỗng) không chiếm chỗ dưới lưới.
+#page-local-moon-page.pagelayout-events #region-main:not(:has(.alert)) {
+    display: none;
+}
+
+// EV8: chế độ tối.
+[data-bs-theme="dark"] {
+    .ul-events-section {
+        background-color: transparent !important;
+    }
+    .ul-event-card,
+    .ul-events-empty {
+        background-color: var(--ul-dark-card);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+    }
+    .ul-event-media {
+        background-color: rgba(255, 255, 255, .06);
+    }
+    .ul-event-title a {
+        color: #fff;
+
+        &:hover,
+        &:focus-visible {
+            color: #c9b8ff;
+        }
+    }
+    .ul-event-meta,
+    .ul-events-empty {
+        color: rgba(255, 255, 255, .8);
+    }
+    .ul-event-meta i,
+    .ul-event-meta a:hover,
+    .ul-events-manage a {
+        color: #c9b8ff;
+    }
+    .ul-event-btn {
+        background-color: #4a1bb8;
+
+        &:hover,
+        &:focus-visible {
+            background-color: #6a3fe0;
+        }
+    }
+    .ul-events > nav.pagination .page-link {
+        border-color: rgba(255, 255, 255, .14);
+        background-color: var(--ul-dark-card);
+        color: rgba(255, 255, 255, .86);
+    }
+    .ul-events > nav.pagination .page-item.active .page-link {
+        border-color: #4a1bb8;
+        background-color: #4a1bb8;
+        color: #fff;
+    }
+}
+
+// =====================================================================
+// 28. ED1–ED10: Trang chi tiết sự kiện (/theme/unilearn/event.php?id=…) theo ảnh mẫu 4.2
+//     Layout Moon "event": hàng 1 = cột 8 (unilearn_event_detail) + cột 4 (unilearn_event_sidebar),
+//     hàng 2 = unilearn_event_related ("Other events").
+// =====================================================================
+$ev-ink: #3C3350;
+$ev-muted: #575B65;
+$ev-line: #ECE9F2;
+
+// ED1: khoảng cách giữa 2 cột; cột phải dính khi cuộn trên màn hình lớn.
+.ul-event-detail-section .ul-event-detail-row {
+    --bs-gutter-x: 30px;
+    --bs-gutter-y: 30px;
+    align-items: flex-start;
+}
+@media (min-width: 992px) {
+    .ul-event-detail-section .ul-event-detail-row > :last-child {
+        position: sticky;
+        top: 100px;
+    }
+}
+
+// Thẻ nội dung chính.
+.ul-event-detail-main,
+.ul-event-side {
+    padding: 16px;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 4px 12px rgba(31, 30, 45, .06);
+}
+.ul-event-detail-media {
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    margin: 0 0 30px;
+    border-radius: 10px;
+    background-color: #f1eef7;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+.ul-event-detail-body {
+    padding: 0 14px 14px;
+}
+
+// ED3: tiêu đề 30px/700 và dòng thông tin (nhãn 16px/400 xám, giá trị 16px/500 màu tiêu đề).
+.ul-event-detail-title {
+    margin: 0 0 14px;
+    color: $ev-ink;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.ul-event-detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 0 0 30px;
+    padding: 0 0 24px;
+    border-bottom: 1px solid $ev-line;
+    list-style: none;
+
+    li {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        color: $ev-muted;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+    i {
+        color: var(--bs-primary);
+        font-size: 16px;
+    }
+    .ul-event-meta-value {
+        color: $ev-ink;
+        font-weight: 500;
+    }
+}
+
+// ED4: nội dung bài (tiêu đề nhỏ 20px/700, danh sách 2 cột, ảnh bo góc).
+.ul-event-detail-text {
+    color: $ev-muted;
+    font-size: 16px;
+    line-height: 1.7;
+
+    :is(h2, h3, h4, h5, h6) {
+        margin: 32px 0 14px;
+        color: $ev-ink;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+    > :first-child {
+        margin-top: 0;
+    }
+    p {
+        margin: 0 0 16px;
+    }
+    ul {
+        columns: 2;
+        column-gap: 30px;
+        margin: 0 0 20px;
+        padding: 0;
+        list-style: none;
+
+        li {
+            position: relative;
+            margin-bottom: 10px;
+            padding-left: 20px;
+            break-inside: avoid;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: .68em;
+                left: 4px;
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background-color: var(--bs-primary);
+            }
+        }
+    }
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 8px 0;
+        border-radius: 10px;
+    }
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+// ED6: dòng Share.
+.ul-event-share {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 30px;
+
+    ul {
+        display: flex;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid #DDD9E3;
+        border-radius: 50%;
+        color: $ev-ink;
+        font-size: 14px;
+        text-decoration: none;
+        transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--bs-primary);
+            background-color: var(--bs-primary);
+            color: #fff;
+        }
+    }
+}
+.ul-event-share-label {
+    color: $ev-ink;
+    font-size: 16px;
+    font-weight: 600;
+}
+.ul-event-detail-main .ul-events-manage {
+    margin: 20px 0 0;
+    text-align: left;
+}
+
+// ED7: cột phải – bản đồ, đếm ngược, nút Join.
+.ul-event-map {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 5 / 3;
+    border-radius: 10px;
+    background-color: #e9e7ee;
+
+    iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        pointer-events: none;
+    }
+}
+.ul-event-map-pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    color: var(--bs-primary);
+    font-size: 36px;
+    line-height: 1;
+    transform: translate(-50%, -92%);
+    filter: drop-shadow(0 3px 4px rgba(31, 30, 45, .3));
+    pointer-events: none;
+}
+.ul-event-map-link {
+    position: absolute;
+    inset: 0;
+}
+.ul-event-side-body {
+    padding: 22px 8px 8px;
+}
+.ul-event-countdown-title {
+    margin: 0 0 8px;
+    color: $ev-ink;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.ul-event-countdown {
+    min-height: 1.6em;
+    margin: 0 0 20px;
+    color: $ev-muted;
+    font-size: 16px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+
+    &:empty {
+        display: none;
+    }
+}
+.ul-event-join {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    margin-bottom: 24px;
+    border-radius: 999px;
+    background-color: var(--bs-primary);
+    color: #fff !important;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-decoration: none !important;
+    text-transform: uppercase;
+    transition: background-color .2s ease;
+
+    &:hover,
+    &:focus-visible {
+        background-color: #1f0a5c;
+    }
+}
+
+// ED8: danh sách thông tin có icon, không nhãn.
+.ul-event-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 24px 0 0;
+    border-top: 1px solid $ev-line;
+    list-style: none;
+
+    li {
+        display: flex;
+        gap: 12px;
+        color: $ev-muted;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+    i {
+        flex: 0 0 16px;
+        margin-top: 4px;
+        color: var(--bs-primary);
+        text-align: center;
+    }
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-primary);
+        }
+    }
+}
+
+// ED9 + ED12A: "Other Events" – đầu mục căn trái (nhãn + tiêu đề), link "View all events" bên phải.
+.ul-event-related {
+    margin-top: 60px;
+}
+.ul-event-related-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 30px;
+    margin-bottom: 30px;
+}
+.ul-event-related-label {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 6px 15px 5px;
+    border: 1px solid #DDD9E3;
+    border-radius: 20px;
+    background-color: #fff;
+    color: $ev-ink;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+.ul-event-related-title {
+    margin: 0;
+    color: $ev-ink;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+}
+.ul-event-related-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    color: var(--bs-primary);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+
+    i {
+        font-size: 14px;
+        transition: transform .2s ease;
+    }
+    &:hover,
+    &:focus-visible {
+        color: var(--bs-primary);
+        text-decoration: underline;
+
+        i {
+            transform: translateX(4px);
+        }
+    }
+}
+#page-theme-unilearn-event.pagelayout-event #region-main:not(:has(.alert)) {
+    display: none;
+}
+
+// ED10: màn hình nhỏ.
+@media (max-width: 767.98px) {
+    .ul-event-detail-title { font-size: 24px; }
+    .ul-event-detail-text ul { columns: 1; }
+    .ul-event-detail-meta { gap: 6px 18px; }
+    .ul-event-related { margin-top: 50px; }
+    .ul-event-related-head { flex-direction: column; align-items: flex-start; }
+    .ul-event-related-title { font-size: 30px; }
+}
+@media (max-width: 575.98px) {
+    .ul-event-detail-body { padding: 0 6px 6px; }
+}
+
+// ED10: chế độ tối.
+[data-bs-theme="dark"] {
+    .ul-event-detail-main,
+    .ul-event-side {
+        background-color: var(--ul-dark-card);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+    }
+    .ul-event-detail-title,
+    .ul-event-detail-meta .ul-event-meta-value,
+    .ul-event-detail-text :is(h2, h3, h4, h5, h6),
+    .ul-event-share-label,
+    .ul-event-countdown-title,
+    .ul-event-related-title {
+        color: #fff;
+    }
+    .ul-event-detail-meta li,
+    .ul-event-detail-text,
+    .ul-event-countdown,
+    .ul-event-facts li {
+        color: rgba(255, 255, 255, .72);
+    }
+    .ul-event-detail-meta,
+    .ul-event-facts {
+        border-color: rgba(255, 255, 255, .12);
+    }
+    .ul-event-detail-meta i,
+    .ul-event-facts i,
+    .ul-event-map-pin {
+        color: #c9b8ff;
+    }
+    .ul-event-detail-text ul li::before {
+        background-color: #c9b8ff;
+    }
+    .ul-event-related-label {
+        border-color: rgba(255, 255, 255, .15);
+        background-color: rgba(255, 255, 255, .1);
+        color: #fff;
+    }
+    .ul-event-related-all {
+        color: #c9b8ff;
+    }
+    .ul-event-share a {
+        border-color: rgba(255, 255, 255, .2);
+        color: rgba(255, 255, 255, .86);
+    }
+}
+
+// =====================================================================
+// 29. MN1: Menu chính theo thiết kế (Home | Pages ▾ | Courses ▾ | Event ▾ | Blog | Contact)
+//     Khoảng đệm mỗi mục 16px (mẫu ~21px, trước đây 25px) để đủ chỗ trong cột menu ~650px,
+//     ít bị dồn vào "More" hơn. Menu sắp bằng scripts/menu_setup.php; lỗi tô sáng nhầm nút
+//     thả xuống khi mục bị dồn vào "More" được sửa bằng JS trong theme_unilearn_moremenu_active_fix().
+// =====================================================================
+@media (min-width: 992px) {
+    .primary-navigation .moremenu > .nav > .nav-item > .nav-link {
+        padding-right: 16px !important;
+        padding-left: 16px !important;
+    }
+}
+
+// =====================================================================
+// 30. ED14: Banner trang Events + chi tiết sự kiện giống Blog / Courses (mục 17 S1-S2):
+//     đệm 80px (40px trên điện thoại), tiêu đề 40 / 32 / 26px.
+//     ED18B: footer ở chế độ tối dùng xám than #1F1F23 thay cho tím #1D0061.
+// =====================================================================
+body.pagelayout-event,
+body.pagelayout-events,
+body.pagelayout-contact {
+    .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
+        padding-top: 80px !important;
+        padding-bottom: 80px !important;
+    }
+
+    .moon-breadcrumb .breadcrumb-heading {
+        font-size: 40px !important;
+        margin-bottom: 12px !important;
+    }
+}
+
+@media (max-width: 991.98px) {
+    body.pagelayout-event,
+    body.pagelayout-events,
+    body.pagelayout-contact {
+        .moon-breadcrumb .breadcrumb-heading {
+            font-size: 32px !important;
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    body.pagelayout-event,
+    body.pagelayout-events,
+    body.pagelayout-contact {
+        .moon-section.moon-element-overlay:has(.moon-breadcrumb) {
+            padding-top: 40px !important;
+            padding-bottom: 40px !important;
+        }
+
+        .moon-breadcrumb .breadcrumb-heading {
+            font-size: 26px !important;
+        }
+    }
+}
+
+// Footer Moon ở chế độ tối: xem mục 34 (AD1).
+
+// =====================================================================
+// 31. CT2–CT6: Trang Contact (/local/moon/page.php?id=contact) theo ảnh mẫu 6.0
+//     Layout Moon "contact": banner | khối liên hệ (unilearn_contact_info + contact_form của Moon)
+//     | đối tác (unilearn_partners) | bản đồ (unilearn_contact_map).
+// =====================================================================
+$ct-ink: #3C3350;
+$ct-muted: #575B65;
+$ct-line: #DDD9E3;
+
+// Nhãn viên nhỏ giống heading-meta trang chủ (nền trắng vì nền section là #F8F6FB).
+.ul-section-label {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 6px 15px 5px;
+    border: 1px solid $ct-line;
+    border-radius: 20px;
+    background-color: #fff;
+    color: $ct-ink;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+// Khối liên hệ: 2 cột canh giữa theo chiều dọc (đệm 100/80/60px đặt trong layout Moon).
+.ul-contact-section {
+    .ul-contact-row {
+        align-items: center;
+        --bs-gutter-y: 40px;
+    }
+}
+
+.ul-contact-info {
+    max-width: 480px;
+}
+.ul-contact-title {
+    margin: 0 0 20px;
+    color: $ct-ink;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.ul-contact-desc {
+    margin-bottom: 36px;
+    color: $ct-muted;
+    font-size: 16px;
+    line-height: 1.7;
+
+    p { margin: 0; }
+}
+.ul-contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+    }
+}
+.ul-contact-icon {
+    display: inline-flex;
+    flex: 0 0 60px;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border: 1px solid $ct-line;
+    border-radius: 10px;
+    background-color: #fff;
+    color: var(--bs-primary);
+    font-size: 18px;
+}
+.ul-contact-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 6px;
+}
+.ul-contact-label {
+    color: $ct-muted;
+    font-size: 14px;
+    line-height: 1.4;
+}
+.ul-contact-value {
+    color: $ct-ink;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-decoration: none;
+}
+a.ul-contact-value:hover,
+a.ul-contact-value:focus-visible {
+    color: var(--bs-primary);
+    text-decoration: underline;
+}
+
+// Form liên hệ (phần tử contact_form của Moon; SCSS của plugin không nạp vào theme nên viết ở đây).
+.ul-contact-section .moon-contact-form {
+    max-width: 680px;
+    margin-left: auto;
+}
+.moon-contact-form {
+    &--card {
+        padding: 40px;
+        border-radius: 10px;
+        background-color: #fff;
+        box-shadow: 0 4px 12px rgba(31, 30, 45, .06);
+    }
+
+    .row {
+        --bs-gutter-x: 20px;
+        --bs-gutter-y: 20px;
+    }
+    .form-label {
+        margin-bottom: 8px;
+        color: $ct-ink;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .form-control {
+        min-height: 50px;
+        padding: 12px 18px;
+        border: 1px solid $ct-line;
+        border-radius: 6px;
+        background-color: #fff;
+        color: $ct-ink;
+        font-size: 15px;
+
+        &::placeholder {
+            color: #9A97A3;
+            opacity: 1;
+        }
+        &:focus {
+            border-color: var(--bs-primary);
+            box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), .12);
+        }
+        &.is-invalid {
+            border-color: var(--bs-danger);
+        }
+    }
+    textarea.form-control {
+        min-height: 150px;
+        resize: vertical;
+    }
+    &__req {
+        color: inherit;
+    }
+    &__submit {
+        min-width: 160px;
+        min-height: 50px;
+        padding: 0 32px;
+        border: 0;
+        border-radius: 999px;
+        background-color: var(--bs-primary);
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+
+        &:hover,
+        &:focus-visible {
+            background-color: #1f0a5c;
+        }
+        &[aria-busy="true"] {
+            opacity: .7;
+            cursor: progress;
+        }
+    }
+    // Ô bẫy bot: đưa ra ngoài màn hình (không display:none vì vài bot bỏ qua ô ẩn).
+    &__hp {
+        position: absolute !important;
+        left: -10000px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+    &__status:empty {
+        display: none;
+    }
+}
+
+// Đối tác: tiêu đề 24px in hoa, 5 thẻ trắng cao 150px.
+.ul-partners-title {
+    margin: 0 0 40px;
+    color: $ct-ink;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-align: center;
+    text-transform: uppercase;
+}
+.ul-partners-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--ul-partners-count, 5), minmax(0, 1fr));
+    gap: 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.ul-partner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 4px 12px rgba(31, 30, 45, .06);
+    transition: box-shadow .25s ease, transform .25s ease;
+
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+    }
+    img {
+        max-width: 80%;
+        max-height: 70px;
+        object-fit: contain;
+        opacity: .85;
+        transition: opacity .25s ease;
+    }
+    &:hover {
+        box-shadow: 0 10px 24px rgba(31, 30, 45, .1);
+        transform: translateY(-3px);
+
+        img { opacity: 1; }
+    }
+}
+
+// Vùng nội dung Moodle rỗng của trang Contact (chỉ hiện khi có thông báo).
+body.pagelayout-contact #region-main:not(:has(.alert)) {
+    display: none;
+}
+
+// Bản đồ rộng hết màn hình (section kiểu no-container, cao 700/500/360px): tông xám, ghim tím ở giữa.
+.ul-contact-map {
+    position: relative;
+    height: 700px;
+    overflow: hidden;
+    background-color: #e9e7ee;
+
+    iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+}
+.ul-contact-map-pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    color: var(--bs-primary);
+    font-size: 48px;
+    line-height: 1;
+    transform: translate(-50%, -92%);
+    filter: drop-shadow(0 3px 4px rgba(31, 30, 45, .3));
+    pointer-events: none;
+}
+
+// CT6: màn hình nhỏ.
+@media (max-width: 1199.98px) {
+    .ul-contact-title { font-size: 40px; }
+    .ul-partners-grid { gap: 24px; }
+}
+@media (max-width: 991.98px) {
+    .ul-contact-title { font-size: 36px; }
+    .ul-contact-info { max-width: none; }
+    .ul-contact-section .moon-contact-form { max-width: none; margin-left: 0; }
+    .ul-partners-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ul-contact-map { height: 500px; }
+}
+@media (max-width: 767.98px) {
+    .ul-contact-title { font-size: 30px; }
+    .moon-contact-form--card { padding: 24px; }
+    .ul-partners-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .ul-partner { height: 110px; }
+    .ul-contact-map { height: 360px; }
+}
+
+// CT6: chế độ tối.
+[data-bs-theme="dark"] {
+    // Nền tím nhạt #F8F6FB của layout chỉ dành cho chế độ sáng (giống .ul-events-section).
+    .ul-contact-section,
+    .ul-contact-partners-section {
+        background-color: transparent !important;
+    }
+    .ul-section-label {
+        border-color: rgba(255, 255, 255, .15);
+        background-color: rgba(255, 255, 255, .1);
+        color: #fff;
+    }
+    .ul-contact-title,
+    .ul-contact-value,
+    .ul-partners-title,
+    .moon-contact-form .form-label {
+        color: #fff;
+    }
+    .ul-contact-desc,
+    .ul-contact-label {
+        color: rgba(255, 255, 255, .72);
+    }
+    a.ul-contact-value:hover { color: #c9b8ff; }
+    .ul-contact-icon {
+        border-color: rgba(255, 255, 255, .12);
+        background-color: var(--ul-dark-card);
+        color: #c9b8ff;
+    }
+    .moon-contact-form--card,
+    .ul-partner {
+        background-color: var(--ul-dark-card);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+    }
+    .moon-contact-form .form-control {
+        border-color: rgba(255, 255, 255, .15);
+        background-color: rgba(255, 255, 255, .05);
+        color: #fff;
+
+        &::placeholder { color: rgba(255, 255, 255, .45); }
+    }
+    // Logo đen: đảo màu thành trắng trên thẻ tối.
+    .ul-partner img {
+        filter: invert(1);
+    }
+    .ul-contact-map-pin { color: #c9b8ff; }
+}
+
+// =====================================================================
+// 32. CT10–CT11: Banner trên màn hình nhỏ (< 768px), áp dụng cho mọi trang có banner.
+//     CT10: tiêu đề và breadcrumb gần nhau hơn (khoảng chữ ~12px thay cho ~26px).
+//     CT11: breadcrumb ≤ 3 cấp hiện đủ (vd. "Home / Contact"); dài hơn giữ cách rút gọn ở C9.
+// =====================================================================
+@media (max-width: 767.98px) {
+    body[class] .moon-breadcrumb .breadcrumb-heading {
+        margin-bottom: 6px !important;
+    }
+
+    .moon-breadcrumb .breadcrumb {
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-bottom: 0;
+
+        > .breadcrumb-item {
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+    }
+
+    .moon-breadcrumb .breadcrumb:not(:has(> .breadcrumb-item:nth-child(4))) {
+        flex-wrap: wrap;
+        justify-content: center;
+
+        > .breadcrumb-item {
+            display: inline-flex !important;
+        }
+
+        > .breadcrumb-item + .breadcrumb-item::before {
+            display: inline-block !important;
+        }
+    }
+}
+
+// =====================================================================
+// 33. CT16: Menu điện thoại (drawer): mục đang chọn chữ trắng trên nền tím. Trước đây chữ dùng
+//     --mf-offcanvas-active-link-color (#3B1693) trên nền tím #4A1BB8, tương phản ~1.2:1.
+// =====================================================================
+.drawer-primary .list-group-item.active,
+.drawer-primary .list-group-item.active:hover,
+.drawer-primary .list-group-item.active:focus {
+    color: #fff !important;
+
+    .icon,
+    i {
+        color: inherit !important;
+    }
+}
+
+// =====================================================================
+// 34. AD1–AD10: Footer tối mọi trang, trang About Us (theo ảnh mẫu 2.1 @1920px) ở chế độ tối.
+// =====================================================================
+$ad-dark-band: linear-gradient(120deg, #241E37 0%, #1E1A29 55%, #1A1724 100%);
+$ad-about: "#as-6605f5eacd0c8050470835";
+$ad-testi: "#as-660607c601414465154138";
+$ad-faq: "#as-66070fe8378bcc59873633";
+
+// AD1: footer (sublayout chung) xám than ở chế độ tối. Khối bọc ngoài có mã khác nhau theo layout
+// (trang chủ, Courses...) nên chọn theo khối nội dung bên trong #as-658d62e57cb25455763614.
+html[data-bs-theme="dark"] .moon-section:has(#as-658d62e57cb25455763614):not(#as-658d62e57cb25455763614) {
+    background-color: var(--ul-dark-footer) !important;
+    border-top: 1px solid rgba(255, 255, 255, .06);
+
+    &::before {
+        background-color: rgba(17, 15, 23, .94) !important;
+    }
+
+    .moon-section {
+        background-color: transparent !important;
+    }
+}
+
+// AD2: icon check danh sách phần About màu cam như mẫu (rõ ở cả nền sáng và tối).
+#{$ad-about} .as-list-icon > i {
+    color: #F5A623 !important;
+}
+
+// AD10: dòng đầu tiêu đề "A Smarter Way To Learn" màu tím như mẫu (tím nhạt ở nền tối).
+#{$ad-about} h2.heading::first-line {
+    color: var(--bs-primary);
+}
+html[data-bs-theme="dark"] #{$ad-about} h2.heading::first-line {
+    color: #c9b8ff;
+}
+
+// AD9: nút "VIEW OUR PROGRAMS" ở nền tối dùng tím chính (tím than #1D0061 gần như chìm vào nền).
+html[data-bs-theme="dark"] #{$ad-about} .btn-custom {
+    border-color: var(--bs-primary) !important;
+    background-color: var(--bs-primary) !important;
+    color: #fff !important;
+
+    &:hover,
+    &:focus-visible {
+        border-color: #5b2bd6 !important;
+        background-color: #5b2bd6 !important;
+    }
+}
+
+// AD3 (A): Testimonials + giảng viên ở nền tối: tím than rất sẫm, thẻ có viền mảnh để tách nền.
+html[data-bs-theme="dark"] {
+    #{$ad-testi},
+    .ul-about-instructors {
+        background: $ad-dark-band !important;
+    }
+
+    #{$ad-testi} .card.rounded-custom,
+    .ul-instructor {
+        border: 1px solid rgba(255, 255, 255, .06) !important;
+    }
+    // Icon dấu ngoặc kép: tím nhạt thay cho tím đậm #4A1BB8 (tương phản ~1.8:1 trên thẻ tối).
+    #{$ad-testi} .testimonial_icon i {
+        color: #c9b8ff !important;
+    }
+}
+
+// AD4: nét cong SVG dưới chữ "We" (94×13 @ chữ 48px = 1.96em), không kéo giãn.
+.ul-swoosh {
+    color: var(--bs-primary);
+
+    svg {
+        position: absolute;
+        left: -.1em;
+        bottom: -.24em;
+        width: 1.96em;
+        height: auto;
+        overflow: visible;
+        pointer-events: none;
+    }
+}
+.ul-motion .ul-swoosh svg {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path .8s cubic-bezier(.65, 0, .35, 1) .2s;
+}
+.ul-motion .ul-swoosh.is-in svg {
+    clip-path: inset(0 0 0 0);
+}
+html[data-bs-theme="dark"] .ul-swoosh {
+    color: #c9b8ff;
+}
+
+// AD5: FAQ khi mở – câu hỏi cách câu trả lời ~20px (trước ~56px).
+#{$ad-faq} {
+    .accordion-button {
+        transition: color .25s ease, padding-bottom .3s ease;
+
+        &:not(.collapsed) {
+            padding-bottom: 12px !important;
+        }
+    }
+
+    .accordion-collapse .accordion-body {
+        padding-top: 0 !important;
+    }
+}
+
+// AD6: giảng viên – tiêu đề cách thẻ 60px như Testimonials.
+.ul-about-instructors .ul-about-head {
+    margin-bottom: 60px;
+}
+
+// AD7 + AD8: hình trang trí đúng vị trí/kích thước như mẫu @1920px, tính theo tâm màn hình;
+// tự ẩn khi khoảng trống hai bên khung nội dung (1320px) không đủ chỗ.
+.ul-about-instructors > img.ul-shape--star {
+    display: block;
+    top: 104px;
+    left: unquote("max(16px, calc(50% - 846px))");
+    width: 92px;
+}
+.ul-about-instructors > img.ul-shape--triangle-mint {
+    display: block;
+    top: 526px;
+    right: unquote("max(16px, calc(50% - 873px))");
+    left: auto;
+    width: 55px;
+}
+.ul-about-pricing > img.ul-shape--triangle-left {
+    display: block;
+    top: 141px;
+    left: unquote("max(-17px, calc(50% - 875px))"); // ảnh có 33px trong suốt bên trái
+    width: 131px;
+}
+@media (max-width: 1579.98px) {
+    .ul-about-pricing > img.ul-shape--triangle-left { display: none; }
+}
+@media (max-width: 1567.98px) {
+    .ul-about-instructors > img.ul-shape--star { display: none; }
+}
+@media (max-width: 1493.98px) {
+    .ul-about-instructors > img.ul-shape--triangle-mint { display: none; }
+}
+
+// =====================================================================
+// 35. HP1–HP14: Trang chủ theo ảnh mẫu 1.1 Homepage 1 (@1920px) + sửa lỗi chế độ tối.
+// =====================================================================
+$hp-hero: "#as-660102ea62207012355371";
+$hp-video: "#as-6601f09575c1a488447397";
+$hp-partners: "#as-6601fb9ea4988876502893";
+$hp-cats: "#as-660256e537a4241201385";
+$hp-featured: "#as-6605c9023d829878765191";
+$hp-testi: "#as-660607c601414465154138";
+$hp-faq: "#as-66070fe8378bcc59873633";
+$hp-header: "#hs-643e8da546de6c54303899";
+$hp-card-dark: var(--ul-dark-card);
+
+// HP1: chữ nhấn màu tím + nét cong (JS theme_unilearn_frontpage_js bọc chữ). Nét cong ~94px như mẫu
+// ở mọi tiêu đề; tiêu đề hero 80px nên dùng 1.2em.
+body.pagelayout-frontpage {
+    .ul-accent {
+        color: var(--bs-primary);
+    }
+    #{$hp-hero} .ul-swoosh svg {
+        width: 1.2em;
+        bottom: -.16em;
+    }
+}
+html[data-bs-theme="dark"] body.pagelayout-frontpage .ul-accent {
+    color: #c9b8ff;
+}
+// CTA giữ nền tím của trang (HP7 không đổi) nên chữ nhấn dùng tím nhạt để đọc được.
+body.pagelayout-frontpage #as-6608971b5432a419105383 :is(.ul-accent, .ul-swoosh) {
+    color: #D9CCFF;
+}
+
+// HP2: logo đối tác trong thẻ nền tím nhạt 150px, bo 10px như mẫu. Ảnh logo cũ có nhiều nền
+// trong suốt phía trên nên layout kéo carousel lên 30px; thẻ mới cần cách tiêu đề ~30px.
+#{$hp-partners} .moon-uk-image-carousel {
+    margin-top: 30px !important;
+}
+#{$hp-partners} .uk-slider-items > * {
+    .uk-card,
+    .uk-card-media-top {
+        background: transparent;
+        box-shadow: none;
+    }
+    .uk-card-media-top img {
+        height: 150px !important;
+        padding: 0;
+        border: 0 !important;
+        border-radius: 10px;
+        background-color: #F7F5FB;
+        // logo vuông có nhiều nền trống: cắt bớt trên/dưới để chữ logo to như mẫu
+        object-fit: cover;
+        transition: background-color .25s ease, transform .25s ease;
+    }
+    .uk-card-media-top img:hover {
+        background-color: #EFEAF8;
+        transform: translateY(-2px);
+    }
+}
+html[data-bs-theme="dark"] #{$hp-partners} .uk-slider-items > * .uk-card-media-top img {
+    filter: invert(1);
+    // invert đảo luôn nền thẻ → đặt nền "đảo ngược" để sau khi đảo ra #262136 (--ul-dark-card).
+    background-color: #D9DEC9;
+}
+
+// HP3: tên danh mục + "20 Courses" luôn hiện trên dải mờ tối ở đáy ảnh (trước chỉ hiện khi rê chuột).
+#{$hp-cats} .card.uk-transition-toggle {
+    > .uk-position-bottom {
+        opacity: 1 !important;
+        transform: none !important;
+        padding: 70px 0 24px;
+        background: linear-gradient(180deg, rgba(21, 17, 33, 0) 0%, rgba(21, 17, 33, .78) 100%);
+        border-radius: 0 0 var(--bs-border-radius-lg, .5rem) var(--bs-border-radius-lg, .5rem);
+        pointer-events: none;
+    }
+    .card-size-custom {
+        padding: 0 24px !important;
+    }
+    .moon-heading {
+        margin-bottom: 4px;
+        color: #fff !important;
+        font-size: 22px;
+        line-height: 1.3;
+    }
+    .moon-text p {
+        margin: 0;
+        color: rgba(255, 255, 255, .85) !important;
+    }
+    .card-img-overlay {
+        display: none;
+    }
+}
+
+// HP4 + HP13: thẻ khoá học nổi bật (phần tử unilearn_featured_courses).
+.ul-featured {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+}
+.ul-featured__card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px 20px 0;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 6px 30px rgba(29, 0, 97, .06);
+    transition: box-shadow .3s ease, transform .3s ease;
+
+    &:hover {
+        box-shadow: 0 14px 40px rgba(29, 0, 97, .12);
+        transform: translateY(-4px);
+    }
+}
+.ul-featured__image {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 400 / 260;
+    border-radius: 10px;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .5s ease;
+    }
+}
+.ul-featured__card:hover .ul-featured__image img {
+    transform: scale(1.05);
+}
+.ul-featured__body {
+    flex: 1 1 auto;
+    padding: 20px 10px 24px;
+}
+.ul-featured__title {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.35;
+
+    a {
+        color: #18171C;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-primary);
+        }
+    }
+}
+.ul-featured__by {
+    margin: 0 0 20px;
+    color: #575B65;
+    font-size: 15px;
+
+    span {
+        color: var(--bs-primary);
+        font-weight: 600;
+    }
+}
+.ul-featured__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 18px;
+        border: 1px solid #E6E1EF;
+        border-radius: 999px;
+        background-color: #F7F5FB;
+        color: #3C3350;
+        font-size: 14px;
+    }
+    i {
+        font-size: 13px;
+    }
+}
+.ul-featured__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 -20px;
+    padding: 20px 30px;
+    border-top: 1px solid #EEEAF4;
+}
+.ul-featured__price {
+    color: #3C3350;
+    font-size: 24px;
+    font-weight: 700;
+}
+.ul-featured__btn {
+    display: inline-flex;
+    align-items: center;
+    height: 50px;
+    padding: 0 30px;
+    border-radius: 999px;
+    background-color: #1D0061;
+    color: #fff !important;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-decoration: none !important;
+    text-transform: uppercase;
+    transition: background-color .25s ease;
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--bs-primary);
+    }
+}
+@media (max-width: 1199.98px) {
+    .ul-featured { gap: 30px; }
+    .ul-featured__title { font-size: 20px; }
+    .ul-featured__foot { padding: 16px 20px; }
+    .ul-featured__btn { height: 44px; padding: 0 22px; font-size: 14px; }
+}
+@media (max-width: 991.98px) {
+    .ul-featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+    .ul-featured { grid-template-columns: 1fr; gap: 24px; }
+}
+html[data-bs-theme="dark"] {
+    .ul-featured__card {
+        border: 1px solid rgba(255, 255, 255, .06);
+        background-color: $hp-card-dark;
+        box-shadow: none;
+    }
+    .ul-featured__title a { color: #fff; }
+    .ul-featured__by { color: rgba(255, 255, 255, .65); }
+    .ul-featured__by span { color: #c9b8ff; }
+    .ul-featured__pills li {
+        border-color: rgba(255, 255, 255, .1);
+        background-color: rgba(255, 255, 255, .05);
+        color: rgba(255, 255, 255, .85);
+    }
+    .ul-featured__foot { border-top-color: rgba(255, 255, 255, .08); }
+    .ul-featured__price { color: #fff; }
+    .ul-featured__btn { background-color: var(--bs-primary); }
+    .ul-featured__btn:hover,
+    .ul-featured__btn:focus-visible { background-color: #5b2bd6; }
+}
+
+// HP4: hình trang trí như mẫu – zigzag hồng trái tiêu đề, sợi cong cam bên phải; ẩn khi hai bên
+// khung nội dung (1400px) không đủ chỗ.
+#{$hp-featured} {
+    position: relative;
+    overflow: hidden;
+
+    > .ul-hp-shape {
+        position: absolute;
+        z-index: 0;
+        pointer-events: none;
+    }
+    > .ul-hp-shape--zigzag {
+        top: 88px;
+        left: unquote("max(16px, calc(50% - 839px))");
+        width: 110px;
+    }
+    > .ul-hp-shape--squiggle {
+        top: 707px;
+        right: unquote("max(16px, calc(50% - 842px))");
+        width: 28px;
+    }
+}
+@media (max-width: 1659.98px) {
+    #{$hp-featured} > .ul-hp-shape { display: none; }
+}
+
+// HP5: Testimonials trang chủ giống trang About (avatar trái, tên + vai trò phải) và nền có
+// đường sóng mờ như mẫu (cả hai trang).
+body.pagelayout-frontpage #{$hp-testi} .card .card-body {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 16px;
+
+    > .testimonial_icon,
+    > .as-author-message {
+        grid-column: 1 / -1;
+    }
+    > .as-author-message {
+        align-self: start;
+    }
+    > .as-author-avatar {
+        grid-column: 1;
+        grid-row: 3 / span 2;
+        align-self: center;
+        margin: 0 !important;
+    }
+    > .as-author-name {
+        grid-column: 2;
+        grid-row: 3;
+        align-self: end;
+        margin: 0 0 2px !important;
+    }
+    > .as-author-designation {
+        grid-column: 2;
+        grid-row: 4;
+        align-self: start;
+        margin: 0 !important;
+    }
+}
+#{$hp-testi} {
+    position: relative;
+    isolation: isolate;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        // HR8: đường sóng mảnh (pix/home/waves.svg) thay cho vòng tròn CSS – trước đây mép vòng
+        // tròn tạo thành một đường gần như thẳng cắt ngang hàng thẻ.
+        background: url([[pix:theme_unilearn|home/waves]]) center / cover no-repeat;
+        opacity: .35;
+        pointer-events: none;
+    }
+}
+html[data-bs-theme="dark"] #{$hp-testi}::after {
+    opacity: .18;
+}
+
+// HP6: FAQ trang chủ rộng 1160px như mẫu.
+body.pagelayout-frontpage #{$hp-faq} .moon-accordion {
+    max-width: 1160px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+// HP8: khách chưa đăng nhập – nút "SIGN IN" dạng viên thuốc tím than như mẫu (ẩn dòng chữ dài
+// "You are currently using guest access").
+.usermenu .login {
+    font-size: 0;
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        height: 50px;
+        padding: 0 38px;
+        border-radius: 999px;
+        background-color: #1D0061;
+        color: #fff !important;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        text-decoration: none !important;
+        text-transform: uppercase;
+        transition: background-color .25s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--bs-primary);
+        }
+    }
+}
+@media (max-width: 575.98px) {
+    .usermenu .login a {
+        height: 40px;
+        padding: 0 20px;
+        font-size: 13px;
+    }
+}
+html[data-bs-theme="dark"] .usermenu .login a {
+    background-color: var(--bs-primary);
+}
+
+// HP9: footer – email gạch chân, số điện thoại in đậm như mẫu.
+#l-658d64d39f9a2472747351 .list-item:nth-child(2) .as-list-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+#l-658d64d39f9a2472747351 .list-item:nth-child(3) .as-list-title {
+    font-weight: 700;
+}
+
+// HP10–HP12: trang chủ ở chế độ tối.
+html[data-bs-theme="dark"] {
+    // HP10: header nền tối như các trang khác (trước là tím rất nhạt #F8F6FB).
+    #{$hp-header} {
+        background-color: var(--bs-body-bg) !important;
+    }
+    // HP11: hero – tiêu đề trắng, mô tả xám sáng, ảnh sóng nền dịu lại.
+    #{$hp-hero} {
+        background-color: var(--bs-body-bg) !important;
+        background-blend-mode: multiply;
+
+        h1,
+        h1.heading {
+            color: #fff !important;
+        }
+        p {
+            color: rgba(255, 255, 255, .72) !important;
+        }
+    }
+    // HP12: video, đối tác, danh mục – bỏ nền trắng (mô tả danh mục tự về màu chữ sáng); tiêu đề
+    // tím than #3C3350 của các mục này đổi sang trắng.
+    #{$hp-video},
+    #{$hp-partners},
+    #{$hp-cats} {
+        background-color: transparent !important;
+    }
+    #{$hp-partners} .heading,
+    #{$hp-cats} h2.heading,
+    #{$hp-featured} h2.heading {
+        color: #fff !important;
+    }
+}
+
+// =====================================================================
+// 36. HQ1–HQ8: Bảng màu nền tối "Tím than đêm" cho toàn site + tinh chỉnh trang chủ.
+// =====================================================================
+
+// HQ4: bảng màu tối (thay xám #3C3C3C lấy từ cài đặt Moon trong database). Đặt trên html để
+// thắng rule [data-bs-theme="dark"] Moon sinh ra; khai báo ở theme nên đi theo GitHub.
+html[data-bs-theme="dark"] {
+    --ul-dark-footer: #110F17;      // footer, tối nhất
+    --ul-dark-bg: #17141F;          // nền trang
+    --ul-dark-alt: #1E1A29;         // nền mục xen kẽ
+    --ul-dark-card: #262136;        // thẻ
+    --ul-dark-card-hover: #302A44;  // thẻ khi rê chuột
+    --ul-dark-border: rgba(255, 255, 255, .08);
+    --ul-dark-text: #EEEBF6;
+    --ul-dark-muted: #A9A3BC;
+    --ul-dark-accent: #C9B8FF;
+
+    --bs-body-bg: #17141F;
+    --bs-body-bg-rgb: 23, 20, 31;
+    --bs-body-color: #EEEBF6;
+    --bs-body-color-rgb: 238, 235, 246;
+    --bs-heading-color: #fff;
+    --bs-emphasis-color: #fff;
+    --bs-secondary-color: #A9A3BC;
+    --bs-secondary-bg: #1E1A29;
+    --bs-secondary-bg-rgb: 30, 26, 41;
+    --bs-tertiary-bg: #262136;
+    --bs-tertiary-bg-rgb: 38, 33, 54;
+    --bs-border-color: rgba(255, 255, 255, .1);
+    --bs-border-color-translucent: rgba(255, 255, 255, .1);
+    --bs-link-color: #C9B8FF;
+    --bs-link-color-rgb: 201, 184, 255;
+    --bs-link-hover-color: #DDD0FF;
+    --bs-link-hover-color-rgb: 221, 208, 255;
+    // Tím chính sáng hơn một bậc để nút nổi trên nền tối (#4A1BB8 → #5B2BD6).
+    --bs-primary: #5B2BD6;
+    --bs-primary-rgb: 91, 43, 214;
+
+    // Biến của Moon: header, menu (trước là xanh ngọc #6ECDFC), menu điện thoại.
+    --mf-header-bg: #17141F;
+    --mf-header-link-hover-color: #C9B8FF;
+    --mf-main-menu-link-hover-color: #C9B8FF;
+    --mf-main-menu-link-active-color: #C9B8FF;
+    --mf-offcanvas-backgroundcolor: #17141F;
+
+    .btn-primary {
+        --bs-btn-bg: #5B2BD6;
+        --bs-btn-border-color: #5B2BD6;
+        --bs-btn-hover-bg: #6D3DE8;
+        --bs-btn-hover-border-color: #6D3DE8;
+        --bs-btn-active-bg: #6D3DE8;
+        --bs-btn-active-border-color: #6D3DE8;
+    }
+}
+
+// HQ8: các khối tối trang chủ dùng chung bảng màu (thẻ đối tác, FAQ, nút sáng hơn khi rê chuột).
+html[data-bs-theme="dark"] {
+    .ul-featured__card:hover {
+        background-color: var(--ul-dark-card-hover);
+    }
+    .ul-featured__btn:hover,
+    .ul-featured__btn:focus-visible,
+    .usermenu .login a:hover,
+    .usermenu .login a:focus-visible {
+        background-color: #6D3DE8;
+    }
+    #{$hp-faq} .accordion-item {
+        border-color: var(--ul-dark-border) !important;
+        background-color: var(--ul-dark-card) !important;
+    }
+    #{$hp-faq} :is(.accordion-button, .accordion-collapse, .accordion-body) {
+        background-color: transparent !important;
+    }
+}
+
+// HQ3: nhãn nhỏ trên tiêu đề ở nền tối – cùng một kiểu nền mờ chữ sáng (trước hero, Category,
+// Our Courses vẫn là viên trắng chữ đen).
+html[data-bs-theme="dark"] .moon-heading .heading-meta {
+    border-color: rgba(255, 255, 255, .14) !important;
+    background-color: rgba(255, 255, 255, .08) !important;
+    color: rgba(255, 255, 255, .86) !important;
+}
+
+// HQ1: logo đối tác cách nhãn "CATEGORY" ~100px như mẫu (trước 10px).
+#{$hp-partners} {
+    padding-bottom: 100px !important;
+}
+@media (max-width: 767.98px) {
+    #{$hp-partners} {
+        padding-bottom: 60px !important;
+    }
+}
+
+// HQ6: ẩn mục "Calendar" cấp cao nhất của menu chính (trùng với Event ▸ Calendar), kể cả menu
+// điện thoại; mục con trong Event vẫn giữ.
+nav.moremenu > ul > li:has(> a.nav-link[href*="/calendar/view.php"]),
+.drawer-primary .list-group > a.list-group-item[href*="/calendar/view.php"] {
+    display: none !important;
+}
+
+// HQ8: trang quản trị ở nền tối – phần tử nội dung chính của layout admin (Moon) tô màu chữ của nền
+// sáng cho tiêu đề nhóm (#3C3350) và link (#575B65) nên gần như chìm vào nền.
+html[data-bs-theme="dark"] #mc-64247c186d40dc91719484 .tab-content {
+    h4 a {
+        color: #fff;
+    }
+    :is(ul, li) a {
+        color: var(--ul-dark-muted);
+    }
+    :is(h4, ul, li) a:hover,
+    :is(h4, ul, li) a:focus-visible {
+        color: var(--ul-dark-accent);
+    }
+}
+
+// =====================================================================
+// 37. HR1–HR8: nhịp màu nền tối trang chủ, sóng hero, menu xổ xuống, menu điện thoại, header < 992px.
+// =====================================================================
+
+// HR1 + HR2: nền tối theo đúng nhịp của nền sáng – các phần nền tím nhạt (header, hero, khoá học nổi
+// bật, FAQ, CTA) dùng --ul-dark-alt; các phần nền trắng (video, đối tác, danh mục, About) dùng nền trang.
+html[data-bs-theme="dark"] body.pagelayout-frontpage {
+    #{$hp-header},
+    #{$hp-hero},
+    #{$hp-featured},
+    #{$hp-faq},
+    #as-6608971b5432a419105383,
+    #ms-64247c1664bddc67130228 { // dải 27px giữa CTA và footer
+        background-color: var(--ul-dark-alt) !important;
+    }
+}
+
+// HR3: sóng nền hero ở nền tối. Ảnh sóng là các nét gần trong suốt; trước đây hoà trộn "multiply"
+// với nền tối làm nét biến mất. Hiện lại ảnh như thường và chồng thêm 2 lớp chính ảnh đó (::before,
+// ::after kế thừa nền) để nét rõ như ở nền sáng.
+html[data-bs-theme="dark"] #{$hp-hero} {
+    position: relative;
+    isolation: isolate;
+    background-blend-mode: normal !important;
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: inherit;
+        background-color: transparent !important;
+        pointer-events: none;
+    }
+}
+
+// HR4: menu xổ xuống của menu chính (desktop) – chữ tím than, rê chuột / đang chọn mới tím; khung
+// trắng có bóng đổ để tách khỏi header (nền tối: thẻ #262136 có viền mảnh).
+.primary-navigation .dropdown-menu {
+    padding: 8px;
+    border: 0;
+    border-radius: 10px;
+    background-color: #fff !important;
+    box-shadow: 0 12px 32px rgba(29, 0, 97, .12);
+
+    .dropdown-item {
+        border-radius: 6px;
+        background-color: transparent !important;
+        color: #3C3350 !important;
+        padding: 8px 14px;
+
+        &:hover,
+        &:focus-visible,
+        &.active,
+        &[aria-current="true"] {
+            background-color: #F1ECFB !important;
+            color: var(--bs-primary) !important;
+        }
+    }
+}
+html[data-bs-theme="dark"] .primary-navigation .dropdown-menu {
+    border: 1px solid var(--ul-dark-border);
+    background-color: var(--ul-dark-card) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+
+    .dropdown-item {
+        color: var(--ul-dark-text) !important;
+
+        &:hover,
+        &:focus-visible,
+        &.active,
+        &[aria-current="true"] {
+            background-color: rgba(201, 184, 255, .1) !important;
+            color: var(--ul-dark-accent) !important;
+        }
+    }
+}
+
+// HR5: menu điện thoại – khung theo bảng màu (trước là xám Bootstrap), mục cấp 1 tím than / trắng ngà,
+// mục con xám, rê chuột chuyển tím; mục đang chọn giữ thanh tím chữ trắng.
+.drawer-primary {
+    background-color: #fff !important;
+
+    .drawerheader {
+        background-color: transparent !important;
+    }
+    .list-group-item {
+        border-color: #EEEAF4 !important;
+        background-color: transparent !important;
+        color: #3C3350 !important;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--bs-primary) !important;
+        }
+    }
+    .collapse .list-group-item,
+    .collapsing .list-group-item {
+        background-color: #FAF8FD !important;
+        color: #575B65 !important;
+    }
+    .list-group-item.active,
+    .list-group-item.active:hover {
+        background-color: var(--bs-primary) !important;
+        color: #fff !important;
+    }
+}
+html[data-bs-theme="dark"] .drawer-primary {
+    background-color: var(--ul-dark-bg) !important;
+
+    .list-group-item {
+        border-color: rgba(255, 255, 255, .06) !important;
+        color: var(--ul-dark-text) !important;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--ul-dark-accent) !important;
+        }
+    }
+    .collapse .list-group-item,
+    .collapsing .list-group-item {
+        background-color: rgba(255, 255, 255, .02) !important;
+        color: var(--ul-dark-muted) !important;
+    }
+    .list-group-item.active,
+    .list-group-item.active:hover {
+        color: #fff !important;
+    }
+}
+
+// HR7: nút sáng/tối trong menu điện thoại (JS chuyển công tắc của header vào đây khi < 992px).
+.ul-drawer-colormode {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-top: 1px solid #EEEAF4;
+    color: #3C3350;
+    font-weight: 600;
+    cursor: pointer;
+
+    .moon-color-mode {
+        display: flex !important;
+    }
+}
+html[data-bs-theme="dark"] .ul-drawer-colormode {
+    border-top-color: rgba(255, 255, 255, .06);
+    color: var(--ul-dark-text);
+}
+
+@media (max-width: 991.98px) {
+    .ul-drawer-colormode {
+        display: flex;
+    }
+
+    // HR6: logo chính giữa màn hình, nút menu bên trái.
+    .moon-header .header-wrap {
+        position: relative;
+    }
+    .moon-header .header-wrap > .header-left-section {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    // HR7: góc phải chỉ giữ SIGN IN (khách) hoặc ảnh đại diện (đã đăng nhập).
+    .moon-header .header-wrap > .header-right-section {
+        display: flex !important;
+        margin-left: auto;
+
+        > .navbar-nav:not(#usernavigation) {
+            display: none !important;
+        }
+    }
+    #usernavigation > :not(.usermenu-container) {
+        display: none !important;
+    }
+    #usernavigation .usermenu .usertext,
+    #usernavigation .usermenu .userbutton > .usertext,
+    #usernavigation .usermenu .dropdown-toggle::after {
+        display: none !important;
+    }
+    .usermenu .login a {
+        height: 38px;
+        padding: 0 18px;
+        font-size: 13px;
+    }
+}
+@media (max-width: 399.98px) {
+    .moon-header .header-wrap > .header-left-section img {
+        max-height: 34px;
+        width: auto;
+    }
+    .moon-header .header-wrap > .header-left-section .site-name,
+    .moon-header .header-wrap > .header-left-section .moon-sitename {
+        font-size: 20px;
+    }
+}
+
+// =====================================================================
+// 38. HC1–HC4: trang Contact + khoảng cách banner thống nhất.
+// =====================================================================
+
+// HC2 (phương án B): mọi trang có banner, nội dung bắt đầu cách banner 80px (desktop), 60px (tablet),
+// 48px (điện thoại). Thay cho các giá trị riêng lẻ trước đây (60–120px). :not(#ul-banner-gap) chỉ để
+// tăng độ ưu tiên hơn các rule cũ dạng "body.pagelayout-x .moon-component-section:has(#region-main)".
+// Trừ trang có dải menu khoá học (Course, Participants…): dải menu nằm sát banner như trước.
+html body .moon-section:has(.moon-breadcrumb) + .moon-section:not(#ul-banner-gap, :has(.moon-menu > .secondary-navigation)) {
+    padding-top: 80px !important;
+}
+@media (max-width: 1199.98px) {
+    html body .moon-section:has(.moon-breadcrumb) + .moon-section:not(#ul-banner-gap, :has(.moon-menu > .secondary-navigation)) {
+        padding-top: 60px !important;
+    }
+}
+@media (max-width: 767.98px) {
+    html body .moon-section:has(.moon-breadcrumb) + .moon-section:not(#ul-banner-gap, :has(.moon-menu > .secondary-navigation)) {
+        padding-top: 48px !important;
+    }
+}
+@media (max-width: 767.98px) {
+    // Thanh công cụ (Courses, Search…) có đệm trên 10px trên điện thoại, làm nội dung cách banner 59px.
+    html body .moon-section:has(.moon-breadcrumb) + .moon-section .tertiary-navigation {
+        padding-top: 0 !important;
+    }
+}
+
+// HC1b: bản đồ xám không dùng filter trên iframe. Bản đồ Google là iframe khác tên miền; trên Edge/Chrome
+// (thấy rõ ở chế độ Responsive của DevTools) filter đặt lên loại iframe này làm bản đồ vẽ sai tỉ lệ, chỉ phủ
+// 1/4 khung ở góc trên trái. Màu xám (và đảo màu ở nền tối) lấy từ lớp phủ hoà trộn phía trên bản đồ.
+.ul-contact-map,
+.ul-event-map {
+    isolation: isolate;
+
+    // Lớp trắng chế độ "saturation": lấy độ bão hoà 0 của lớp phủ, giữ sáng/tối của bản đồ → bản đồ xám.
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background-color: #fff;
+        mix-blend-mode: saturation;
+        pointer-events: none;
+    }
+}
+.ul-contact-map-pin,
+.ul-event-map-pin {
+    z-index: 2;
+}
+html[data-bs-theme="dark"] {
+    // Nền tối: đảo màu bản đồ bằng lớp "difference" (thay cho filter invert()).
+    .ul-contact-map::after,
+    .ul-event-map::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background-color: #e6e6e6;
+        mix-blend-mode: difference;
+        pointer-events: none;
+    }
+}
