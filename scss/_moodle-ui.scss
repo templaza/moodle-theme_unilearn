@@ -3635,7 +3635,7 @@ body.pagelayout-about #{$ul-home-testi} .card .card-body {
         grid-column: 2;
         grid-row: 3;
         align-self: end;
-        margin: 0 0 2px !important;
+        margin: 0 0 7px !important;
     }
 
     > .as-author-designation {
@@ -5002,8 +5002,8 @@ html[data-bs-theme="dark"] #{$ad-about} .btn-custom {
 
     &:hover,
     &:focus-visible {
-        border-color: #5b2bd6 !important;
-        background-color: #5b2bd6 !important;
+        border-color: #6d41e6 !important;
+        background-color: #6d41e6 !important;
     }
 }
 
@@ -5024,14 +5024,16 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// AD4: SVG curved stroke under "We" (94×13 @ 48px text = 1.96em), not stretched.
+// AD4 + HT1: SVG curved stroke like the design (Path 351: 94×13, 4px stroke, = 1.96em at 48px), not
+// stretched. The top of the stroke sits 10px below the baseline; the baseline is .2375em above the bottom of
+// the word box.
 .ul-swoosh {
     color: var(--bs-primary);
 
     svg {
         position: absolute;
+        top: calc(100% - .2375em + 10px);
         left: -.1em;
-        bottom: -.24em;
         width: 1.96em;
         height: auto;
         overflow: visible;
@@ -5113,15 +5115,14 @@ $hp-faq: "#as-66070fe8378bcc59873633";
 $hp-header: "#hs-643e8da546de6c54303899";
 $hp-card-dark: var(--ul-dark-card);
 
-// HP1: purple highlighted words + curved stroke (JS theme_unilearn_frontpage_js wraps the words). Stroke ~94px as in the design
-// on every heading; the hero title is 80px so it uses 1.2em.
+// HP1 + HT1: purple highlighted words + curved stroke (JS theme_unilearn_frontpage_js wraps the words). 94px on the
+// 48px headings as in the design; the 80px hero title uses 1.4em (112px).
 body.pagelayout-frontpage {
     .ul-accent {
         color: var(--bs-primary);
     }
     #{$hp-hero} .ul-swoosh svg {
-        width: 1.2em;
-        bottom: -.16em;
+        width: 1.4em;
     }
 }
 html[data-bs-theme="dark"] body.pagelayout-frontpage .ul-accent {
@@ -5231,12 +5232,12 @@ html[data-bs-theme="dark"] #{$hp-partners} .uk-slider-items > * .uk-card-media-t
 }
 .ul-featured__body {
     flex: 1 1 auto;
-    padding: 20px 10px 24px;
+    padding: 25px 10px 26px;
 }
 .ul-featured__title {
-    margin: 0 0 6px;
+    margin: 0 0 4px;
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.35;
 
     a {
@@ -5250,7 +5251,7 @@ html[data-bs-theme="dark"] #{$hp-partners} .uk-slider-items > * .uk-card-media-t
     }
 }
 .ul-featured__by {
-    margin: 0 0 20px;
+    margin: 0 0 19px;
     color: #575B65;
     font-size: 15px;
 
@@ -5401,7 +5402,7 @@ body.pagelayout-frontpage #{$hp-testi} .card .card-body {
         grid-column: 2;
         grid-row: 3;
         align-self: end;
-        margin: 0 0 2px !important;
+        margin: 0 0 7px !important;
     }
     > .as-author-designation {
         grid-column: 2;
@@ -5894,5 +5895,124 @@ html[data-bs-theme="dark"] {
         background-color: #e6e6e6;
         mix-blend-mode: difference;
         pointer-events: none;
+    }
+}
+
+// =====================================================================
+// 39. HT2–HT6: homepage review – category cards, buttons and motion.
+// =====================================================================
+
+// HT2a: no white card background behind the category images (only the second card had one, from the Moon grid
+// settings), so nothing shows around the image edges.
+body.pagelayout-frontpage #{$hp-cats} .moon-grid .card {
+    background-color: transparent !important;
+}
+
+// HT5: rounded call-to-action buttons lift slightly with a soft purple shadow on hover / keyboard focus.
+body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .ul-featured__btn) {
+    transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease,
+        transform .25s ease;
+
+    &:hover,
+    &:focus-visible {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(74, 27, 184, .28);
+    }
+    &:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 12px rgba(74, 27, 184, .22);
+    }
+}
+html[data-bs-theme="dark"] body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .ul-featured__btn) {
+    &:hover,
+    &:focus-visible {
+        box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+    }
+}
+// "Explore Courses" (btn-primary) had no hover colour of its own.
+body.pagelayout-frontpage #{$hp-hero} .btn-primary {
+    &:hover,
+    &:focus-visible {
+        border-color: #3b1693;
+        background-color: #3b1693;
+    }
+}
+html[data-bs-theme="dark"] body.pagelayout-frontpage #{$hp-hero} .btn-primary {
+    &:hover,
+    &:focus-visible {
+        border-color: #6d41e6;
+        background-color: #6d41e6;
+    }
+}
+
+// HT6: one motion style for the homepage (JS in lib.php: theme_unilearn_frontpage_js). Moon's slide-in / rotate-in
+// animations all become the same 24px fade up; decorations only fade (they float afterwards).
+@keyframes ul-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes ul-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+body.pagelayout-frontpage .animate__animated {
+    animation-name: ul-fade-up !important;
+    animation-duration: .7s !important;
+    animation-timing-function: cubic-bezier(.2, .7, .2, 1) !important;
+}
+body.pagelayout-frontpage .moon-image.animate__animated:has(img.ul-deco) {
+    animation-name: ul-fade-in !important;
+}
+// Groups the JS staggers itself: Moon's animation on the wrapper is switched off.
+body.pagelayout-frontpage .ul-moon-off {
+    visibility: visible !important;
+    animation: none !important;
+}
+// Hero: label, title, text and button appear one after another as soon as the page loads.
+.ul-motion .ul-seq {
+    opacity: 0;
+    animation: ul-fade-up .7s cubic-bezier(.2, .7, .2, 1) forwards;
+}
+
+// Decorations: the sun turns very slowly, the star twinkles, the other shapes float (.ul-float, section 25).
+@keyframes ul-spin {
+    to { transform: rotate(360deg); }
+}
+@keyframes ul-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    50% { transform: scale(.88) rotate(12deg); opacity: .8; }
+}
+.ul-motion .ul-spin {
+    animation: ul-spin 60s linear infinite;
+}
+.ul-motion .ul-twinkle {
+    animation: ul-twinkle 4s ease-in-out infinite;
+}
+.ul-motion svg.ul-hp-shape.ul-float {
+    animation-name: ul-float;
+}
+
+// Category cards: image zooms slightly on hover.
+body.pagelayout-frontpage #{$hp-cats} .card {
+    img {
+        transition: transform .5s ease;
+    }
+    &:hover img {
+        transform: scale(1.05);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.pagelayout-frontpage .animate__animated {
+        animation: none !important;
+    }
+    body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .ul-featured__btn):is(:hover, :focus-visible) {
+        transform: none;
     }
 }
