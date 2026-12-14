@@ -3211,162 +3211,21 @@ html[data-bs-theme="dark"] #{$hp-partners} .uk-slider-items > * .uk-card-media-t
     }
 }
 
-// HP4 + HP13: featured course cards (unilearn_featured_courses element).
+// HP4 + HP13: featured course grid (unilearn_featured_courses element). Card styles: Moon Kit
+// (local/moon/scss/kit/_course-card.scss).
 .ul-featured {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 40px;
 }
-.ul-featured__card {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 20px 20px 0;
-    border-radius: 10px;
-    background-color: #fff;
-    box-shadow: 0 6px 30px rgba(29, 0, 97, .06);
-    transition: box-shadow .3s ease, transform .3s ease;
-
-    &:hover {
-        box-shadow: 0 14px 40px rgba(29, 0, 97, .12);
-        transform: translateY(-4px);
-    }
-}
-.ul-featured__image {
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 400 / 260;
-    border-radius: 10px;
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform .5s ease;
-    }
-}
-.ul-featured__card:hover .ul-featured__image img {
-    transform: scale(1.05);
-}
-.ul-featured__body {
-    flex: 1 1 auto;
-    padding: 25px 10px 26px;
-}
-.ul-featured__title {
-    margin: 0 0 4px;
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1.35;
-
-    a {
-        color: #18171C;
-        text-decoration: none;
-
-        &:hover,
-        &:focus-visible {
-            color: var(--bs-primary);
-        }
-    }
-}
-.ul-featured__by {
-    margin: 0 0 19px;
-    color: #575B65;
-    font-size: 15px;
-
-    span {
-        color: var(--bs-primary);
-        font-weight: 600;
-    }
-}
-.ul-featured__pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        height: 40px;
-        padding: 0 18px;
-        border: 1px solid #E6E1EF;
-        border-radius: 999px;
-        background-color: #F7F5FB;
-        color: #3C3350;
-        font-size: 14px;
-    }
-    i {
-        font-size: 13px;
-    }
-}
-.ul-featured__foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 0 -20px;
-    padding: 20px 30px;
-    border-top: 1px solid #EEEAF4;
-}
-.ul-featured__price {
-    color: #3C3350;
-    font-size: 24px;
-    font-weight: 700;
-}
-.ul-featured__btn {
-    display: inline-flex;
-    align-items: center;
-    height: 50px;
-    padding: 0 30px;
-    border-radius: 999px;
-    background-color: #1D0061;
-    color: #fff !important;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: .02em;
-    text-decoration: none !important;
-    text-transform: uppercase;
-    transition: background-color .25s ease;
-
-    &:hover,
-    &:focus-visible {
-        background-color: var(--bs-primary);
-    }
-}
 @media (max-width: 1199.98px) {
     .ul-featured { gap: 30px; }
-    .ul-featured__title { font-size: 20px; }
-    .ul-featured__foot { padding: 16px 20px; }
-    .ul-featured__btn { height: 44px; padding: 0 22px; font-size: 14px; }
 }
 @media (max-width: 991.98px) {
     .ul-featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 575.98px) {
     .ul-featured { grid-template-columns: 1fr; gap: 24px; }
-}
-html[data-bs-theme="dark"] {
-    .ul-featured__card {
-        border: 1px solid rgba(255, 255, 255, .06);
-        background-color: $hp-card-dark;
-        box-shadow: none;
-    }
-    .ul-featured__title a { color: #fff; }
-    .ul-featured__by { color: rgba(255, 255, 255, .65); }
-    .ul-featured__by span { color: #c9b8ff; }
-    .ul-featured__pills li {
-        border-color: rgba(255, 255, 255, .1);
-        background-color: rgba(255, 255, 255, .05);
-        color: rgba(255, 255, 255, .85);
-    }
-    .ul-featured__foot { border-top-color: rgba(255, 255, 255, .08); }
-    .ul-featured__price { color: #fff; }
-    .ul-featured__btn { background-color: var(--bs-primary); }
-    .ul-featured__btn:hover,
-    .ul-featured__btn:focus-visible { background-color: #5b2bd6; }
 }
 
 // HP4: decorations as in the design – pink zigzag left of the title, orange curved line on the right; hidden when there is
@@ -3592,11 +3451,11 @@ html[data-bs-theme="dark"] {
 
 // HQ8: dark homepage blocks share the palette (partner cards, FAQ, lighter buttons on hover).
 html[data-bs-theme="dark"] {
-    .ul-featured__card:hover {
+    .moon-course-card:hover {
         background-color: var(--ul-dark-card-hover);
     }
-    .ul-featured__btn:hover,
-    .ul-featured__btn:focus-visible,
+    .moon-course-card__btn:hover,
+    .moon-course-card__btn:focus-visible,
     .usermenu .login a:hover,
     .usermenu .login a:focus-visible {
         background-color: #6D3DE8;
@@ -3927,7 +3786,7 @@ body.pagelayout-frontpage #{$hp-cats} .moon-grid .card {
 }
 
 // HT5: rounded call-to-action buttons lift slightly with a soft purple shadow on hover / keyboard focus.
-body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .ul-featured__btn) {
+body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .moon-course-card__btn) {
     transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease,
         transform .25s ease;
 
@@ -3941,7 +3800,7 @@ body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .ul-featured__btn
         box-shadow: 0 4px 12px rgba(74, 27, 184, .22);
     }
 }
-html[data-bs-theme="dark"] body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .ul-featured__btn) {
+html[data-bs-theme="dark"] body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .moon-course-card__btn) {
     &:hover,
     &:focus-visible {
         box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
@@ -4030,7 +3889,7 @@ body.pagelayout-frontpage #{$hp-cats} .card {
     body.pagelayout-frontpage .animate__animated {
         animation: none !important;
     }
-    body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .ul-featured__btn):is(:hover, :focus-visible) {
+    body.pagelayout-frontpage :is(.moon-section .btn.rounded-pill, .moon-course-card__btn):is(:hover, :focus-visible) {
         transform: none;
     }
 }
@@ -4658,138 +4517,10 @@ body.pagelayout-frontpage #page-content .moon-section:not(.moon-header-section) 
 }
 
 // =====================================================================
-// 42. UM2/UM4, SI-a, LX2, LX5: user menu, guest "Sign in" on phones, floating buttons, My courses.
+// 42. SI-a, LX2, LX5: guest "Sign in" on phones, floating buttons, My courses.
 // =====================================================================
 
-// UM2 + UM4: user menu – identity card at the top, calm hover (light lavender row with purple text
-// instead of the solid dark purple bar), rounded rows inside a padded menu.
-#user-action-menu {
-    min-width: 260px;
-    padding: 8px;
-    border: 1px solid #ece8f4;
-    border-radius: 12px;
-    box-shadow: 0 16px 40px rgba(29, 0, 97, .12);
-
-    .dropdown-item {
-        padding: 9px 12px;
-        border-radius: 8px;
-        color: #3c3350;
-        font-size: 15px;
-        font-weight: 500;
-        text-decoration: none;
-        transition: background-color .15s ease, color .15s ease;
-
-        &:hover,
-        &:focus {
-            background-color: #f3efff;
-            color: #5b2bd6;
-            text-decoration: none;
-        }
-
-        &:active {
-            background-color: #e8e0ff;
-            color: #5b2bd6;
-        }
-
-        &:focus-visible {
-            outline: 2px solid #5b2bd6;
-            outline-offset: -2px;
-        }
-    }
-
-    .dropdown-divider {
-        margin: 6px 4px;
-        border-color: #ece8f4;
-    }
-}
-
-.ul-usermenu-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 12px 10px;
-
-    &__avatar {
-        flex: 0 0 auto;
-
-        .avatar:not(.current) {
-            display: none;
-        }
-
-        img {
-            width: 44px;
-            height: 44px;
-            margin: 0;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-    }
-
-    &__text {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        line-height: 1.35;
-    }
-
-    &__name {
-        color: #1d0061;
-        font-size: 15px;
-        font-weight: 700;
-    }
-
-    &__email {
-        overflow: hidden;
-        max-width: 180px;
-        color: #77708a;
-        font-size: 13px;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-
-        &:empty {
-            display: none;
-        }
-    }
-}
-
-html[data-bs-theme="dark"] {
-    #user-action-menu {
-        border-color: rgba(255, 255, 255, .08);
-        background-color: var(--ul-dark-card);
-        box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
-
-        .dropdown-item {
-            color: rgba(255, 255, 255, .85);
-
-            &:hover,
-            &:focus {
-                background-color: rgba(201, 184, 255, .12);
-                color: #c9b8ff;
-            }
-
-            &:active {
-                background-color: rgba(201, 184, 255, .2);
-                color: #c9b8ff;
-            }
-
-            &:focus-visible {
-                outline-color: #c9b8ff;
-            }
-        }
-
-        .dropdown-divider {
-            border-color: rgba(255, 255, 255, .1);
-        }
-    }
-
-    .ul-usermenu-head__name {
-        color: #fff;
-    }
-
-    .ul-usermenu-head__email {
-        color: rgba(255, 255, 255, .6);
-    }
-}
+// UM2 + UM4: user menu styles come from the Moon Kit (local/moon/scss/kit/_usermenu.scss).
 
 // SI-a: guest "Sign in" button.
 // - Press feedback (slight shrink) instead of relying on hover.
@@ -4883,114 +4614,4 @@ html[data-bs-theme="dark"] {
 nav.moremenu > ul > li:has(> a.nav-link[href*="/my/courses.php"]),
 .drawer-primary .list-group > a.list-group-item[href*="/my/courses.php"] {
     display: none !important;
-}
-
-// =====================================================================
-// 43. KC1–KC7: shared course card (homepage Featured courses + Courses page).
-// =====================================================================
-
-// KC1: category label, 2-line title, instructor avatar.
-.ul-featured__cat {
-    margin: 0 0 6px;
-    color: var(--bs-primary);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: .02em;
-}
-.ul-featured__title {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: 20px;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-}
-.ul-featured__by {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-}
-.ul-featured__avatar {
-    flex: 0 0 auto;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-.ul-course-card--dimmed .ul-featured__title a {
-    opacity: .6;
-}
-
-// KC2: "Free" in green.
-.ul-featured__price--free {
-    color: #15803d;
-}
-
-// KC1 + KC5: on the Courses page the card itself draws the box; the Moodle wrapper only sizes the column
-// (3 / 2 / 1 columns, see _course.scss) and lets the card fill the row height.
-.course_category_tree .content .coursebox.ul-coursebox {
-    display: flex;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-
-    > .ul-course-card {
-        flex: 1 1 auto;
-        width: 100%;
-    }
-}
-html[data-bs-theme="dark"] .course_category_tree .content .coursebox.ul-coursebox {
-    border: 0;
-    background: none;
-    box-shadow: none;
-}
-
-// KC6: lighter, lower category bars with the number of courses.
-.course_category_tree .category > .info > .categoryname {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 15px 20px 15px 45px;
-    border: 1px solid #ece8f4;
-    background-color: #faf9fd;
-    box-shadow: none;
-    font-size: 16px;
-}
-.ul-catcount {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 26px;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: 999px;
-    background-color: #ede7ff;
-    color: #5b2bd6;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-html[data-bs-theme="dark"] {
-    .ul-featured__cat {
-        color: #c9b8ff;
-    }
-    .ul-featured__price--free {
-        color: #4ade80;
-    }
-    .course_category_tree .category > .info > .categoryname {
-        border-color: rgba(255, 255, 255, .08);
-        background-color: var(--ul-dark-card);
-        box-shadow: none;
-    }
-    .ul-catcount {
-        background-color: rgba(201, 184, 255, .14);
-        color: #c9b8ff;
-    }
-}
-
-@media (max-width: 575.98px) {
-    .ul-featured__title {
-        font-size: 19px;
-    }
 }

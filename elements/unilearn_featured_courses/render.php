@@ -21,7 +21,7 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-use theme_unilearn\local\course_card;
+use local_moon\output\course_card;
 
 global $OUTPUT;
 

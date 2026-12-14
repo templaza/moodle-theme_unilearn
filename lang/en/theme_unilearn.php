@@ -45,7 +45,6 @@ $string['facebook_share'] = 'Facebook';
 $string['twitter_share'] = 'Twitter';
 $string['pinterest_share'] = 'Pinterest';
 $string['linkedin_share'] = 'Linkedin';
-$string['course-free'] = 'Free';
 
 // About Us page (/local/moon/page.php?id=about).
 // Edit these in Site administration > Language > Language customisation (component theme_unilearn).
@@ -272,15 +271,7 @@ $string['partner_link_5'] = 'Logo 5 link (optional)';
 $string['partner_logo_6'] = 'Logo 6';
 $string['partner_link_6'] = 'Logo 6 link (optional)';
 
-// Course cards (homepage Featured courses + Courses page, template theme_unilearn/course_card).
+// Homepage — featured courses element (cards: template local_moon/course_card).
 $string['featured_options'] = 'Featured courses';
-$string['featured_lesson'] = '{$a} Lesson';
-$string['featured_lessons'] = '{$a} Lessons';
-$string['featured_learner'] = '{$a} Learner';
-$string['featured_learners'] = '{$a} Learners';
-$string['featured_by'] = 'by';
-$string['featured_enroll'] = 'Enroll now';
-$string['course_card_continue'] = 'Continue';
-$string['course_card_view'] = 'View course';
 $string['home_signin'] = 'Sign in';
 $string['drawer_colormode'] = 'Dark mode';

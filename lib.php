@@ -297,7 +297,7 @@ function theme_unilearn_frontpage_js(): string {
     var groups = [
         ['#as-6601fb9ea4988876502893 .uk-slider-items > *', 80, 0],
         ['#as-660256e537a4241201385 .card', 100, 0],
-        ['.ul-featured__card', 100, 3],
+        ['.moon-course-card', 100, 3],
         ['#as-660607c601414465154138 .card.rounded-custom', 100, 3],
         ['#as-66070fe8378bcc59873633 .accordion-item', 80, 0]
     ];
@@ -921,7 +921,7 @@ function theme_unilearn_use_admin_layout_for_course_pages(moodle_page $page): vo
 
 /**
  * UM2. Show the email of the logged in user in the identity card at the top of the user menu
- * (template theme_unilearn/core/user_action_menu_items). The user menu context has no email,
+ * (template local_moon/usermenu_items). The user menu context has no email,
  * so it is filled in here for the user's own menu only.
  *
  * @param moodle_page $page
@@ -934,31 +934,13 @@ function theme_unilearn_usermenu_email(moodle_page $page): void {
     }
     $email = json_encode((string) $USER->email, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     $js = "(function() {
-    var el = document.querySelector('[data-region=\"ul-usermenu-email\"]');
+    var el = document.querySelector('[data-region=\"moon-usermenu-email\"]');
     if (el) {
         el.textContent = {$email};
         el.title = {$email};
     }
 })();";
     $page->requires->js_init_code($js, true);
-}
-
-/**
- * Main SCSS of the theme.
- *
- * @param theme_config $theme The theme being compiled.
- * @return string
- */
-function theme_unilearn_get_main_scss_content($theme) {
-    global $CFG;
-
-    // MK1: Moon variables (light values), UniLearn design tokens, Moon styles and the Moon Kit come from
-    // local_moon; the theme only adds its own styles.
-    $tokens = file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_tokens.scss');
-    $scss = \local_moon\library\helper\scss::get_main_scss($theme, $tokens);
-    $scss .= file_get_contents($CFG->dirroot . '/theme/unilearn/scss/style.scss');
-
-    return $scss;
 }
 
 /**
@@ -979,14 +961,22 @@ function theme_unilearn_pluginfile($course, $cm, $context, $filearea, $args, $fo
     return true;
 }
 
-function theme_unilearn_is_course_index() {
-    global $SCRIPT;
+/**
+ * Main SCSS of the theme.
+ *
+ * @param theme_config $theme The theme being compiled.
+ * @return string
+ */
+function theme_unilearn_get_main_scss_content($theme) {
+    global $CFG;
 
-    // KC6: /course/ and /course/index.php without a category both show the grouped category list
-    // (collapsible bars). The flat, paginated card list is used once a category is chosen.
-    // Before, only URLs containing "/course/index.php" got the flat list, so the menu link "/course/"
-    // and "/course/index.php" showed two different pages.
-    return $SCRIPT === '/course/index.php' && optional_param('categoryid', 0, PARAM_INT) > 0;
+    // MK1: Moon variables (light values), UniLearn design tokens, Moon styles and the Moon Kit come from
+    // local_moon; the theme only adds its own styles.
+    $tokens = file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_tokens.scss');
+    $scss = \local_moon\library\helper\scss::get_main_scss($theme, $tokens);
+    $scss .= file_get_contents($CFG->dirroot . '/theme/unilearn/scss/style.scss');
+
+    return $scss;
 }
 
 function theme_unilearn_get_setting($setting, $format = false) {
