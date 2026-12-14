@@ -273,5 +273,3 @@ $string['partner_link_6'] = 'Logo 6 link (optional)';
 
 // Homepage — featured courses element (cards: template local_moon/course_card).
 $string['featured_options'] = 'Featured courses';
-$string['home_signin'] = 'Sign in';
-$string['drawer_colormode'] = 'Dark mode';
