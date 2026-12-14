@@ -4968,6 +4968,9 @@ $ad-faq: "#as-66070fe8378bcc59873633";
 html[data-bs-theme="dark"] .moon-section:has(#as-658d62e57cb25455763614):not(#as-658d62e57cb25455763614) {
     background-color: var(--ul-dark-footer) !important;
     border-top: 1px solid rgba(255, 255, 255, .06);
+    // FT1: paint the wave image inside the border only. The ::before overlay covers the padding box,
+    // so under the 1px border the image showed at full strength as a dotted cyan line.
+    background-clip: padding-box;
 
     &::before {
         background-color: rgba(17, 15, 23, .94) !important;
