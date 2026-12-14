@@ -24,14 +24,14 @@ defined('MOODLE_INTERNAL') || die;
 use local_moon\library\helper\moon_element;
 
 /**
- * Phần tử Moon: nhãn, tiêu đề, mô tả và Email / Phone / Address (trang Contact, cột trái)
+ * Moon element: label, title, description and Email / Phone / Address (Contact page, left column)
  */
 class moon_element_unilearn_contact_info extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_contact_info',
-            'title' => 'Contact – Thông tin liên hệ',
-            'description' => 'UniLearn: nhãn, tiêu đề, mô tả và Email / Phone / Address (trang Contact, cột trái)',
+            'title' => 'Contact – Contact info',
+            'description' => 'UniLearn: label, title, description and Email / Phone / Address (Contact page, left column)',
             'icon' => 'fa-solid fa-address-card',
             'category' => 'unilearn',
             'element_type' => 'widget',

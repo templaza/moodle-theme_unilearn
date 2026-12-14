@@ -24,14 +24,14 @@ defined('MOODLE_INTERNAL') || die;
 use local_moon\library\helper\moon_element;
 
 /**
- * Phần tử Moon: các sự kiện khác dưới trang chi tiết sự kiện.
+ * Moon element: other events below the event detail page.
  */
 class moon_element_unilearn_event_related extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_event_related',
-            'title' => 'Events – Sự kiện khác',
-            'description' => 'UniLearn: mục Other events dưới trang chi tiết sự kiện (layout event)',
+            'title' => 'Events – Other events',
+            'description' => 'UniLearn: Other events section below the event detail page (event layout)',
             'icon' => 'fa-solid fa-table-cells-large',
             'category' => 'unilearn',
             'element_type' => 'widget',

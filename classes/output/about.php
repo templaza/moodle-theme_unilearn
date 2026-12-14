@@ -21,21 +21,21 @@ use moodle_url;
 use user_picture;
 
 /**
- * Dữ liệu cho các khối của trang About Us (phần tử Moon của theme).
+ * Data for the About Us page blocks (the theme's Moon elements).
  *
- * Chữ lấy từ file ngôn ngữ (sửa được ở Site administration > Language customisation),
- * số liệu và giảng viên lấy trực tiếp từ cơ sở dữ liệu Moodle.
+ * Text comes from the language file (editable in Site administration > Language customisation),
+ * statistics and instructors come straight from the Moodle database.
  *
  * @package   theme_unilearn
  * @license   http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
  */
 class about {
 
-    /** @var string Thành phần chứa chuỗi ngôn ngữ. */
+    /** @var string Component holding the language strings. */
     const COMPONENT = 'theme_unilearn';
 
     /**
-     * Lấy chuỗi ngôn ngữ của trang About.
+     * Get a language string of the About page.
      *
      * @param string $key
      * @return string
@@ -45,7 +45,7 @@ class about {
     }
 
     /**
-     * URL ảnh trong pix/about của theme.
+     * URL of an image in the theme's pix/about folder.
      *
      * @param string $name
      * @return string
@@ -56,7 +56,7 @@ class about {
     }
 
     /**
-     * Ảnh trang trí (pix/about/shape-*.png, cùng bộ ảnh với trang chủ).
+     * Decoration images (pix/about/shape-*.png, same set as the homepage).
      *
      * @param string $filename
      * @return string
@@ -66,7 +66,7 @@ class about {
     }
 
     /**
-     * Người dùng hiện tại có phải quản trị site không (xem được nội dung mẫu chưa xuất bản).
+     * Whether the current user is a site administrator (can see unpublished sample content).
      *
      * @return bool
      */
@@ -75,7 +75,7 @@ class about {
     }
 
     /**
-     * Danh sách vai trò giảng viên.
+     * List of teacher roles.
      *
      * @return array [sql, params]
      */
@@ -85,10 +85,10 @@ class about {
     }
 
     /**
-     * Giảng viên thật: người có vai trò giảng viên trong ít nhất một khóa học đang hiển thị.
+     * Real instructors: users with a teacher role in at least one visible course.
      *
      * @param int $limit
-     * @return array [danh sách bản ghi (id, coursecount), tổng số giảng viên]
+     * @return array [list of records (id, coursecount), total number of instructors]
      */
     public static function get_teachers(int $limit = 4): array {
         global $DB;
@@ -107,7 +107,7 @@ class about {
     }
 
     /**
-     * Khối giới thiệu + số liệu.
+     * Intro + statistics block.
      *
      * @return array
      */
@@ -148,7 +148,7 @@ class about {
     }
 
     /**
-     * Hàng số liệu riêng (dùng dưới section About lấy từ trang chủ).
+     * Standalone statistics row (used below the About section taken from the homepage).
      *
      * @return array
      */
@@ -169,8 +169,8 @@ class about {
     }
 
     /**
-     * Khối cảm nhận học viên. Chỉ hiển thị công khai khi đã xuất bản (about_testimonials_published = 1);
-     * trước đó chỉ quản trị viên thấy bản xem trước với nội dung mẫu.
+     * Testimonials block. Shown publicly only once published (about_testimonials_published = 1);
+     * until then only administrators see a preview with sample content.
      *
      * @return array|null
      */
@@ -206,7 +206,7 @@ class about {
     }
 
     /**
-     * Khối hỏi đáp.
+     * FAQ block.
      *
      * @param string $uniqid
      * @return array
@@ -235,7 +235,7 @@ class about {
     }
 
     /**
-     * Khối giảng viên: lấy tự động từ Moodle.
+     * Instructors block: taken automatically from Moodle.
      *
      * @return array|null
      */
@@ -247,7 +247,7 @@ class about {
     }
 
     /**
-     * Danh sách mạng xã hội hiển thị trên thẻ giảng viên (demo: liên kết '#').
+     * Social networks shown on instructor cards (demo: '#' links).
      *
      * @return array
      */
@@ -261,7 +261,7 @@ class about {
     }
 
     /**
-     * 4 giảng viên demo theo ảnh mẫu (chữ trong file ngôn ngữ, ảnh pix/about/instructor-N.jpg).
+     * 4 demo instructors as in the design (text in the language file, images pix/about/instructor-N.jpg).
      *
      * @return array
      */
@@ -291,7 +291,7 @@ class about {
     }
 
     /**
-     * Giảng viên thật từ Moodle.
+     * Real instructors from Moodle.
      *
      * @return array|null
      */
@@ -340,7 +340,7 @@ class about {
     }
 
     /**
-     * Khối bảng giá. Giống khối cảm nhận: chỉ công khai khi about_pricing_published = 1.
+     * Pricing block. Like testimonials: public only when about_pricing_published = 1.
      *
      * @return array|null
      */

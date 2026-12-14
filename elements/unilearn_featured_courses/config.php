@@ -25,15 +25,15 @@ use local_moon\library\helper\moon_element;
 use local_moon\library\blocks\course_handler;
 
 /**
- * Phần tử Moon: lưới khoá học nổi bật (trang chủ) theo mẫu UniLearn —
- * ảnh, tên khoá, "by giảng viên", số bài học thật, số học viên + giá demo, nút Enroll now.
+ * Moon element: featured courses grid (homepage) following the UniLearn design —
+ * image, course name, "by instructor", real lesson count, demo learner count + price, Enroll now button.
  */
 class moon_element_unilearn_featured_courses extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_featured_courses',
-            'title' => 'Home – Khoá học nổi bật',
-            'description' => 'UniLearn: lưới thẻ khoá học theo mẫu (giá và số học viên là dữ liệu demo)',
+            'title' => 'Home – Featured courses',
+            'description' => 'UniLearn: course card grid following the design (prices and learner counts are demo data)',
             'icon' => 'fa-solid fa-book-open',
             'category' => 'unilearn',
             'element_type' => 'widget',

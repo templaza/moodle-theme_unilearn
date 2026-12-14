@@ -24,14 +24,14 @@ defined('MOODLE_INTERNAL') || die;
 use local_moon\library\helper\moon_element;
 
 /**
- * Phần tử Moon: About Us – Bảng giá.
+ * Moon element: About Us – Pricing.
  */
 class moon_element_unilearn_about_pricing extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_about_pricing',
-            'title' => 'About Us – Bảng giá',
-            'description' => 'UniLearn: nội dung lấy từ file ngôn ngữ của theme và dữ liệu Moodle',
+            'title' => 'About Us – Pricing',
+            'description' => 'UniLearn: content from the theme language file and Moodle data',
             'icon' => 'fa-solid fa-tags',
             'category' => 'unilearn',
             'element_type' => 'widget',

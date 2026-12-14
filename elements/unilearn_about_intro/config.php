@@ -24,14 +24,14 @@ defined('MOODLE_INTERNAL') || die;
 use local_moon\library\helper\moon_element;
 
 /**
- * Phần tử Moon: About Us – Giới thiệu & số liệu.
+ * Moon element: About Us – Intro & statistics.
  */
 class moon_element_unilearn_about_intro extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_about_intro',
-            'title' => 'About Us – Giới thiệu & số liệu',
-            'description' => 'UniLearn: nội dung lấy từ file ngôn ngữ của theme và dữ liệu Moodle',
+            'title' => 'About Us – Intro & statistics',
+            'description' => 'UniLearn: content from the theme language file and Moodle data',
             'icon' => 'fa-solid fa-circle-info',
             'category' => 'unilearn',
             'element_type' => 'widget',

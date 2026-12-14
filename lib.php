@@ -36,13 +36,13 @@ use local_moon\library\helper\media;
  * @return string
  */
 /**
- * Biến SCSS màu của Moon, LUÔN lấy giá trị chế độ sáng.
+ * Moon colour SCSS variables, ALWAYS taking the light-mode values.
  *
- * utilities::get_moon_scss_variables() chọn giá trị sáng/tối theo cookie của người đang
- * xem trang lúc cache CSS được dựng lại. CSS lại dùng chung cho mọi người, nên nếu xoá cache
- * khi đang ở chế độ tối, toàn site bị đóng cứng màu tối (vd. màu chủ đạo thành xanh lơ).
- * Chế độ tối được xử lý lúc chạy bằng biến CSS (data-bs-theme="dark"), nên biên dịch cố định
- * theo chế độ sáng là đúng và ổn định.
+ * utilities::get_moon_scss_variables() picks light/dark values from the cookie of whoever
+ * is viewing a page when the CSS cache is rebuilt. The CSS is shared by everyone, so purging caches
+ * while in dark mode freezes dark colours for the whole site (e.g. the primary colour turns cyan).
+ * Dark mode is handled at runtime with CSS variables (data-bs-theme="dark"), so compiling against
+ * light mode is correct and stable.
  *
  * @return string
  */
@@ -64,11 +64,11 @@ function theme_unilearn_get_moon_scss_variables(): string {
 }
 
 /**
- * Khởi tạo trang (Moodle gọi theme_<tên>_page_init cho mọi trang).
+ * Page initialisation (Moodle calls theme_<name>_page_init for every page).
  *
- * Layout của Moon không nạp theme_boost/loader như layout của Boost, nên các tính năng JS
- * của Boost không chạy: chọn mục trong menu dạng combobox (vd. "Enrolled users" ->
- * "Enrolment methods"), popover của icon trợ giúp "?", tooltip, nhớ tab đang mở.
+ * Moon layouts do not load theme_boost/loader like Boost layouts do, so Boost's JS features
+ * do not run: choosing an item in combobox-style menus (e.g. "Enrolled users" ->
+ * "Enrolment methods"), the "?" help icon popover, tooltips, remembering the open tab.
  *
  * @param moodle_page $page
  */
@@ -88,14 +88,14 @@ function theme_unilearn_page_init(moodle_page $page) {
 }
 
 /**
- * HP8 + HP14: chỉnh header dùng chung mọi trang.
+ * HP8 + HP14: header tweaks shared by every page.
  *
- * - HP8: khách chưa đăng nhập thấy nút "SIGN IN" (CSS mục 35 vẽ nút, JS đổi chữ "Log in").
- * - HR7: dưới 992px công tắc sáng/tối chuyển vào cuối menu điện thoại.
- * - HP14 + HQ5: core/moremenu chỉ tính chỗ cho menu chính khi tải trang / đổi cỡ cửa sổ, nên mục
- *   cuối ("Contact") rơi xuống dòng 2 khi font web tải chậm hoặc khi header chuyển sang dạng dính.
- *   Phát lại sự kiện resize khi font sẵn sàng, khi khung menu đổi độ rộng hoặc menu bị xuống dòng
- *   để core tính lại (mục thừa vào "More").
+ * - HP8: guests see a "SIGN IN" button (CSS section 35 draws the button, JS changes the "Log in" text).
+ * - HR7: below 992px the light/dark switch moves to the end of the mobile menu.
+ * - HP14 + HQ5: core/moremenu only measures the primary menu on page load / window resize, so the
+ *   last item ("Contact") wraps to a second line when web fonts load late or the header becomes sticky.
+ *   Re-dispatch a resize event when fonts are ready, when the menu container changes width or the menu
+ *   wraps, so core recalculates (overflowing items go into "More").
  *
  * @param moodle_page $page
  */
@@ -107,8 +107,8 @@ function theme_unilearn_header_tweaks(moodle_page $page): void {
     document.querySelectorAll('.usermenu .login a').forEach(function(a) {
         a.textContent = {$signin};
     });
-    // HR7: dưới 992px phần phải header bị ẩn nên đưa công tắc sáng/tối của Moon vào cuối menu điện
-    // thoại (chuyển chính phần tử, không nhân bản, để giữ nguyên xử lý của Moon); >= 992px trả về chỗ cũ.
+    // HR7: below 992px the right part of the header is hidden, so move Moon's light/dark switch to the end
+    // of the mobile menu (the element itself is moved, not cloned, to keep Moon's handlers); >= 992px puts it back.
     var mode = document.querySelector('#usernavigation .moon-color-mode');
     var drawer = document.querySelector('.drawer-primary .drawercontent');
     if (mode && drawer && window.matchMedia) {
@@ -152,8 +152,8 @@ function theme_unilearn_header_tweaks(moodle_page $page): void {
         document.fonts.ready.then(relayout);
     }
     window.addEventListener('load', relayout);
-    // HQ5: khi cuộn, header chuyển sang dạng dính và khung menu đổi độ rộng mà cửa sổ không đổi
-    // kích thước, nên core không tính lại. Theo dõi độ rộng khung chứa menu để tính lại.
+    // HQ5: on scroll the header becomes sticky and the menu container changes width without a window
+    // resize, so core does not recalculate. Watch the menu container width to recalculate.
     if ('ResizeObserver' in window) {
         document.querySelectorAll('nav.moremenu').forEach(function(menu) {
             var box = menu.closest('.primary-navigation') || menu.parentElement;
@@ -166,7 +166,7 @@ function theme_unilearn_header_tweaks(moodle_page $page): void {
                 }
             }).observe(box.parentElement || box);
         });
-        // Menu xuống dòng (cao hơn một hàng) cũng là tín hiệu cần tính lại.
+        // A wrapped menu (taller than one row) is also a signal to recalculate.
         document.querySelectorAll('nav.moremenu > ul').forEach(function(ul) {
             new ResizeObserver(function() {
                 var first = ul.firstElementChild;
@@ -182,7 +182,7 @@ JS
 }
 
 /**
- * HP1 + HP4: trang chủ – chữ nhấn màu tím có nét cong như mẫu, hình trang trí phần khoá học.
+ * HP1 + HP4: homepage – purple highlighted words with a curved stroke as in the design, course section decorations.
  *
  * @param moodle_page $page
  */
@@ -194,7 +194,7 @@ function theme_unilearn_frontpage(moodle_page $page): void {
 }
 
 /**
- * JS trang chủ (xem theme_unilearn_frontpage).
+ * Homepage JS (see theme_unilearn_frontpage).
  *
  * @return string
  */
@@ -223,7 +223,7 @@ function theme_unilearn_frontpage_js(): string {
         return svg;
     };
 
-    // HP1: [mục, cụm chữ nhấn, chữ có nét cong] – so khớp không phân biệt hoa thường.
+    // HP1: [section, highlighted phrase, word with curved stroke] – case-insensitive match.
     var accents = [
         ['#as-660102ea62207012355371', 'skills', 'skills'],
         ['#as-660256e537a4241201385', 'Categories', 'Categories'],
@@ -259,7 +259,7 @@ function theme_unilearn_frontpage_js(): string {
         }
     });
 
-    // HP4: zigzag hồng bên trái tiêu đề, sợi cong cam bên phải lưới khoá học.
+    // HP4: pink zigzag left of the heading, orange curved line right of the course grid.
     var featured = document.getElementById('as-6605c9023d829878765191');
     if (featured && !featured.querySelector(':scope > .ul-hp-shape')) {
         var zig = 'M4 92v-10h12v-12h12v-12h12v-12h12v-12h12v-12h12v-12';
@@ -272,7 +272,7 @@ function theme_unilearn_frontpage_js(): string {
         ], 'ul-hp-shape ul-hp-shape--squiggle'));
     }
 
-    // Nét cong hiện dần (dùng chung hiệu ứng .ul-motion của trang About).
+    // Curved stroke fades in (shares the .ul-motion effect of the About page).
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var swooshes = document.querySelectorAll('.ul-swoosh');
     if (reduce || !('IntersectionObserver' in window)) {
@@ -295,12 +295,12 @@ JS;
 }
 
 /**
- * Sửa lỗi tô sáng nhầm mục menu chính (lỗi của core/moremenu).
+ * Fix the wrong highlighted item in the primary menu (a core/moremenu bug).
  *
- * Khi menu không đủ chỗ, Moodle dồn bớt mục vào nút "More". Nếu mục đang xem bị dồn vào đó,
- * core muốn tô sáng nút "More" nhưng lại chọn nhầm nút thả xuống ĐẦU TIÊN của menu
- * (menu.querySelector('[data-bs-toggle="dropdown"]')), vd. "Home ▾" / "Pages ▾". Đoạn JS này
- * tính lại sau mỗi lần menu thay đổi: nút thả xuống chỉ sáng khi trong nó có mục đang xem.
+ * When the menu runs out of space, Moodle moves items into the "More" button. If the current item is moved there,
+ * core wants to highlight "More" but picks the FIRST dropdown toggle of the menu instead
+ * (menu.querySelector('[data-bs-toggle="dropdown"]')), e.g. "Home ▾" / "Pages ▾". This JS
+ * recalculates after every menu change: a dropdown toggle is highlighted only if it contains the current item.
  *
  * @param moodle_page $page
  */
@@ -357,8 +357,8 @@ JS
 }
 
 /**
- * Trang Events (/local/moon/page.php?id=events): breadcrumb "Home / Events" và
- * không tô sáng mục "Home" của menu chính (giống trang About Us).
+ * Events page (/local/moon/page.php?id=events): breadcrumb "Home / Events" and
+ * do not highlight the "Home" item of the primary menu (same as the About Us page).
  *
  * @param moodle_page $page
  */
@@ -371,8 +371,8 @@ function theme_unilearn_events_page(moodle_page $page) {
 }
 
 /**
- * CT3. Trang Contact (/local/moon/page.php?id=contact): breadcrumb "Home / Contact" và không tô sáng
- * mục "Home" (mục "Contact" của menu trỏ đúng URL này nên core tự tô sáng nó).
+ * CT3. Contact page (/local/moon/page.php?id=contact): breadcrumb "Home / Contact" and do not highlight
+ * "Home" (the menu's "Contact" item points to this exact URL, so core highlights it itself).
  *
  * @param moodle_page $page
  */
@@ -385,12 +385,12 @@ function theme_unilearn_contact_page(moodle_page $page) {
 }
 
 /**
- * ED19. Trang chi tiết sự kiện (/theme/unilearn/event.php): tô sáng mục "Event" của menu chính.
+ * ED19. Event detail page (/theme/unilearn/event.php): highlight the "Event" item of the primary menu.
  *
- * Mục "Events" nằm trong menu thả xuống "Event" và core chỉ tô sáng khi URL trùng hệt
- * (/local/moon/page.php?id=events), nên ở trang chi tiết không mục nào khớp và core tô sáng "Home".
- * Đánh dấu mục "Events" là trang hiện tại (menu ngang + menu điện thoại) và bỏ tô sáng "Home";
- * theme_unilearn_moremenu_active_fix() sau đó tô sáng nút "Event" chứa nó.
+ * The "Events" item sits in the "Event" dropdown and core only highlights an exact URL match
+ * (/local/moon/page.php?id=events), so on the detail page nothing matches and core highlights "Home".
+ * Mark "Events" as the current page (desktop menu + mobile menu) and remove the "Home" highlight;
+ * theme_unilearn_moremenu_active_fix() then highlights the "Event" toggle that contains it.
  *
  * @param moodle_page $page
  */
@@ -430,8 +430,8 @@ JS
 }
 
 /**
- * AU1/AU8. Trang About Us (/local/moon/page.php?id=about): breadcrumb "Home / About Us" và
- * không tô sáng mục "Home" của menu chính.
+ * AU1/AU8. About Us page (/local/moon/page.php?id=about): breadcrumb "Home / About Us" and
+ * do not highlight the "Home" item of the primary menu.
  *
  * @param moodle_page $page
  */
@@ -445,8 +445,8 @@ function theme_unilearn_about_page(moodle_page $page) {
 }
 
 /**
- * EF1–EF6. Hiệu ứng trang About Us: hiện dần khi cuộn, số đếm, hình trang trí trôi nhẹ,
- * gạch chân tự vẽ, thẻ giá Popular nổi bật. Không chạy khi người dùng bật "giảm chuyển động".
+ * EF1–EF6. About Us page effects: fade in on scroll, counters, gently floating decorations,
+ * self-drawing underline, highlighted Popular pricing card. Disabled when the user prefers reduced motion.
  *
  * @return string
  */
@@ -457,7 +457,7 @@ function theme_unilearn_about_motion_js(): string {
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var canObserve = 'IntersectionObserver' in window;
 
-    // EF4 / AF1 / AD4: "We've Got Answers!" màu tím, nét cong dưới chữ "We" như mẫu.
+    // EF4 / AF1 / AD4: "We've Got Answers!" in purple, curved stroke under "We" as in the design.
     var key = "We've Got Answers!";
     document.querySelectorAll('.moon-section h2.heading').forEach(function(h) {
         if (h.querySelector('.ul-swoosh') || h.textContent.indexOf(key) === -1) {
@@ -469,7 +469,7 @@ function theme_unilearn_about_motion_js(): string {
         var word = document.createElement('span');
         word.className = 'ul-swoosh';
         word.textContent = "We've";
-        // AD4: nét cong vẽ bằng SVG (luôn sắc nét), chỉ dưới chữ "We" như mẫu (theo hình Path 351).
+        // AD4: curved stroke drawn with SVG (always sharp), only under "We" as in the design (Path 351 image).
         var ns = 'http://www.w3.org/2000/svg';
         var svg = document.createElementNS(ns, 'svg');
         svg.setAttribute('viewBox', '0 0 94 13');
@@ -493,7 +493,7 @@ function theme_unilearn_about_motion_js(): string {
     }
     root.classList.add('ul-motion');
 
-    // EF1: đánh dấu các phần tử hiện dần (khối của theme; section trang chủ đã có hiệu ứng Moon).
+    // EF1: mark elements that fade in (theme blocks; homepage sections already have Moon animations).
     var groups = [
         ['.ul-about-stat', 100],
         ['.ul-about-instructors .ul-about-head', 0],
@@ -510,7 +510,7 @@ function theme_unilearn_about_motion_js(): string {
         });
     });
 
-    // EF3: hình trang trí trôi nhẹ (ảnh của theme + ảnh trang trí trong section trang chủ).
+    // EF3: gently floating decorations (theme images + decoration images in homepage sections).
     var shapeRe = /(Ellipse|Wave|Group%20(6787|5358)|Group (6787|5358)|Triangular|star\.png|Sun\.png|shape-)/;
     var n = 0;
     document.querySelectorAll('img.ul-shape, .moon-section .moon-image img').forEach(function(img) {
@@ -524,7 +524,7 @@ function theme_unilearn_about_motion_js(): string {
         n++;
     });
 
-    // EF2: số liệu tự đếm lên.
+    // EF2: counting statistics.
     function countUp(el) {
         var raw = el.getAttribute('data-ul-count') || el.textContent;
         var m = raw.match(/^(\D*)([\d.,]+)(.*)$/);
@@ -566,8 +566,8 @@ JS;
 }
 
 /**
- * BL6. Trang danh sách blog: mặc định 9 bài một trang (lưới 3 cột x 3 hàng) thay vì 10 của core.
- * Chỉ đặt tạm trong phiên khi người dùng chưa tự chọn kích thước trang; không ghi vào CSDL.
+ * BL6. Blog list page: 9 entries per page by default (3 x 3 grid) instead of core's 10.
+ * Only set for the session when the user has not chosen a page size; never written to the database.
  *
  * @param moodle_page $page
  */
@@ -576,15 +576,15 @@ function theme_unilearn_blog_page_size(moodle_page $page) {
     if (strpos((string) $page->pagetype, 'blog-index') !== 0 || empty($USER)) {
         return;
     }
-    get_user_preferences(); // Nạp sẵn preference để giá trị đặt tạm không bị ghi đè.
+    get_user_preferences(); // Preload preferences so the temporary value is not overwritten.
     if (!isset($USER->preference['blogpagesize'])) {
         $USER->preference['blogpagesize'] = 9;
     }
 }
 
 /**
- * C6. Trang một mục (course/section.php) cũng có menu phụ của khóa học như trang Course.
- * Core tắt menu phụ ở trang này; page_init chạy trước khi Moodle dựng layout nên bật lại ở đây.
+ * C6. The single section page (course/section.php) also gets the course secondary menu, like the Course page.
+ * Core disables the secondary menu here; page_init runs before Moodle builds the layout, so re-enable it here.
  *
  * @param moodle_page $page
  */
@@ -598,9 +598,10 @@ function theme_unilearn_section_page_secondary_nav(moodle_page $page): void {
 }
 
 /**
- * G5/C2. Đưa nút Edit mode (đang nổi ở góc trái dưới) lên header, cạnh nút sáng/tối, khi màn hình
- * rộng (>= 992px, lúc header hiện vùng người dùng). Màn hình hẹp giữ nút nổi (CSS đặt ở góc phải).
- * Di chuyển nguyên phần tử nên sự kiện của switch (React) vẫn giữ nguyên.
+ * G5/C2. Move the Edit mode switch (floating at the bottom left) into the header, next to the light/dark switch,
+ * on wide screens (>= 992px, when the header shows the user area). Narrow screens keep the floating
+ * switch (CSS puts it bottom right).
+ * The element itself is moved, so the switch's (React) events are kept.
  *
  * @param moodle_page $page
  */
@@ -633,24 +634,24 @@ JS;
 }
 
 /**
- * Đưa mọi trang của menu phụ khóa học (Settings, Participants, Grades, Activities và các
- * mục trong More) về layout "admin", giống trang Edit course settings: không banner/
- * breadcrumb, menu phụ nằm trên cùng. Tab "Course" (course/view.php) giữ nguyên.
+ * Switch every page of the course secondary menu (Settings, Participants, Grades, Activities and the
+ * items under More) to the "admin" layout, like the Edit course settings page: no banner/
+ * breadcrumb, secondary menu at the top. The "Course" tab (course/view.php) is unchanged.
  *
- * page_init được gọi trong $OUTPUT->header() ngay trước khi Moodle chốt class body và chọn
- * file layout, nên đổi layout ở đây là an toàn. Trang hoạt động (bài học, quiz...) có
- * ngữ cảnh module nên không bị ảnh hưởng.
+ * page_init is called inside $OUTPUT->header() just before Moodle fixes the body classes and picks
+ * the layout file, so changing the layout here is safe. Activity pages (lessons, quizzes...) have
+ * a module context, so they are not affected.
  *
  * @param moodle_page $page
  */
 function theme_unilearn_use_admin_layout_for_course_pages(moodle_page $page): void {
-    // Chỉ đổi các layout "trong khóa học"; giữ nguyên course, mypublic, popup, embedded...
+    // Only change "in course" layouts; leave course, mypublic, popup, embedded... unchanged.
     $sourcelayouts = ['incourse', 'report', 'standard', 'base'];
-    // Trang trong ngữ cảnh khóa học vẫn giữ banner + breadcrumb.
+    // Pages in a course context still keep the banner + breadcrumb.
     $excludedpaths = [
         '/course/view.php',     // Tab "Course".
-        '/course/section.php',  // Trang một mục của khóa học (thuộc tab Course).
-        '/enrol/index.php',     // Trang ghi danh cho người chưa vào khóa.
+        '/course/section.php',  // Single section page of a course (part of the Course tab).
+        '/enrol/index.php',     // Enrolment page for users not yet enrolled.
     ];
 
     if (during_initial_install() || !in_array($page->pagelayout, $sourcelayouts, true)) {
@@ -661,10 +662,10 @@ function theme_unilearn_use_admin_layout_for_course_pages(moodle_page $page): vo
         return;
     }
 
-    // F3. Trang của một hoạt động: chỉ tab đầu tiên (trang hoạt động, vd. "Forum") giữ banner.
-    // Các tab còn lại của menu phụ (Reports, Subscriptions, Advanced grading, Logs, Backup...)
-    // dùng layout "admin" giống tab Settings. Trang người học dùng (thảo luận, làm bài...) không
-    // nằm trong menu phụ nên không có tab nào được chọn -> giữ nguyên.
+    // F3. Activity pages: only the first tab (the activity page itself, e.g. "Forum") keeps the banner.
+    // The other tabs of the secondary menu (Reports, Subscriptions, Advanced grading, Logs, Backup...)
+    // use the "admin" layout like the Settings tab. Learner-facing pages (discussions, attempts...) are not
+    // in the secondary menu, so no tab is selected -> unchanged.
     if ($context->contextlevel == CONTEXT_MODULE) {
         $secondarynav = $page->secondarynav;
         $secondarynav->initialise();

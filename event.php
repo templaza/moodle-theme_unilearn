@@ -15,10 +15,10 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Trang chi tiết một sự kiện site (nút "Read more" của trang Events).
+ * Detail page of one site event (the "Read more" button on the Events page).
  *
- * Dùng layout Moon "event" (moon/main_layouts/event.json) với phần tử unilearn_event_detail.
- * Chỉ hiện sự kiện loại Site đang bật hiển thị; quyền xem giống các trang Moon (local/moon:view).
+ * Uses the Moon "event" layout (moon/main_layouts/event.json) with the unilearn_event_detail element.
+ * Only visible Site events are shown; viewing requires the same capability as Moon pages (local/moon:view).
  *
  * @package   theme_unilearn
  * @license   http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later

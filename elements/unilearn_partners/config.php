@@ -24,14 +24,14 @@ defined('MOODLE_INTERNAL') || die;
 use local_moon\library\helper\moon_element;
 
 /**
- * Phần tử Moon: tiêu đề + lưới tối đa 6 logo đối tác, mỗi logo có thể gắn link
+ * Moon element: title + grid of up to 6 partner logos, each logo can have a link
  */
 class moon_element_unilearn_partners extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_partners',
-            'title' => 'Contact – Đối tác',
-            'description' => 'UniLearn: tiêu đề + lưới tối đa 6 logo đối tác, mỗi logo có thể gắn link',
+            'title' => 'Contact – Partners',
+            'description' => 'UniLearn: title + grid of up to 6 partner logos, each logo can have a link',
             'icon' => 'fa-solid fa-handshake',
             'category' => 'unilearn',
             'element_type' => 'widget',

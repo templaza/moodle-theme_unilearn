@@ -22,45 +22,45 @@ use moodle_url;
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Dữ liệu cho trang Events (/local/moon/page.php?id=events).
+ * Data for the Events page (/local/moon/page.php?id=events).
  *
- * Sự kiện là "Sự kiện site" (Site event) trong Lịch Moodle: người quản trị thêm/sửa ở
- * Calendar > New event > Type of event: Site. Từ sự kiện lấy ra:
- *  - Tiêu đề: Event name.
- *  - Thời gian: Date + Duration (bắt đầu - kết thúc).
- *  - Địa điểm: Location.
- *  - Ảnh: ảnh đầu tiên chèn trong Description (không có thì dùng ảnh mặc định của phần tử).
- *  - Số chỗ, điện thoại: dòng "Seats: 850" và "Phone: 1-700-345-6789" trong Description
- *    (chấp nhận cả "Số chỗ:", "Điện thoại:"). Dòng nào không có thì không hiện.
+ * Events are "Site events" in the Moodle calendar: administrators add/edit them in
+ * Calendar > New event > Type of event: Site. From each event we take:
+ *  - Title: Event name.
+ *  - Time: Date + Duration (start - end).
+ *  - Venue: Location.
+ *  - Image: first image inserted in the Description (otherwise the element's default image).
+ *  - Seats, phone: lines "Seats: 850" and "Phone: 1-700-345-6789" in the Description
+ *    (Vietnamese labels are accepted too). Missing lines are not shown.
  *
  * @package   theme_unilearn
  * @license   http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
  */
 class events {
 
-    /** @var string Thành phần chứa chuỗi ngôn ngữ. */
+    /** @var string Component holding the language strings. */
     const COMPONENT = 'theme_unilearn';
 
-    /** @var string Tham số trang trên URL (tránh trùng "page" của Moodle). */
+    /** @var string Page parameter in the URL (avoids clashing with Moodle's "page"). */
     const PAGE_PARAM = 'evpage';
 
-    /** @var string[] Nhãn dòng số chỗ trong mô tả (không phân biệt hoa thường). */
+    /** @var string[] Labels of the seats line in the description (case-insensitive, English and Vietnamese). */
     const SEATS_LABELS = ['seats', 'số chỗ', 'so cho'];
 
-    /** @var string[] Nhãn dòng điện thoại trong mô tả. */
+    /** @var string[] Labels of the phone line in the description (English and Vietnamese). */
     const PHONE_LABELS = ['phone', 'tel', 'điện thoại', 'dien thoai', 'sđt', 'sdt'];
 
     /**
-     * Điều kiện SQL chọn sự kiện hiển thị công khai.
+     * SQL condition selecting publicly visible events.
      *
-     * @param string $show 'upcoming' (đang và sắp diễn ra) hoặc 'all'
+     * @param string $show 'upcoming' (ongoing and upcoming) or 'all'
      * @return array [where, params]
      */
     protected static function where(string $show): array {
         $where = "eventtype = :etype AND visible = 1";
         $params = ['etype' => 'site'];
         if ($show !== 'all') {
-            // Còn hiện cho tới khi sự kiện kết thúc.
+            // Still shown until the event ends.
             $where .= " AND (timestart + timeduration) >= :now";
             $params['now'] = time();
         }
@@ -68,7 +68,7 @@ class events {
     }
 
     /**
-     * Ngữ cảnh cho template theme_unilearn/events_grid.
+     * Context for the theme_unilearn/events_grid template.
      *
      * @param array $options limit, show, buttontext, defaultimage, pagination
      * @return array
@@ -107,7 +107,7 @@ class events {
     }
 
     /**
-     * Một thẻ sự kiện.
+     * One event card.
      *
      * @param \stdClass $event
      * @param string $buttontext
@@ -140,7 +140,7 @@ class events {
     }
 
     /**
-     * Liên kết "Read more": trang chi tiết sự kiện của theme.
+     * "Read more" link: the theme's event detail page.
      *
      * @param \stdClass $event
      * @return moodle_url
@@ -150,7 +150,7 @@ class events {
     }
 
     /**
-     * Lấy một sự kiện site đang hiển thị.
+     * Get one visible site event.
      *
      * @param int $id
      * @return \stdClass|null
@@ -163,10 +163,10 @@ class events {
     }
 
     /**
-     * Ngữ cảnh cho template theme_unilearn/event_detail (trang /theme/unilearn/event.php?id=…).
+     * Context for the theme_unilearn/event_detail template (page /theme/unilearn/event.php?id=…).
      *
      * @param \stdClass $event
-     * @param array $options buttontext, defaultimage, related (số sự kiện khác)
+     * @param array $options buttontext, defaultimage, related (number of other events)
      * @return array
      */
     public static function detail_context(\stdClass $event, array $options = []): array {
@@ -176,7 +176,7 @@ class events {
         $defaultimage = (string) ($options['defaultimage'] ?? '');
         $card = self::item($event, $buttontext, $defaultimage);
 
-        // Mô tả: bỏ ảnh đầu tiên (đã hiện ở trên) và 2 dòng Seats/Phone (đã có trong ô thông tin).
+        // Description: drop the first image (already shown above) and the Seats/Phone lines (already in the info box).
         $description = file_rewrite_pluginfile_urls($event->description, 'pluginfile.php', $context->id,
             'calendar', 'event_description', $event->id);
         $description = self::strip_detail_extras($description);
@@ -188,7 +188,7 @@ class events {
         $card['end'] = (int) $event->timeduration > 0
             ? userdate($end, get_string('events_strftimedatetime', self::COMPONENT)) : '';
         $card['status'] = self::status((int) $event->timestart, $end);
-        // Lịch Moodle cần đăng nhập: chỉ hiện nút cho người đã đăng nhập (không phải khách).
+        // The Moodle calendar requires login: only show the button to logged-in users (not guests).
         $card['showcalendar'] = isloggedin() && !isguestuser();
         $card['calendarurl'] = (new moodle_url('/calendar/view.php', ['view' => 'day', 'time' => $event->timestart],
             'event_' . $event->id))->out(false);
@@ -207,7 +207,7 @@ class events {
         $card['seatsnumber'] = self::parse_meta(file_rewrite_pluginfile_urls($event->description, 'pluginfile.php',
             $context->id, 'calendar', 'event_description', $event->id))['seats'];
 
-        // Sự kiện khác: các sự kiện sắp diễn ra gần nhất, trừ sự kiện đang xem.
+        // Other events: the nearest upcoming events, excluding the current one.
         $limit = max(0, min(6, (int) ($options['related'] ?? 3)));
         $related = [];
         if ($limit) {
@@ -225,7 +225,7 @@ class events {
         $card['editurl'] = (new moodle_url('/calendar/view.php', ['view' => 'day', 'time' => $event->timestart]))->out(false);
         $card['edittext'] = get_string('events_detail_edit', self::COMPONENT);
 
-        // ED3: dòng thông tin dưới tiêu đề.
+        // ED3: info line below the title.
         $author = !empty($event->userid) ? \core_user::get_user($event->userid) : null;
         $words = count(preg_split('/\s+/u', trim(html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
             -1, PREG_SPLIT_NO_EMPTY));
@@ -241,7 +241,7 @@ class events {
                     get_string('events_strftimedate', self::COMPONENT))],
         ];
 
-        // ED6: chia sẻ (Facebook, X thật; YouTube, TikTok là trang mạng xã hội của UniLearn).
+        // ED6: share (real Facebook and X links; YouTube and TikTok are UniLearn's social pages).
         $pageurl = self::url($event)->out(false);
         $card['share'] = [
             ['icon' => 'fa-brands fa-facebook-f', 'label' => 'Facebook',
@@ -259,7 +259,7 @@ class events {
         }
         unset($item);
 
-        // ED7: bản đồ, đếm ngược, nút Join.
+        // ED7: map, countdown, Join button.
         $location = $card['location'];
         $card['hasmap'] = $location !== '';
         $card['mapembed'] = 'https://maps.google.com/maps?q=' . rawurlencode($location) . '&z=15&hl='
@@ -279,7 +279,7 @@ class events {
     }
 
     /**
-     * Ngữ cảnh cho cột phải (phần tử unilearn_event_sidebar).
+     * Context for the right column (unilearn_event_sidebar element).
      *
      * @param \stdClass $event
      * @return array
@@ -289,7 +289,7 @@ class events {
     }
 
     /**
-     * Ngữ cảnh cho mục "Other events" (phần tử unilearn_event_related).
+     * Context for the "Other events" section (unilearn_event_related element).
      *
      * @param \stdClass $event
      * @param array $options related, buttontext, defaultimage
@@ -306,7 +306,7 @@ class events {
     }
 
     /**
-     * Trạng thái: sắp diễn ra / đang diễn ra / đã kết thúc.
+     * Status: upcoming / ongoing / finished.
      *
      * @param int $start
      * @param int $end
@@ -319,7 +319,7 @@ class events {
     }
 
     /**
-     * Bỏ ảnh đầu tiên và các dòng Seats/Phone khỏi mô tả.
+     * Remove the first image and the Seats/Phone lines from the description.
      *
      * @param string $html
      * @return string
@@ -329,13 +329,13 @@ class events {
         $labels = array_map(fn($l) => preg_quote($l, '~'), array_merge(self::SEATS_LABELS, self::PHONE_LABELS));
         $pattern = '~(^|<br\s*/?>|<p[^>]*>|\n)\s*(?:' . implode('|', $labels) . ')\s*[:：][^<\n]*~iu';
         $html = preg_replace($pattern, '$1', $html);
-        // Bỏ đoạn rỗng còn lại.
+        // Drop the remaining empty paragraphs.
         $html = preg_replace('~<p[^>]*>(\s|&nbsp;|<br\s*/?>)*</p>~i', '', $html);
         return trim($html);
     }
 
     /**
-     * "Tuesday, 18 July 2028 16:58 - Thursday, 21 December 2028 16:58"; cùng ngày thì chỉ ghi giờ kết thúc.
+     * "Tuesday, 18 July 2028 16:58 - Thursday, 21 December 2028 16:58"; on the same day only the end time is shown.
      *
      * @param int $start
      * @param int $duration
@@ -354,7 +354,7 @@ class events {
     }
 
     /**
-     * Đọc số chỗ và điện thoại từ mô tả.
+     * Read seats and phone from the description.
      *
      * @param string $html
      * @return array ['seats' => string, 'phone' => string]
@@ -378,7 +378,7 @@ class events {
     }
 
     /**
-     * URL ảnh đầu tiên trong mô tả.
+     * URL of the first image in the description.
      *
      * @param string $html
      * @return string
@@ -391,7 +391,7 @@ class events {
     }
 
     /**
-     * Thanh phân trang (dùng chung kiểu với trang Blog).
+     * Pagination bar (same style as the Blog page).
      *
      * @param int $total
      * @param int $page

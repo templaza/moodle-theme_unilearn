@@ -197,7 +197,7 @@ $string['events_detail_back'] = 'All events';
 $string['events_detail_related'] = 'Other Events';
 $string['events_detail_edit'] = 'Edit this event in the calendar';
 
-// Trang chi tiết sự kiện (ED2–ED8).
+// Event detail page (ED2–ED8).
 $string['events_breadcrumb_pages'] = 'Pages';
 $string['events_meta_author'] = 'Written by:';
 $string['events_meta_admin'] = 'Admin';
@@ -217,7 +217,7 @@ $string['events_detail_days'] = 'Days';
 $string['events_detail_hours'] = 'Hours';
 $string['events_detail_minutes'] = 'Minutes';
 $string['events_detail_seconds'] = 'Seconds';
-// Liên kết mạng xã hội của UniLearn trên nút Share (để # chờ điền).
+// UniLearn social links on the Share button (# until filled in).
 $string['events_social_youtube'] = '#';
 $string['events_social_tiktok'] = '#';
 $string['events_detail_related_label'] = 'Events';
@@ -264,7 +264,7 @@ $string['partner_link_5'] = 'Logo 5 link (optional)';
 $string['partner_logo_6'] = 'Logo 6';
 $string['partner_link_6'] = 'Logo 6 link (optional)';
 
-// Trang chủ — khoá học nổi bật (phần tử Moon unilearn_featured_courses). Giá và số học viên là demo.
+// Homepage — featured courses (Moon element unilearn_featured_courses). Prices and learner counts are demo data.
 $string['featured_options'] = 'Featured courses';
 $string['featured_demo_price'] = 'Price shown on every card (demo)';
 $string['featured_demo_learners'] = 'Learners shown on every card (demo)';

@@ -24,14 +24,14 @@ defined('MOODLE_INTERNAL') || die;
 use local_moon\library\helper\moon_element;
 
 /**
- * Phần tử Moon: lưới sự kiện (Sự kiện site trong Lịch Moodle), dùng cho trang Events.
+ * Moon element: events grid (Site events in the Moodle calendar), used on the Events page.
  */
 class moon_element_unilearn_events extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_events',
-            'title' => 'Events – Lưới sự kiện',
-            'description' => 'UniLearn: sự kiện site trong Lịch Moodle (ảnh, địa điểm, thời gian, số chỗ, điện thoại)',
+            'title' => 'Events – Events grid',
+            'description' => 'UniLearn: site events from the Moodle calendar (image, venue, time, seats, phone)',
             'icon' => 'fa-solid fa-calendar-days',
             'category' => 'unilearn',
             'element_type' => 'widget',
