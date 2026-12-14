@@ -230,7 +230,7 @@ $string['events_social_tiktok'] = '#';
 $string['events_detail_related_label'] = 'Events';
 $string['events_detail_viewall'] = 'View All Events';
 
-// Trang Contact (/local/moon/page.php?id=contact) – CT2–CT8.
+// Contact page (/local/moon/page.php?id=contact) – CT2–CT8.
 $string['contact_page_title'] = 'Contact';
 $string['contact_options'] = 'Contact information';
 $string['contact_label'] = 'Contact';
