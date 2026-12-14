@@ -3810,11 +3810,8 @@ html[data-bs-theme="dark"] body:is(.pagelayout-about, .pagelayout-frontpage) #{$
 //     22px/700 title, 4 info lines of 15px with purple icons, rounded dark purple "READ MORE" button.
 // =====================================================================
 
-// EV1: content block up to 1400px wide as in the design; 3 / 2 / 1 column grid.
-.ul-events {
-    max-width: 1400px;
-    margin-inline: auto;
-}
+// EV1 + BG3: 3 / 2 / 1 column grid in the standard container (the Events section uses "container" in events.json),
+// so it lines up with the header, the footer and the event detail page.
 .ul-events-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
