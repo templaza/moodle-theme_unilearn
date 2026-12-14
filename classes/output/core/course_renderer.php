@@ -33,219 +33,72 @@ use core_course_list_element;
 
 class course_renderer extends \core_course_renderer {
 
+    /**
+     * KC1: a course in the course list (Courses page, both the grouped and the single category view) is drawn
+     * with the shared course card (theme_unilearn/course_card), like the homepage "Featured courses".
+     *
+     * @param coursecat_helper $chelper Display options.
+     * @param stdClass|core_course_list_element $course The course.
+     * @param string $additionalclasses Extra classes for the wrapper.
+     * @return string
+     */
     protected function coursecat_coursebox(coursecat_helper $chelper, $course, $additionalclasses = '') {
-        global $CFG, $DB;
-        $catlayoutclass = 'grid col-xl-4 col-md-6 ';
-        $content = '';
-        $coursecat = '';
-
-        if (!isset($this->strings->summary)) {
-            $this->strings->summary = get_string('summary');
-        }
         if ($chelper->get_show_courses() <= self::COURSECAT_SHOW_COURSES_COUNT) {
             return '';
         }
-        $catid = $course->category;
-        if (!empty($catid)) {
-            $category = $DB->get_record('course_categories', ['id' => $catid]);
-            $coursecat = $category->name;
-        }
+        $card = \theme_unilearn\local\course_card::export($course);
+        $classes = trim('coursebox ul-coursebox col-xl-4 col-md-6 clearfix ' . $additionalclasses);
 
-
-        $classes = trim('coursebox '.$catlayoutclass.' clearfix '.$additionalclasses);
-        $nametag = 'h3';
-
-        // .coursebox
-        $content .= html_writer::start_tag('div', array(
-            'class' => $classes,
+        return html_writer::div($this->render_from_template('theme_unilearn/course_card', $card), $classes, [
             'data-courseid' => $course->id,
             'data-type' => self::COURSECAT_TYPE_COURSE,
-        ));
-
-        $content .= html_writer::start_tag('div', array('class' => 'info'));
-
-        // course name
-        $coursename = $chelper->get_course_formatted_name($course);
-        $coursenamelink = html_writer::link(new moodle_url('/course/view.php', array('id' => $course->id)),
-            $coursename, array('class' => $course->visible ? '' : 'dimmed'));
-        $content .= html_writer::tag($nametag, $coursenamelink, array('class' => 'coursename'));
-        // If we display course in collapsed form but the course has summary or course contacts, display the link to the info page.
-        $content .= html_writer::start_tag('div', array('class' => 'moreinfo'));
-
-        $content .= html_writer::end_tag('div'); // .moreinfo
-
-        // print enrolmenticons
-        if ($icons = enrol_get_course_info_icons($course)) {
-            $content .= html_writer::start_tag('div', array('class' => 'enrolmenticons'));
-            foreach ($icons as $pix_icon) {
-                $content .= $this->render($pix_icon);
-            }
-            $content .= html_writer::end_tag('div'); // .enrolmenticons
-        }
-
-        $content .= html_writer::end_tag('div'); // .info
-
-        $content .= html_writer::start_tag('div', array('class' => 'content'));
-        $content .= $this->theme_unilearn_coursecat_coursebox_content($chelper, $course, $coursecat);
-        $content .= html_writer::end_tag('div'); // .content
-
-        $content .= html_writer::end_tag('div'); // .coursebox
-        return $content;
+        ]);
     }
-    protected function theme_unilearn_coursecat_coursebox_content($chelper, $course, $coursecat) {
-        global $CFG, $PAGE;
 
-
-        if ($course instanceof stdClass) {
-            $course = new core_course_list_element($course);
+    /**
+     * KC6: category bars of the course list show how many courses they hold, e.g. "UX/UI Design 3".
+     *
+     * @param coursecat_helper $chelper Display options.
+     * @param core_course_category $coursecat The category.
+     * @param int $depth Depth of the category in the tree.
+     * @return string
+     */
+    protected function coursecat_category(coursecat_helper $chelper, $coursecat, $depth) {
+        $content = parent::coursecat_category($chelper, $coursecat, $depth);
+        $count = $coursecat->get_courses_count();
+        if (!$count || strpos($content, 'class="numberofcourse"') !== false) {
+            return $content;
         }
+        $badge = html_writer::span($count, 'ul-catcount', [
+            'title' => get_string('numberofcourses'),
+            'aria-label' => get_string('numberofcourses') . ': ' . $count,
+        ]);
+        // Insert the badge at the end of the category name heading (the first h3/h4 of the block).
+        return preg_replace('~(<h[34] class="categoryname[^"]*">.*?)(</h[34]>)~s', '$1' . $badge . '$2', $content, 1);
+    }
 
-        $coursenameclasses = 'coursename';
-        $cp = theme_unilearn_get_courseprice($course->id);
-        $cp_badge = '';
-        if ($cp->hascourseprice) {
-            $cp_badge = '<span class="cp badge-price ">'.$cp->courseprice->currency.' '.number_format($cp->courseprice->cost, 2, '.', '').'</span>';
-            $coursenameclasses .= ' text-left';
-        }else{
-            $cp_badge = '<span class="cp badge-price">'.get_string('course-free', 'theme_unilearn').'</span>';
-        }
-
-        $coursecatdiv = '<div class="text-muted coursecat"><span class="sr-only">';
-        $coursecatdiv .= get_string('coursecategory');
-        $coursecatdiv .= '</span><span class="categoryname text-truncate">'.$coursecat.'</span></div>';
-
-        $content = '';
-
-        // display course overview files
-        $contentimage = '';
-        $coursefiles = $course->get_course_overviewfiles();
-        foreach ($coursefiles as $file) {
-            if ($isimage = $file->is_valid_image()) {
-
-                $imgurl = moodle_url::make_pluginfile_url(
-                    $file->get_contextid(),
-                    $file->get_component(),
-                    $file->get_filearea(),
-                    null,                         // itemid (usually null for overviewfiles)
-                    $file->get_filepath(),
-                    $file->get_filename(),
-                    !$isimage                     // forcedownload
-                );
-
-                break;
+    /**
+     * KC6: the category bars of the Courses page open with their course cards already shown (core only
+     * loads them on click), so visitors see the courses straight away and can still collapse a group.
+     * Deeper sub-categories keep loading on demand.
+     *
+     * @param coursecat_helper $chelper Display options.
+     * @param core_course_category $coursecat Top category of the tree.
+     * @return string
+     */
+    protected function coursecat_tree(coursecat_helper $chelper, $coursecat) {
+        if ($chelper->get_subcat_depth() == 1) {
+            $chelper->set_subcat_depth(2);
+            // Core hides the courses of a category list that has no courses of its own ("nodisplay");
+            // show them inside each category, with "View all courses" when a category has more than one page.
+            $options = $chelper->get_courses_display_options();
+            if (!empty($options['nodisplay'])) {
+                unset($options['nodisplay'], $options['viewmoretext']);
+                $options['viewmoreurl'] = new moodle_url('/course/index.php');
+                $chelper->set_courses_display_options($options);
             }
         }
-        if (empty($imgurl)) {
-            global $OUTPUT;
-            $imgurl = $OUTPUT->get_generated_image_for_id($course->id);
-        }
-        $contentimage .='<div class="image uk-position-relative course'.$course->id.'">';
-        $contentimage .= '<a class="image_course_url" href="'.new moodle_url('/course/view.php', array('id' => $course->id)).'">';
-        $contentimage .= '<img class="courseimage_img" src="'.$imgurl.'" />';
-        $contentimage .= '</a>';
-        $contentimage .= '</div>';
-
-        $content .= $contentimage;
-
-        // display course summary
-
-        $content .= html_writer::start_tag('div', array('class' => $course->visible ? 'summary' : 'summary dimmed'));
-
-        $coursename = $chelper->get_course_formatted_name($course);
-        $coursenamelink = html_writer::link(new moodle_url('/course/view.php', array('id' => $course->id)),
-            $coursename, array('class' => $course->visible ? '' : 'dimmed'));
-        $content .= $coursecatdiv;
-        $content .= html_writer::tag('h3', $coursenamelink, array('class' => $coursenameclasses));
-
-
-        $summary = $course->summary;
-        $rep = array("</p>", "<br>", "</div>");
-        $summary = str_replace($rep, " ", $summary);
-        $summary = format_string($summary);
-        if (strlen($summary) > 200) {
-            $summary = substr($summary, 0, 200);
-            $summary .= '...';
-        }
-        $studentcount = theme_unilearn_count_students($course->id);
-        $sectioncount = theme_unilearn_course_sections($course->id);
-        $content .= '<div class="course-middle">';
-        $content .= '<div class="course-learners course-middle-left"><i class="fa-solid fa-users"></i>'.$studentcount .' '. get_string('course-learners', 'theme_unilearn').'</div>';
-        $content .= '<div class="course-lectures"><i class="fa-solid fa-file-lines"></i>'.$sectioncount .' '. get_string('course-lectures', 'theme_unilearn').'</div>';
-        $content .= '</div>';
-
-        $content .= html_writer::end_tag('div'); // .summary
-
-        if ($course->has_course_contacts() || $cp->hascourseprice) {
-            $content .= '<div class="course-info-bottom">';
-                $content .= '<div class="teachers">';
-                $current_role = '';
-                $i = 0;
-                $list_course_contacts = $course->get_course_contacts();
-
-                foreach ($list_course_contacts as $userid => $coursecontact) {
-                    $user = \core_user::get_user($userid);
-                    $userpicture = new \user_picture($user);
-                    $userpicture->size = 100;
-                    $avatar_url = $userpicture->get_url($PAGE)->out();
-                    $avatar='';
-                    if ($i == 0) {
-                        $current_role = $coursecontact['rolename'];
-                        $content .= '<span class="role_type">'.$current_role.': </span>';
-                        $name = html_writer::link(new moodle_url('/user/view.php', array('id' => $userid, 'course' => SITEID)), $coursecontact['username']);
-                        if($avatar_url){
-                            $avatar = html_writer::tag('img', '', array(
-                                'src' => $avatar_url,
-                                'alt' => $coursecontact['username'],
-                                'class' => 'teacher-avatar rounded-full'
-                            ));
-                        }
-                        $content .= $avatar.$name;
-                    }
-                    if (($i > 0) AND ($coursecontact['rolename'] == $current_role)) {
-                        $content .= ', ';
-                        $name = html_writer::link(new moodle_url('/user/view.php', array('id' => $userid, 'course' => SITEID)), $coursecontact['username']);
-                        if($avatar_url){
-                            $avatar = html_writer::tag('img', '', array(
-                                'src' => $avatar_url,
-                                'alt' => $coursecontact['username'],
-                                'class' => 'teacher-avatar rounded-full'
-                            ));
-                        }
-                        $content .= $avatar.$name;
-                    }
-                    else if ($i > 0) {
-                        $content .= '</div>';
-                        $content .= '<div class="teachers">';
-                        $current_role = $coursecontact['rolename'];
-                        $content .= '<span class="role_type">'.$current_role.': </span>';
-                        $name = html_writer::link(new moodle_url('/user/view.php', array('id' => $userid, 'course' => SITEID)), $coursecontact['username']);
-                        if($avatar_url){
-                            $avatar = html_writer::tag('img', '', array(
-                                'src' => $avatar_url,
-                                'alt' => $coursecontact['username'],
-                                'class' => 'teacher-avatar rounded-full'
-                            ));
-                        }
-                        $content .= $avatar.$name;
-                    }
-                    $i++;
-                }
-                $content .= '</div>'; // .teachers
-                $content .= $cp_badge;
-
-            $content .= '</div>';
-        }
-
-
-        // Display custom fields.
-        if ($course->has_custom_fields()) {
-                $content .= '<div class="custom_fields">';
-                $handler = \core_course\customfield\course_handler::create();
-                $customfields = $handler->display_custom_fields_data($course->get_custom_fields());
-                $content .= \html_writer::tag('div', $customfields, ['class' => 'customfields-container']);
-                $content .= '</div>';
-        }
-        return $content;
+        return parent::coursecat_tree($chelper, $coursecat);
     }
 
     protected function theme_unilearn_get_courses() {

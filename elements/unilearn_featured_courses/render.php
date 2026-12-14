@@ -21,16 +21,14 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-use local_moon\library\blocks\course_handler;
+use theme_unilearn\local\course_card;
 
-global $OUTPUT, $DB;
+global $OUTPUT;
 
 $params = $this->params;
 $category = $params->get('course_category', '');
 $categories = is_array($category) ? $category : (json_decode((string) $category, true) ?: []);
 $limit = max(1, (int) $params->get('course_limit', 6));
-$price = trim((string) $params->get('demo_price', '$15.00'));
-$learners = trim((string) $params->get('demo_learners', '2.5k+'));
 
 $courses = [];
 foreach ($categories as $cat) {
@@ -45,38 +43,10 @@ if (!$courses) {
     return;
 }
 
-$handler = new course_handler();
+// KC1-KC4: same card and the same figures as the Courses page.
 $cards = [];
 foreach ($courses as $course) {
-    $details = $handler->moon_get_course_details($course->id);
-    // Real lesson count: visible activities of the course (labels / subsections not counted).
-    $lessons = (int) $DB->count_records_sql(
-        "SELECT COUNT(cm.id)
-           FROM {course_modules} cm
-           JOIN {modules} m ON m.id = cm.module
-          WHERE cm.course = :courseid AND cm.visible = 1 AND cm.deletioninprogress = 0
-                AND m.name NOT IN ('label', 'subsection')",
-        ['courseid' => $course->id]
-    );
-    $teacher = '';
-    if (!empty($details->teachers)) {
-        $first = reset($details->teachers);
-        $teacher = $first->name ?? '';
-    }
-    $cards[] = [
-        'url' => (string) $details->url,
-        // format_string() returns escaped HTML, so the template prints it with {{{name}}}.
-        'name' => format_string($details->fullName),
-        'image' => $details->moonRender->coverImage ?? '',
-        'teacher' => $teacher,
-        'lessons' => get_string($lessons === 1 ? 'featured_lesson' : 'featured_lessons', 'theme_unilearn', $lessons),
-        'learners' => get_string('featured_learners', 'theme_unilearn', $learners),
-        'price' => $price,
-    ];
+    $cards[] = course_card::export($course);
 }
 
-echo $OUTPUT->render_from_template('theme_unilearn/featured_courses', [
-    'cards' => $cards,
-    'enroll' => get_string('featured_enroll', 'theme_unilearn'),
-    'by' => get_string('featured_by', 'theme_unilearn'),
-]);
+echo $OUTPUT->render_from_template('theme_unilearn/featured_courses', ['cards' => $cards]);

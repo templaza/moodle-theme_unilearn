@@ -26,14 +26,14 @@ use local_moon\library\blocks\course_handler;
 
 /**
  * Moon element: featured courses grid (homepage) following the UniLearn design —
- * image, course name, "by instructor", real lesson count, demo learner count + price, Enroll now button.
+ * the shared course card (theme_unilearn/course_card) with real price and lesson count.
  */
 class moon_element_unilearn_featured_courses extends moon_element {
     public function __construct() {
         parent::__construct([
             'name' => 'unilearn_featured_courses',
             'title' => 'Home – Featured courses',
-            'description' => 'UniLearn: course card grid following the design (prices and learner counts are demo data)',
+            'description' => 'UniLearn: course card grid following the design',
             'icon' => 'fa-solid fa-book-open',
             'category' => 'unilearn',
             'element_type' => 'widget',
@@ -60,18 +60,6 @@ class moon_element_unilearn_featured_courses extends moon_element {
             'type'    => 'text',
             'default' => '6',
             'label'   => 'course_limit',
-        ]);
-        $this->add_field('demo_price', [
-            'group'   => 'featured_options',
-            'type'    => 'text',
-            'default' => '$15.00',
-            'label'   => 'featured_demo_price',
-        ]);
-        $this->add_field('demo_learners', [
-            'group'   => 'featured_options',
-            'type'    => 'text',
-            'default' => '2.5k+',
-            'label'   => 'featured_demo_learners',
         ]);
     }
 }

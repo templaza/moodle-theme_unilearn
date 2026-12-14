@@ -1015,12 +1015,13 @@ function theme_unilearn_pluginfile($course, $cm, $context, $filearea, $args, $fo
 }
 
 function theme_unilearn_is_course_index() {
-    $currentUrl = $_SERVER['REQUEST_URI'];
-    if (strpos($currentUrl, "/course/index.php") !== false) {
-        return TRUE;
-    } else {
-        return FALSE;
-    }
+    global $SCRIPT;
+
+    // KC6: /course/ and /course/index.php without a category both show the grouped category list
+    // (collapsible bars). The flat, paginated card list is used once a category is chosen.
+    // Before, only URLs containing "/course/index.php" got the flat list, so the menu link "/course/"
+    // and "/course/index.php" showed two different pages.
+    return $SCRIPT === '/course/index.php' && optional_param('categoryid', 0, PARAM_INT) > 0;
 }
 
 function theme_unilearn_get_setting($setting, $format = false) {

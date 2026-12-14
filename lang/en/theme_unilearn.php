@@ -272,14 +272,15 @@ $string['partner_link_5'] = 'Logo 5 link (optional)';
 $string['partner_logo_6'] = 'Logo 6';
 $string['partner_link_6'] = 'Logo 6 link (optional)';
 
-// Homepage — featured courses (Moon element unilearn_featured_courses). Prices and learner counts are demo data.
+// Course cards (homepage Featured courses + Courses page, template theme_unilearn/course_card).
 $string['featured_options'] = 'Featured courses';
-$string['featured_demo_price'] = 'Price shown on every card (demo)';
-$string['featured_demo_learners'] = 'Learners shown on every card (demo)';
 $string['featured_lesson'] = '{$a} Lesson';
 $string['featured_lessons'] = '{$a} Lessons';
+$string['featured_learner'] = '{$a} Learner';
 $string['featured_learners'] = '{$a} Learners';
 $string['featured_by'] = 'by';
 $string['featured_enroll'] = 'Enroll now';
+$string['course_card_continue'] = 'Continue';
+$string['course_card_view'] = 'View course';
 $string['home_signin'] = 'Sign in';
 $string['drawer_colormode'] = 'Dark mode';
