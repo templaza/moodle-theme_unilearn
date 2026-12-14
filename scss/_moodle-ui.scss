@@ -6060,9 +6060,11 @@ body.pagelayout-blogentry .moon-breadcrumb .breadcrumb {
         margin-top: 30px;
         padding: 30px 40px;
     }
-    // BF1: "Add a new entry" (users who may blog) right-aligned, 20px above the entry card.
+    // BF1 + BH1: "Add a new entry" (users who may blog) right-aligned with the entry card, 20px above it.
     > .addbloglink {
         margin: 0 0 20px;
+        padding-right: 0;
+        padding-left: 0;
     }
     // _blog.scss hides the comment area of the old entry markup; the comments card shows it again.
     .ul-blog-comments .mdl-left {
