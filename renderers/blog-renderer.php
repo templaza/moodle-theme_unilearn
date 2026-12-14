@@ -125,6 +125,29 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
 
         $date = trim(preg_replace('/\s+/', ' ', userdate($entry->created, '%B %e, %Y')));
 
+        // BF4: author next to the date, with an estimated reading time (about 200 words per minute).
+        $author = $entry->renderable->user;
+        $authorname = fullname($author, has_capability('moodle/site:viewfullnames', context_system::instance()));
+        if (method_exists('\\core\\user', 'can_view_profile')) {
+            $canviewprofile = \core\user::can_view_profile($author); // Moodle 5.3+.
+        } else {
+            require_once($CFG->dirroot . '/user/lib.php');
+            $canviewprofile = user_can_view_profile($author);
+        }
+        $authorurl = $canviewprofile ? (new moodle_url('/user/profile.php', ['id' => $author->id]))->out(false) : '';
+        $plain = trim(html_entity_decode(strip_tags((string) $entry->summary), ENT_QUOTES, 'UTF-8'));
+        $words = count(preg_split('/\s+/u', $plain, -1, PREG_SPLIT_NO_EMPTY));
+        $readtime = max(1, (int) ceil($words / 200));
+
+        // BF3: no comments card when there are no comments and the user may not add one.
+        $comments = '';
+        if (!empty($entry->renderable->comment)) {
+            $comment = $entry->renderable->comment;
+            if ($comment->count() > 0 || $comment->can_post()) {
+                $comments = $comment->output(true);
+            }
+        }
+
         return [
             'id' => $entry->id,
             'state' => $state,
@@ -133,6 +156,11 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
             'date' => $date,
             'datetime' => date('c', $entry->created),
             'calendaricon' => $this->output->pix_icon('i/calendar', ''),
+            'readtime' => get_string('blog_readtime', 'theme_unilearn', $readtime),
+            'authorname' => $authorname,
+            'authorurl' => $authorurl,
+            'authorpicture' => $this->output->user_picture($author, ['size' => 56, 'link' => false, 'alttext' => false,
+                'class' => 'ul-blog-entry__avatar']),
             'audience' => $audience,
             'externalblogtext' => $entry->renderable->externalblogtext ?? '',
             'content' => $content,
@@ -147,13 +175,14 @@ class theme_unilearn_core_blog_renderer  extends core_blog_renderer  {
             'share' => $share,
             'actions' => $actions,
             'hasactions' => !empty($actions),
-            'comments' => !empty($entry->renderable->comment) ? $entry->renderable->comment->output(true) : '',
+            'comments' => $comments,
             'strings' => [
                 'tags' => get_string('blog_tags', 'theme_unilearn'),
                 'share' => get_string('blog_share', 'theme_unilearn'),
                 'linktooriginal' => get_string('linktooriginalentry', 'blog'),
                 'attachments' => get_string('files'),
                 'comments' => get_string('comments'),
+                'by' => get_string('blog_by', 'theme_unilearn'),
             ],
         ];
     }

@@ -17,18 +17,19 @@
 {{!
     @template theme_unilearn/blog_entry
 
-    Blog entry page (BE3–BE8): picture, date, title, content, tags + share, then the comments in their own card.
+    Blog entry page (BE3–BE8, BF4): picture, date + reading time + author, title, content, tags + share, then the comments in their own card.
 
     Example context (json):
     {
         "id": 1, "state": "public", "title": "The Future of Online Learning", "imageurl": "",
         "date": "October 7, 2026", "datetime": "2026-10-07T09:00:00+07:00", "calendaricon": "", "audience": "",
+        "readtime": "3 min read", "authorname": "Jenny Vu", "authorurl": "#", "authorpicture": "",
         "externalblogtext": "", "content": "<p>Text</p>", "externallink": "", "files": [], "hasfiles": false,
         "associations": "", "unassociated": "", "tags": [{"name": "School", "url": "#"}], "hastags": true,
         "share": [{"icon": "fa-brands fa-facebook-f", "label": "Facebook", "url": "#", "external": false}],
         "actions": [], "hasactions": false, "comments": "",
         "strings": {"tags": "Tag:", "share": "Share:", "linktooriginal": "Original blog entry",
-            "attachments": "Attachment", "comments": "Comments"}
+            "attachments": "Files", "comments": "Comments", "by": "by"}
     }
 }}
 <article class="ul-blog-entry ul-blog-entry--{{state}}" id="b{{id}}">
@@ -47,6 +48,11 @@
     <div class="ul-blog-entry__body">
         <div class="ul-blog-entry__meta">
             <span class="blog-card-date">{{{calendaricon}}}<time datetime="{{datetime}}">{{date}}</time></span>
+            <span class="blog-card-date ul-blog-entry__readtime"><i class="fa-regular fa-clock" aria-hidden="true"></i>{{readtime}}</span>
+            <span class="ul-blog-entry__author">
+                {{{authorpicture}}}
+                <span>{{strings.by}} {{#authorurl}}<a href="{{authorurl}}">{{authorname}}</a>{{/authorurl}}{{^authorurl}}{{authorname}}{{/authorurl}}</span>
+            </span>
             {{#audience}}<span class="ul-blog-entry__audience">{{audience}}</span>{{/audience}}
             {{^imageurl}}
             {{#hasactions}}

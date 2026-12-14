@@ -716,13 +716,15 @@ function theme_unilearn_blog_page_size(moodle_page $page) {
  * @param moodle_page $page
  */
 function theme_unilearn_blog_entry_page(moodle_page $page): void {
-    if ($page->pagetype !== 'blog-index' || !optional_param('entryid', 0, PARAM_INT)) {
+    $entryid = optional_param('entryid', 0, PARAM_INT);
+    if ($page->pagetype !== 'blog-index' || !$entryid) {
         return;
     }
     if (optional_param('action', '', PARAM_ALPHA) !== '') {
         return;
     }
     $page->set_pagelayout('blogentry');
+    theme_unilearn_blog_entry_share_tags($entryid);
 
     $siteblog = $page->navigation->find('siteblog', null);
     if ($siteblog) {
@@ -757,6 +759,44 @@ function theme_unilearn_blog_entry_page(moodle_page $page): void {
     });
 })();
 JS, true);
+}
+
+/**
+ * BF8. Open Graph / X card tags for the blog entry page, so a shared link shows the title, an excerpt and the picture.
+ *
+ * page_init runs before the page head is printed, so the tags are added to $CFG->additionalhtmlhead for this request
+ * only (nothing is saved). The page itself is only shown to users who may read the entry.
+ *
+ * @param int $entryid
+ */
+function theme_unilearn_blog_entry_share_tags(int $entryid): void {
+    global $CFG, $DB;
+    $entry = $DB->get_record('post', ['id' => $entryid, 'module' => 'blog'], 'id, subject, summary');
+    if (!$entry) {
+        return;
+    }
+    $context = context_system::instance();
+    $title = format_string($entry->subject, true, ['context' => $context]);
+    $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $entry->summary), ENT_QUOTES, 'UTF-8')));
+    $tags = [
+        'og:type' => 'article',
+        'og:title' => $title,
+        'og:description' => shorten_text($text, 200),
+        'og:url' => (new moodle_url('/blog/index.php', ['entryid' => $entry->id]))->out(false),
+        'og:site_name' => format_string(get_site()->fullname, true, ['context' => $context]),
+    ];
+    $image = theme_unilearn_get_blog_image_url((int) $entry->id);
+    if ($image) {
+        $tags['og:image'] = $image;
+    }
+    $html = '';
+    foreach ($tags as $property => $content) {
+        $html .= html_writer::empty_tag('meta', ['property' => $property, 'content' => $content]) . "\n";
+    }
+    $card = $image ? 'summary_large_image' : 'summary';
+    $html .= html_writer::empty_tag('meta', ['name' => 'twitter:card', 'content' => $card]) . "\n";
+    $html .= html_writer::empty_tag('meta', ['name' => 'description', 'content' => shorten_text($text, 160)]) . "\n";
+    $CFG->additionalhtmlhead = ($CFG->additionalhtmlhead ?? '') . $html;
 }
 
 /**

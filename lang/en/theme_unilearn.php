@@ -34,6 +34,8 @@ $string['blog_date'] = 'Posted on';
 $string['blog_author'] = 'By';
 $string['blog_share'] = 'Share:';
 $string['blog_tags'] = 'Tag:';
+$string['blog_by'] = 'by';
+$string['blog_readtime'] = '{$a} min read';
 $string['blog_options'] = 'Blog';
 $string['blog_related'] = 'Number of other posts below the entry (0 = none)';
 $string['blog_related_label'] = 'Blog';
