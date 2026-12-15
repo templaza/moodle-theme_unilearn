@@ -168,44 +168,14 @@ $string['events_page_title'] = 'Events';
 
 // Contact page (/local/moon/page.php?id=contact) – CT2–CT8.
 $string['contact_page_title'] = 'Contact';
-$string['contact_options'] = 'Contact information';
-$string['contact_label'] = 'Contact';
-$string['contact_title'] = 'How can we help you today?';
 $string['contact_desc'] = 'Our dedicated customer support team is just a message or call away.';
 $string['contact_email'] = 'info@unilearn.com';
 $string['contact_phone'] = '+1 (700) 345-6789';
 $string['contact_address'] = '207 Beverley Rd Brooklyn, New York 126 United States.';
-$string['contact_email_label'] = 'Email:';
-$string['contact_phone_label'] = 'Phone:';
-$string['contact_address_label'] = 'Address:';
-$string['contact_label_field'] = 'Small label (empty = "Contact")';
-$string['contact_title_field'] = 'Title (empty = default title)';
-$string['contact_desc_field'] = 'Description (empty = default text)';
 $string['contact_email_field'] = 'Email (empty = info@unilearn.com)';
 $string['contact_phone_field'] = 'Phone (empty = default phone)';
 $string['contact_address_field'] = 'Address (empty = default address)';
-$string['contact_map_title'] = 'Map';
 $string['contact_map_location'] = '207 Beverley Rd, Brooklyn, NY 11218, United States';
-$string['map_options_ul'] = 'Map';
 $string['map_location_field'] = 'Address shown on the map (empty = UniLearn address)';
-$string['map_zoom_field'] = 'Zoom (3–20)';
-$string['map_coords_field'] = 'Coordinates "latitude,longitude" for the map centre (optional; hides Google\'s address card and red pin)';
-$string['partners_options'] = 'Partners';
-$string['partners_title_field'] = 'Title (empty = "Our Trusted Partners")';
-$string['partners_title_field_default'] = 'Our Trusted Partners';
-$string['partners_logo_alt'] = 'Partner logo {$a}';
-$string['partner_logo_1'] = 'Logo 1';
-$string['partner_link_1'] = 'Logo 1 link (optional)';
-$string['partner_logo_2'] = 'Logo 2';
-$string['partner_link_2'] = 'Logo 2 link (optional)';
-$string['partner_logo_3'] = 'Logo 3';
-$string['partner_link_3'] = 'Logo 3 link (optional)';
-$string['partner_logo_4'] = 'Logo 4';
-$string['partner_link_4'] = 'Logo 4 link (optional)';
-$string['partner_logo_5'] = 'Logo 5';
-$string['partner_link_5'] = 'Logo 5 link (optional)';
-$string['partner_logo_6'] = 'Logo 6';
-$string['partner_link_6'] = 'Logo 6 link (optional)';
 
 // Homepage — featured courses element (cards: template local_moon/course_card).
-$string['featured_options'] = 'Featured courses';
