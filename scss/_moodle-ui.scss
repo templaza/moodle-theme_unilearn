@@ -823,8 +823,7 @@ body.pagelayout-frontpage #{$hp-faq} .moon-accordion {
 
 // HP8 + SI-a + CR2: guest "Log in" button in the header. One rule set for every width and both modes
 // (the long text "You are currently using guest access" is hidden).
-// - >= 992px: dark purple pill, 50px high; 576–991px: 38px high; < 576px: outline style with a person
-//   icon, 40px high touch target.
+// - >= 992px: dark purple pill, 50px high; < 992px: 38px high (16px side padding < 576px).
 // - Slight shrink on press. Touch screens keep the resting colour after a tap (no hover colour).
 // - CR2: the link has no class, so Moodle's link focus style (a:not([class]):focus: light purple band
 //   above, dark line below) showed after a click. Mouse focus keeps the resting look; keyboard focus
@@ -891,53 +890,9 @@ html[data-bs-theme="dark"] .usermenu .login a {
     }
 }
 @media (max-width: 575.98px) {
+    // HM6: same filled pill as on larger screens (previously an outline button with a person icon).
     .usermenu .login a {
-        gap: 6px;
-        height: 40px;
-        padding: 0 16px 0 12px;
-        border: 1.5px solid #5b2bd6;
-        background-color: transparent;
-        color: #5b2bd6 !important;
-
-        &::before {
-            content: "";
-            flex: 0 0 auto;
-            width: 16px;
-            height: 16px;
-            background-color: currentColor;
-            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1.5c0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V19c0-2.8-3.6-5-8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1.5c0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V19c0-2.8-3.6-5-8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
-        }
-
-        &:focus {
-            background-color: transparent;
-        }
-        &:hover,
-        &:focus-visible {
-            background-color: #5b2bd6;
-            color: #fff !important;
-        }
-    }
-    html[data-bs-theme="dark"] .usermenu .login a {
-        border-color: #c9b8ff;
-        background-color: transparent;
-        color: #fff !important;
-
-        &:hover,
-        &:focus-visible {
-            border-color: #5b2bd6;
-            background-color: #5b2bd6;
-        }
-    }
-    @media (hover: none) {
-        .usermenu .login a:hover {
-            background-color: transparent;
-            color: #5b2bd6 !important;
-        }
-        html[data-bs-theme="dark"] .usermenu .login a:hover {
-            border-color: #c9b8ff;
-            background-color: transparent;
-        }
+        padding: 0 16px;
     }
 }
 
@@ -1515,4 +1470,279 @@ body.pagelayout-frontpage #page-content .moon-section:not(.moon-header-section) 
 nav.moremenu > ul > li:has(> a.nav-link[href*="/my/courses.php"]),
 .drawer-primary .list-group > a.list-group-item[href*="/my/courses.php"] {
     display: none !important;
+}
+
+// =====================================================================
+// 43. HM1–HM11: homepage responsive review (side margins, section effects on small screens).
+// =====================================================================
+
+// HM5: below 1200px Bootstrap's fixed container widths (960 / 720 / 540px) left 128px (1199px) or 144px (991px)
+// at the sides. Moon sections now use the full width with even side padding: 30px (768–1199px), 24px
+// (576–767px), 20px (< 576px, previously 12px). Applies to every page (header, content and footer sections).
+@media (max-width: 1199.98px) {
+    .moon-section > .container {
+        max-width: none;
+        padding-right: 30px;
+        padding-left: 30px;
+    }
+}
+@media (max-width: 767.98px) {
+    .moon-section > .container {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+}
+@media (max-width: 575.98px) {
+    .moon-section > .container {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}
+
+// HM1: course categories. The staggered row (cards 2 and 4 lower) and the scroll parallax are kept for
+// >= 1200px only. Below, a 2 x 2 grid (1 column < 576px) of equal cards with even gaps; the cards still
+// fade in one after another.
+@media (max-width: 1199.98px) {
+    #{$hp-cats} {
+        // 40px below the intro text (the staggered cards' 52px top margin used to make this gap).
+        .moon-row:has(> .moon-column.col-lg-3) {
+            row-gap: 24px;
+            margin-top: 40px;
+        }
+        .moon-column.col-lg-3 {
+            flex: 0 0 50%;
+            width: 50%;
+            max-width: 50%;
+        }
+        .moon-grid.text-start {
+            margin-top: 0 !important;
+            transform: none !important;
+        }
+        .as-image-cover {
+            height: 300px !important;
+        }
+    }
+}
+@media (max-width: 767.98px) {
+    #{$hp-cats} .as-image-cover {
+        height: 260px !important;
+    }
+}
+@media (max-width: 575.98px) {
+    #{$hp-cats} {
+        .moon-row:has(> .moon-column.col-lg-3) {
+            row-gap: 16px;
+            margin-top: 32px;
+        }
+        .moon-column.col-lg-3 {
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+        }
+        .as-image-cover {
+            height: 220px !important;
+        }
+    }
+}
+
+// HM3: About section (homepage and About page). Below 992px the 3 photos were stacked full width (up to
+// 1032px high) and drifted with the scroll parallax until they touched. Now a 2-column collage without
+// parallax: the tall photo on the left, the two others stacked on the right, 420px high (300px < 576px).
+@media (max-width: 991.98px) {
+    #{$ul-home-about} {
+        .moon-column,
+        .moon-image {
+            transform: none !important;
+        }
+        #mc-6605f5eacd0c8049365525,
+        #mc-6605f6406d3eac83233783 {
+            flex: 0 0 50%;
+            width: 50%;
+            max-width: 50%;
+        }
+        #mc-6605f5eacd0c8049365525 {
+            padding-right: 8px;
+        }
+        #mc-6605f6406d3eac83233783 {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-left: 8px;
+        }
+        #i-6605f64c32ab9c69186968,
+        #i-6605f6a2d28c2496277886,
+        #i-6605f6c393782033359401 {
+            margin: 0 !important;
+
+            img {
+                width: 100%;
+                object-fit: cover;
+            }
+        }
+        #i-6605f64c32ab9c69186968 img {
+            height: 420px;
+        }
+        #i-6605f6a2d28c2496277886 img {
+            height: 240px;
+        }
+        #i-6605f6c393782033359401 img {
+            height: 164px;
+        }
+        #mc-6605f5eacd0c8065873626 {
+            margin-top: 40px;
+        }
+    }
+}
+@media (max-width: 575.98px) {
+    #{$ul-home-about} {
+        #mc-6605f5eacd0c8049365525 {
+            padding-right: 6px;
+        }
+        #mc-6605f6406d3eac83233783 {
+            gap: 12px;
+            padding-left: 6px;
+        }
+        #i-6605f64c32ab9c69186968 img {
+            height: 300px;
+        }
+        #i-6605f6a2d28c2496277886 img {
+            height: 172px;
+        }
+        #i-6605f6c393782033359401 img {
+            height: 116px;
+        }
+        #mc-6605f5eacd0c8065873626 {
+            margin-top: 32px;
+        }
+    }
+}
+
+// HM4: the student photo stands on the bottom of the purple card at every width >= 992px (between 992 and
+// 1199px it floated 114px above the bottom, because the card height follows the video on the right).
+@media (min-width: 992px) {
+    #mc-6601f09575c1a496182629 {
+        display: flex;
+        flex-direction: column;
+
+        > .moon-image:last-child {
+            margin-top: auto;
+        }
+    }
+}
+
+// HM7: below 992px the purple card is hidden, so the video no longer needs its 40px left spacing (it sat
+// 40px from the left edge and 12px from the right).
+@media (max-width: 991.98px) {
+    #{$hp-video} .moon-column.col-lg-8 {
+        padding-left: calc(var(--bs-gutter-x) * .5) !important;
+    }
+}
+
+// HM8: phones – the highlighted words stay on one line ("Start Learning?", "We've Got Answers!"), so the
+// curved stroke under "Start" / "We've" does not run into the next line of the title.
+@media (max-width: 575.98px) {
+    #as-6608971b5432a419105383 .moon-accent,
+    #{$hp-faq} .moon-accent {
+        white-space: nowrap;
+    }
+}
+
+// HM9: testimonials (homepage and About page) below 768px: one swipeable row instead of 6 stacked cards
+// (2491px). One card plus the edge of the next is visible; dots below show the position (JS:
+// theme_unilearn_testimonials_js).
+@media (max-width: 767.98px) {
+    #{$ul-home-testi} .moon-testimonials > .moon-grid.row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+        > .testimonial-item {
+            flex: 0 0 86%;
+            width: 86%;
+            max-width: 86%;
+            margin-top: 0;
+            scroll-snap-align: start;
+        }
+        // The cards beside the visible one are off screen, so the fade-in on scroll would keep them hidden.
+        .card {
+            height: 100%;
+            opacity: 1 !important;
+            transform: none !important;
+        }
+    }
+}
+.ul-testi-dots {
+    display: none;
+}
+@media (max-width: 767.98px) {
+    .ul-testi-dots {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+        margin-top: 20px;
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            background: none;
+
+            &::before {
+                content: "";
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background-color: rgba(255, 255, 255, .45);
+                transition: width .2s ease, background-color .2s ease;
+            }
+            &[aria-current="true"]::before {
+                width: 20px;
+                border-radius: 4px;
+                background-color: #fff;
+            }
+            &:focus-visible {
+                outline: 2px solid #fff;
+                outline-offset: 2px;
+                border-radius: 4px;
+            }
+        }
+    }
+}
+
+// HM10: footer – below 992px "Programs" and "Resources" sit side by side instead of one long column.
+@media (max-width: 991.98px) {
+    #mc-6618f2ed16f1985022113,
+    #mc-6618f2ed16f19828211126 {
+        flex: 0 0 50%;
+        width: 50%;
+        max-width: 50%;
+    }
+}
+
+// HM11: phones and small tablets – the same 56px above and below the homepage content sections (previously
+// 60/70, 70/70, 60/48, 0/34px). Sections that continue the previous one keep no top padding.
+@media (max-width: 767.98px) {
+    html body.pagelayout-frontpage {
+        #{$hp-partners},
+        #{$hp-cats},
+        #as-6608971b5432a419105383 {
+            padding-bottom: 56px !important;
+        }
+        #{$hp-featured},
+        #{$ul-home-about},
+        #{$hp-testi},
+        #{$hp-faq} {
+            padding-top: 56px !important;
+            padding-bottom: 56px !important;
+        }
+    }
 }
