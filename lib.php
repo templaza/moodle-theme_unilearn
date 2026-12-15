@@ -33,13 +33,15 @@ use local_moon\library\helper\media;
  * Page initialisation (Moodle calls theme_<name>_page_init for every page).
  *
  * MK3: the shared behaviour (Boost loader, admin layout for management pages, Edit mode switch in the
- * header, user menu email, primary menu fixes, "Sign in" label, light/dark switch in the mobile menu)
- * comes from the Moon Kit page features; the theme adds its own pages.
+ * header, user menu email, primary menu fixes, light/dark switch in the mobile menu) comes from the
+ * Moon Kit page features; the theme adds its own pages. CR1: guests keep Moodle's "Log in" label (the
+ * same words as the login page and "Log out"), so the "signin_label" feature is not used.
  *
  * @param moodle_page $page
  */
 function theme_unilearn_page_init(moodle_page $page) {
-    \local_moon\library\features::page_init($page, \local_moon\library\features::ALL);
+    $features = array_diff(\local_moon\library\features::ALL, [\local_moon\library\features::SIGNIN_LABEL]);
+    \local_moon\library\features::page_init($page, $features);
     theme_unilearn_about_page($page);
     theme_unilearn_events_page($page);
     theme_unilearn_contact_page($page);
