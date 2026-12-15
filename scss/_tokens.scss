@@ -1,0 +1,53 @@
+// UniLearn design tokens for the Moon Kit (local/moon/scss/kit/_tokens.scss).
+// Read before Bootstrap, Moon and the kit by \local_moon\library\helper\scss::get_main_scss().
+// Plain values only: Bootstrap variables are not defined yet at this point.
+
+// Light mode.
+$moon-brand: #5b2bd6;
+$moon-brand-hover: #6d41e6;
+$moon-brand-strong: #1d0061;
+$moon-brand-soft: #f3efff;
+$moon-accent: #c9b8ff;
+$moon-heading: #18171c;
+$moon-ink: #3c3350;
+$moon-muted: #77708a;
+$moon-surface: #fff;
+$moon-surface-alt: #f8f6fb;
+$moon-border: #ece8f4;
+$moon-border-strong: #ddd9e3;
+$moon-brand-text: #5422c5;
+$moon-surface-hover: #faf8ff;
+$moon-success: #15803d;
+$moon-radius: 12px;
+$moon-radius-sm: 8px;
+$moon-shadow: 0 16px 40px rgba(29, 0, 97, .12);
+
+// Dark mode ("Midnight purple", HQ1).
+$moon-dark-bg: #17141f;
+$moon-dark-alt: #1e1a29;
+$moon-dark-card: #262136;
+$moon-dark-footer: #110f17;
+$moon-dark-border: rgba(255, 255, 255, .08);
+$moon-dark-ink: rgba(255, 255, 255, .85);
+$moon-dark-muted: rgba(255, 255, 255, .6);
+$moon-dark-accent: #c9b8ff;
+$moon-dark-accent-strong: #e2d9ff;
+$moon-dark-accent-soft: #d9ccff;
+$moon-dark-accent-alt: #cbbcff;
+$moon-dark-indicator: #b69cff;
+$moon-dark-card-hover: #302a44;
+$moon-dark-success: #4ade80;
+$moon-dark-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+
+// Component values (Moon Kit course card, course list, user menu).
+$moon-course-card-shadow: 0 6px 30px rgba(29, 0, 97, .06);
+$moon-course-card-shadow-hover: 0 14px 40px rgba(29, 0, 97, .12);
+$moon-course-card-by-color: #575b65;
+$moon-course-card-pill-border: #e6e1ef;
+$moon-course-card-pill-bg: #f7f5fb;
+$moon-course-card-foot-border: #eeeaf4;
+$moon-catbar-bg: #faf9fd;
+$moon-catcount-bg: #ede7ff;
+$moon-usermenu-active-bg: #e8e0ff;
+$moon-drawer-divider: #eeeaf4;
+$moon-drawer-dark-color: #eeebf6;

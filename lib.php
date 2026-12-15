@@ -30,156 +30,23 @@ use local_moon\library\helper\utilities;
 use local_moon\library\helper\media;
 
 /**
- * Returns the SCSS content used by the moon theme.
- *
- * @param theme_config $theme
- * @return string
- */
-/**
- * Moon colour SCSS variables, ALWAYS taking the light-mode values.
- *
- * utilities::get_moon_scss_variables() picks light/dark values from the cookie of whoever
- * is viewing a page when the CSS cache is rebuilt. The CSS is shared by everyone, so purging caches
- * while in dark mode freezes dark colours for the whole site (e.g. the primary colour turns cyan).
- * Dark mode is handled at runtime with CSS variables (data-bs-theme="dark"), so compiling against
- * light mode is correct and stable.
- *
- * @return string
- */
-function theme_unilearn_get_moon_scss_variables(): string {
-    $template = \local_moon\library\framework::get_theme();
-    $variables = $template->get_theme_variables();
-    $content = '';
-    foreach ((array)$variables as $key => $variable) {
-        $result = json_decode((string)$variable);
-        if (json_last_error() === JSON_ERROR_NONE) {
-            if (is_object($result) && !empty($result->light)) {
-                $content .= '$' . $key . ': ' . $result->light . ' !default;';
-            }
-        } else {
-            $content .= '$' . $key . ': ' . $variable . ' !default;';
-        }
-    }
-    return $content;
-}
-
-/**
  * Page initialisation (Moodle calls theme_<name>_page_init for every page).
  *
- * Moon layouts do not load theme_boost/loader like Boost layouts do, so Boost's JS features
- * do not run: choosing an item in combobox-style menus (e.g. "Enrolled users" ->
- * "Enrolment methods"), the "?" help icon popover, tooltips, remembering the open tab.
+ * MK3: the shared behaviour (Boost loader, admin layout for management pages, Edit mode switch in the
+ * header, user menu email, primary menu fixes, "Sign in" label, light/dark switch in the mobile menu)
+ * comes from the Moon Kit page features; the theme adds its own pages.
  *
  * @param moodle_page $page
  */
 function theme_unilearn_page_init(moodle_page $page) {
-    $page->requires->js_amd_inline("require(['theme_boost/loader']);");
-    theme_unilearn_use_admin_layout_for_course_pages($page);
-    theme_unilearn_section_page_secondary_nav($page);
-    theme_unilearn_editmode_switch_in_header($page);
+    \local_moon\library\features::page_init($page, \local_moon\library\features::ALL);
     theme_unilearn_blog_page_size($page);
     theme_unilearn_blog_entry_page($page);
     theme_unilearn_about_page($page);
     theme_unilearn_events_page($page);
     theme_unilearn_contact_page($page);
     theme_unilearn_event_detail_menu($page);
-    theme_unilearn_moremenu_active_fix($page);
-    theme_unilearn_header_tweaks($page);
     theme_unilearn_frontpage($page);
-}
-
-/**
- * HP8 + HP14: header tweaks shared by every page.
- *
- * - HP8: guests see a "SIGN IN" button (CSS section 35 draws the button, JS changes the "Log in" text).
- * - HR7: below 992px the light/dark switch moves to the end of the mobile menu.
- * - HP14 + HQ5: core/moremenu only measures the primary menu on page load / window resize, so the
- *   last item ("Contact") wraps to a second line when web fonts load late or the header becomes sticky.
- *   Re-dispatch a resize event when fonts are ready, when the menu container changes width or the menu
- *   wraps, so core recalculates (overflowing items go into "More").
- *
- * @param moodle_page $page
- */
-function theme_unilearn_header_tweaks(moodle_page $page): void {
-    $signin = json_encode(get_string('home_signin', 'theme_unilearn'));
-    $colormode = json_encode(get_string('drawer_colormode', 'theme_unilearn'));
-    $page->requires->js_init_code(<<<JS
-(function() {
-    document.querySelectorAll('.usermenu .login a').forEach(function(a) {
-        a.textContent = {$signin};
-    });
-    // HR7: below 992px the right part of the header is hidden, so move Moon's light/dark switch to the end
-    // of the mobile menu (the element itself is moved, not cloned, to keep Moon's handlers); >= 992px puts it back.
-    var mode = document.querySelector('#usernavigation .moon-color-mode');
-    var drawer = document.querySelector('.drawer-primary .drawercontent');
-    if (mode && drawer && window.matchMedia) {
-        var home = mode.parentNode;
-        var next = mode.nextSibling;
-        var row = document.createElement('div');
-        row.className = 'ul-drawer-colormode';
-        var label = document.createElement('span');
-        label.textContent = {$colormode};
-        row.appendChild(label);
-        row.addEventListener('click', function(e) {
-            var input = mode.querySelector('input');
-            if (input && !mode.contains(e.target)) {
-                input.click();
-            }
-        });
-        drawer.appendChild(row);
-        var mq = window.matchMedia('(max-width: 991.98px)');
-        var place = function() {
-            if (mq.matches) {
-                row.appendChild(mode);
-            } else if (mode.parentNode !== home) {
-                home.insertBefore(mode, next);
-            }
-        };
-        if (mq.addEventListener) {
-            mq.addEventListener('change', place);
-        } else {
-            mq.addListener(place);
-        }
-        place();
-    }
-    var timer = null;
-    var relayout = function() {
-        clearTimeout(timer);
-        timer = setTimeout(function() {
-            window.dispatchEvent(new Event('resize'));
-        }, 80);
-    };
-    if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(relayout);
-    }
-    window.addEventListener('load', relayout);
-    // HQ5: on scroll the header becomes sticky and the menu container changes width without a window
-    // resize, so core does not recalculate. Watch the menu container width to recalculate.
-    if ('ResizeObserver' in window) {
-        document.querySelectorAll('nav.moremenu').forEach(function(menu) {
-            var box = menu.closest('.primary-navigation') || menu.parentElement;
-            var last = 0;
-            new ResizeObserver(function(entries) {
-                var w = Math.round(entries[0].contentRect.width);
-                if (Math.abs(w - last) > 1) {
-                    last = w;
-                    relayout();
-                }
-            }).observe(box.parentElement || box);
-        });
-        // A wrapped menu (taller than one row) is also a signal to recalculate.
-        document.querySelectorAll('nav.moremenu > ul').forEach(function(ul) {
-            new ResizeObserver(function() {
-                var first = ul.firstElementChild;
-                if (first && ul.offsetHeight > first.offsetHeight * 1.5) {
-                    relayout();
-                }
-            }).observe(ul);
-        });
-    }
-})();
-JS
-    , true);
 }
 
 /**
@@ -330,7 +197,7 @@ function theme_unilearn_frontpage_js(): string {
     var groups = [
         ['#as-6601fb9ea4988876502893 .uk-slider-items > *', 80, 0],
         ['#as-660256e537a4241201385 .card', 100, 0],
-        ['.ul-featured__card', 100, 3],
+        ['.moon-course-card', 100, 3],
         ['#as-660607c601414465154138 .card.rounded-custom', 100, 3],
         ['#as-66070fe8378bcc59873633 .accordion-item', 80, 0]
     ];
@@ -416,68 +283,6 @@ function theme_unilearn_frontpage_js(): string {
     });
 })();
 JS;
-}
-
-/**
- * Fix the wrong highlighted item in the primary menu (a core/moremenu bug).
- *
- * When the menu runs out of space, Moodle moves items into the "More" button. If the current item is moved there,
- * core wants to highlight "More" but picks the FIRST dropdown toggle of the menu instead
- * (menu.querySelector('[data-bs-toggle="dropdown"]')), e.g. "Home ▾" / "Pages ▾". This JS
- * recalculates after every menu change: a dropdown toggle is highlighted only if it contains the current item.
- *
- * @param moodle_page $page
- */
-function theme_unilearn_moremenu_active_fix(moodle_page $page): void {
-    $page->requires->js_amd_inline(<<<'JS'
-(function() {
-    var sel = '[data-bs-toggle="dropdown"]';
-    var isCurrent = function(root) {
-        return !!root.querySelector('.dropdown-item.active, .dropdown-item[aria-current="true"],' +
-            ' .nav-link.active, [data-region="moredropdown"] [aria-current="true"]');
-    };
-    var fix = function(menu) {
-        var nav = menu.querySelector(':scope > ul');
-        if (!nav) {
-            return;
-        }
-        Array.prototype.forEach.call(nav.children, function(li) {
-            if (!li.classList.contains('dropdown')) {
-                return;
-            }
-            var toggle = li.querySelector(':scope > ' + sel);
-            var menuel = li.querySelector(':scope > .dropdown-menu');
-            if (!toggle || !menuel) {
-                return;
-            }
-            var on = isCurrent(menuel);
-            toggle.classList.toggle('active', on);
-            if (on) {
-                toggle.setAttribute('aria-current', 'true');
-            } else {
-                toggle.removeAttribute('aria-current');
-            }
-        });
-    };
-    var init = function() {
-        document.querySelectorAll('nav.moremenu').forEach(function(menu) {
-            fix(menu);
-            new MutationObserver(function() {
-                fix(menu);
-            }).observe(menu, {childList: true, subtree: true});
-        });
-    };
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
-    window.addEventListener('load', function() {
-        document.querySelectorAll('nav.moremenu').forEach(fix);
-    });
-})();
-JS
-    );
 }
 
 /**
@@ -800,130 +605,6 @@ function theme_unilearn_blog_entry_share_tags(int $entryid): void {
 }
 
 /**
- * C6. The single section page (course/section.php) also gets the course secondary menu, like the Course page.
- * Core disables the secondary menu here; page_init runs before Moodle builds the layout, so re-enable it here.
- *
- * @param moodle_page $page
- */
-function theme_unilearn_section_page_secondary_nav(moodle_page $page): void {
-    if (during_initial_install() || $page->pagelayout !== 'course') {
-        return;
-    }
-    if (strpos((string) $page->pagetype, 'course-view-section-') === 0) {
-        $page->set_secondary_navigation(true);
-    }
-}
-
-/**
- * G5/C2. Move the Edit mode switch (floating at the bottom left) into the header, next to the light/dark switch,
- * on wide screens (>= 992px, when the header shows the user area). Narrow screens keep the floating
- * switch (CSS puts it bottom right).
- * The element itself is moved, so the switch's (React) events are kept.
- *
- * @param moodle_page $page
- */
-function theme_unilearn_editmode_switch_in_header(moodle_page $page): void {
-    $js = <<<'JS'
-(function() {
-    var form = document.querySelector('.editmode-switch-form');
-    var nav = document.getElementById('usernavigation');
-    if (!form || !nav || !window.matchMedia) {
-        return;
-    }
-    var home = form.parentNode;
-    var mq = window.matchMedia('(min-width: 992px)');
-    var place = function() {
-        if (mq.matches) {
-            nav.insertBefore(form, nav.querySelector('.moon-color-mode'));
-            form.classList.add('ul-in-header');
-        } else if (form.parentNode !== home) {
-            home.appendChild(form);
-            form.classList.remove('ul-in-header');
-        }
-    };
-    place();
-    if (mq.addEventListener) {
-        mq.addEventListener('change', place);
-    }
-})();
-JS;
-    $page->requires->js_init_code($js, true);
-}
-
-/**
- * Switch every page of the course secondary menu (Settings, Participants, Grades, Activities and the
- * items under More) to the "admin" layout, like the Edit course settings page: no banner/
- * breadcrumb, secondary menu at the top. The "Course" tab (course/view.php) is unchanged.
- *
- * page_init is called inside $OUTPUT->header() just before Moodle fixes the body classes and picks
- * the layout file, so changing the layout here is safe. Activity pages (lessons, quizzes...) have
- * a module context, so they are not affected.
- *
- * @param moodle_page $page
- */
-function theme_unilearn_use_admin_layout_for_course_pages(moodle_page $page): void {
-    // Only change "in course" layouts; leave course, mypublic, popup, embedded... unchanged.
-    $sourcelayouts = ['incourse', 'report', 'standard', 'base'];
-    // Pages in a course context still keep the banner + breadcrumb.
-    $excludedpaths = [
-        '/course/view.php',     // Tab "Course".
-        '/course/section.php',  // Single section page of a course (part of the Course tab).
-        '/enrol/index.php',     // Enrolment page for users not yet enrolled.
-    ];
-
-    if (during_initial_install() || !in_array($page->pagelayout, $sourcelayouts, true)) {
-        return;
-    }
-    $context = $page->context;
-    if (!$page->has_secondary_navigation()) {
-        return;
-    }
-
-    // F3. Activity pages: only the first tab (the activity page itself, e.g. "Forum") keeps the banner.
-    // The other tabs of the secondary menu (Reports, Subscriptions, Advanced grading, Logs, Backup...)
-    // use the "admin" layout like the Settings tab. Learner-facing pages (discussions, attempts...) are not
-    // in the secondary menu, so no tab is selected -> unchanged.
-    if ($context->contextlevel == CONTEXT_MODULE) {
-        $secondarynav = $page->secondarynav;
-        $secondarynav->initialise();
-        $active = $secondarynav->find_active_node();
-        if ($active && $active->key !== 'modulepage') {
-            $page->set_pagelayout('admin');
-        }
-        return;
-    }
-
-    if ($context->contextlevel != CONTEXT_COURSE || $context->instanceid == SITEID) {
-        return;
-    }
-    foreach ($excludedpaths as $path) {
-        if ($page->url->compare(new moodle_url($path), URL_MATCH_BASE)) {
-            return;
-        }
-    }
-    $page->set_pagelayout('admin');
-}
-
-function theme_unilearn_get_main_scss_content($theme) {
-    global $CFG;
-    $scss = theme_unilearn_get_moon_scss_variables();
-    $scss .= file_get_contents($CFG->dirroot . '/theme/moon/scss/style.scss');
-
-    $version = $CFG->branch;
-    if(isset($version)){
-        if ($version >= 500) {
-            $scss .= '@import "utility";';
-        }else{
-            $scss .= '@import "utility4x";';
-        }
-    }
-
-    $scss .= file_get_contents($CFG->dirroot . '/theme/unilearn/scss/style.scss');
-
-    return $scss;
-}
-
-/**
  * Theme Moon component file.
  * Serve the files from the theme file areas.
  *
@@ -941,86 +622,22 @@ function theme_unilearn_pluginfile($course, $cm, $context, $filearea, $args, $fo
     return true;
 }
 
-function theme_unilearn_is_course_index() {
-    $currentUrl = $_SERVER['REQUEST_URI'];
-    if (strpos($currentUrl, "/course/index.php") !== false) {
-        return TRUE;
-    } else {
-        return FALSE;
-    }
-}
-
-function theme_unilearn_get_setting($setting, $format = false) {
-    global $CFG;
-    require_once($CFG->dirroot . '/lib/weblib.php');
-    static $theme;
-    if (empty($theme)) {
-        $theme = theme_config::load('unilearn');
-    }
-    if (empty($theme->settings->$setting)) {
-        return false;
-    } else if (!$format) {
-        return $theme->settings->$setting;
-    } else if ($format === 'format_text') {
-        return format_text($theme->settings->$setting, FORMAT_PLAIN);
-    } else if ($format === 'format_html') {
-        return format_text($theme->settings->$setting, FORMAT_HTML, array('trusted' => true, 'noclean' => true));
-    } else {
-        return format_string($theme->settings->$setting);
-    }
-}
-
-function theme_unilearn_get_courseprice($courseid) {
-    global $DB;
-    $usedpayment = '';
-    $result = new stdClass;
-    $result->hascourseprice = FALSE;
-    $result->courseprice = 0;
-
-    $enrol_methods = $DB->get_records( 'enrol', array( 'courseid' => $courseid, 'status' => ENROL_INSTANCE_ENABLED ), '', 'id, enrol, name, sortorder' );
-    foreach ($enrol_methods as $method) {
-        if (in_array($method->enrol, array('paypal', 'fee', 'stripepayment'))) {
-            $result->hascourseprice = TRUE;
-            $usedpayment = $method->enrol;
-        }
-    }
-    if ($result->hascourseprice) {
-        $result->courseprice = $DB->get_record_sql(
-            'SELECT cost, currency FROM {enrol} WHERE courseid = ? AND enrol = ?',
-            array($courseid, $usedpayment),
-            IGNORE_MULTIPLE
-        );
-    }
-    return $result;
-}
 /**
- * total student (role = student) 1 course.
+ * Main SCSS of the theme.
  *
- * @param int $courseid
- * @return int
+ * @param theme_config $theme The theme being compiled.
+ * @return string
  */
-function theme_unilearn_count_students($courseid) {
-    global $DB;
+function theme_unilearn_get_main_scss_content($theme) {
+    global $CFG;
 
-    $sql = "SELECT COUNT(*)
-              FROM {role_assignments} ra
-              JOIN {context} ctx ON ra.contextid = ctx.id
-             WHERE ctx.contextlevel = 50
-               AND ctx.instanceid = :courseid
-               AND ra.roleid = 5"; // 5 = student
+    // MK1: Moon variables (light values), UniLearn design tokens, Moon styles and the Moon Kit come from
+    // local_moon; the theme only adds its own styles.
+    $tokens = file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_tokens.scss');
+    $scss = \local_moon\library\helper\scss::get_main_scss($theme, $tokens);
+    $scss .= file_get_contents($CFG->dirroot . '/theme/unilearn/scss/style.scss');
 
-    return $DB->count_records_sql($sql, ['courseid' => $courseid]);
-}
-
-function theme_unilearn_course_sections(int $courseid): int {
-    global $DB;
-
-    if ($courseid <= 0) {
-        throw new coding_exception('Invalid course id');
-    }
-    $count = $DB->count_records('course_sections', ['course' => $courseid]);
-
-    return $count;
+    return $scss;
 }
 
 function theme_unilearn_get_blog_image_url(int $blogid): ?string {

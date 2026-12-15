@@ -45,7 +45,6 @@ $string['facebook_share'] = 'Facebook';
 $string['twitter_share'] = 'Twitter';
 $string['pinterest_share'] = 'Pinterest';
 $string['linkedin_share'] = 'Linkedin';
-$string['course-free'] = 'Free';
 
 // About Us page (/local/moon/page.php?id=about).
 // Edit these in Site administration > Language > Language customisation (component theme_unilearn).
@@ -231,7 +230,7 @@ $string['events_social_tiktok'] = '#';
 $string['events_detail_related_label'] = 'Events';
 $string['events_detail_viewall'] = 'View All Events';
 
-// Trang Contact (/local/moon/page.php?id=contact) – CT2–CT8.
+// Contact page (/local/moon/page.php?id=contact) – CT2–CT8.
 $string['contact_page_title'] = 'Contact';
 $string['contact_options'] = 'Contact information';
 $string['contact_label'] = 'Contact';
@@ -272,14 +271,5 @@ $string['partner_link_5'] = 'Logo 5 link (optional)';
 $string['partner_logo_6'] = 'Logo 6';
 $string['partner_link_6'] = 'Logo 6 link (optional)';
 
-// Homepage — featured courses (Moon element unilearn_featured_courses). Prices and learner counts are demo data.
+// Homepage — featured courses element (cards: template local_moon/course_card).
 $string['featured_options'] = 'Featured courses';
-$string['featured_demo_price'] = 'Price shown on every card (demo)';
-$string['featured_demo_learners'] = 'Learners shown on every card (demo)';
-$string['featured_lesson'] = '{$a} Lesson';
-$string['featured_lessons'] = '{$a} Lessons';
-$string['featured_learners'] = '{$a} Learners';
-$string['featured_by'] = 'by';
-$string['featured_enroll'] = 'Enroll now';
-$string['home_signin'] = 'Sign in';
-$string['drawer_colormode'] = 'Dark mode';
