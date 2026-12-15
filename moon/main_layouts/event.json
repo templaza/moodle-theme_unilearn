@@ -1,6 +1,6 @@
 {
   "title": "Event",
-  "desc": "Event details page of UniLearn (/theme/unilearn/event.php?id=...)",
+  "desc": "Event details page of UniLearn (/local/moon/event.php?id=...)",
   "layout": "custom",
   "thumbnail": "",
   "name": "event",
@@ -1352,7 +1352,7 @@
                 "elements": [
                   {
                     "id": "ulevdelement000001",
-                    "type": "unilearn_event_detail",
+                    "type": "event_detail",
                     "state": 1,
                     "params": [
                       {
@@ -1390,7 +1390,7 @@
                 "elements": [
                   {
                     "id": "ulevdelement000002",
-                    "type": "unilearn_event_sidebar",
+                    "type": "event_sidebar",
                     "state": 1,
                     "params": [
                       {
@@ -1682,7 +1682,7 @@
                 "elements": [
                   {
                     "id": "ulevdelement000003",
-                    "type": "unilearn_event_related",
+                    "type": "event_related",
                     "state": 1,
                     "params": [
                       {

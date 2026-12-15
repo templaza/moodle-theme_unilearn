@@ -2304,7 +2304,7 @@
                 "elements": [
                   {
                     "id": "ulbeelement000001",
-                    "type": "unilearn_blog_related",
+                    "type": "blog_related",
                     "state": 1,
                     "params": [
                       {

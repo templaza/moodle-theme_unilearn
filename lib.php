@@ -40,12 +40,9 @@ use local_moon\library\helper\media;
  */
 function theme_unilearn_page_init(moodle_page $page) {
     \local_moon\library\features::page_init($page, \local_moon\library\features::ALL);
-    theme_unilearn_blog_page_size($page);
-    theme_unilearn_blog_entry_page($page);
     theme_unilearn_about_page($page);
     theme_unilearn_events_page($page);
     theme_unilearn_contact_page($page);
-    theme_unilearn_event_detail_menu($page);
     theme_unilearn_frontpage($page);
 }
 
@@ -174,51 +171,6 @@ function theme_unilearn_contact_page(moodle_page $page) {
 }
 
 /**
- * ED19. Event detail page (/theme/unilearn/event.php): highlight the "Event" item of the primary menu.
- *
- * The "Events" item sits in the "Event" dropdown and core only highlights an exact URL match
- * (/local/moon/page.php?id=events), so on the detail page nothing matches and core highlights "Home".
- * Mark "Events" as the current page (desktop menu + mobile menu) and remove the "Home" highlight;
- * theme_unilearn_moremenu_active_fix() then highlights the "Event" toggle that contains it.
- *
- * @param moodle_page $page
- */
-function theme_unilearn_event_detail_menu(moodle_page $page): void {
-    if ($page->pagetype !== 'theme-unilearn-event') {
-        return;
-    }
-    $page->requires->js_amd_inline(<<<'JS'
-(function() {
-    var mark = function() {
-        var items = document.querySelectorAll('a[href*="/local/moon/page.php?id=events"]');
-        if (!items.length) {
-            return;
-        }
-        document.querySelectorAll('nav.moremenu .nav-link.active, .drawer-primary .list-group-item.active, ' +
-            '#theme_boost-drawers-primary .list-group-item.active').forEach(function(a) {
-            if (a.getAttribute('href') && a.getAttribute('href').indexOf('page.php?id=events') === -1) {
-                a.classList.remove('active');
-                a.removeAttribute('aria-current');
-            }
-        });
-        items.forEach(function(a) {
-            if (a.closest('nav.moremenu, .drawer-primary, #theme_boost-drawers-primary')) {
-                a.classList.add('active');
-                a.setAttribute('aria-current', 'true');
-            }
-        });
-    };
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', mark);
-    } else {
-        mark();
-    }
-})();
-JS
-    );
-}
-
-/**
  * AU1/AU8. About Us page (/local/moon/page.php?id=about): breadcrumb "Home / About Us" and
  * do not highlight the "Home" item of the primary menu.
  *
@@ -246,99 +198,6 @@ function theme_unilearn_about_page(moodle_page $page) {
         ],
         'swooshthreshold' => .15,
     ]);
-}
-
-/**
- * BL6. Blog list page: 9 entries per page by default (3 x 3 grid) instead of core's 10.
- * Only set for the session when the user has not chosen a page size; never written to the database.
- *
- * @param moodle_page $page
- */
-function theme_unilearn_blog_page_size(moodle_page $page) {
-    global $USER;
-    if (strpos((string) $page->pagetype, 'blog-index') !== 0 || empty($USER)) {
-        return;
-    }
-    get_user_preferences(); // Preload preferences so the temporary value is not overwritten.
-    if (!isset($USER->preference['blogpagesize'])) {
-        $USER->preference['blogpagesize'] = 9;
-    }
-}
-
-/**
- * BE1 + BE2. Blog entry page (/blog/index.php?entryid=…): Moon "blogentry" layout and the site blog breadcrumb.
- *
- * Core shows one entry with the "standard" layout and the author's navigation path (Users › author › Blog entries).
- * The design uses its own layout and the site blog path: Home / Site pages / Site blogs / Blog entries. page_init runs
- * inside $OUTPUT->header() before the layout file is chosen and before the breadcrumb is built, so both can be set here.
- *
- * @param moodle_page $page
- */
-function theme_unilearn_blog_entry_page(moodle_page $page): void {
-    $entryid = optional_param('entryid', 0, PARAM_INT);
-    if ($page->pagetype !== 'blog-index' || !$entryid) {
-        return;
-    }
-    if (optional_param('action', '', PARAM_ALPHA) !== '') {
-        return;
-    }
-    $page->set_pagelayout('blogentry');
-    theme_unilearn_blog_entry_share_tags($entryid);
-
-    $siteblog = $page->navigation->find('siteblog', null);
-    if ($siteblog) {
-        $active = $page->navigation->find_active_node();
-        if ($active) {
-            $active->make_inactive();
-        }
-        $siteblog->make_active();
-    }
-
-    // BE9: "Other posts" heading and cards fade up one after another (Moon Kit motion engine).
-    \local_moon\library\motion::init($page, [
-        'groups' => [
-            ['.ul-blog-related .ul-event-related-head', 0, 0],
-            ['.ul-blog-related-grid > *', 100, 3],
-        ],
-    ]);
-}
-
-/**
- * BF8. Open Graph / X card tags for the blog entry page, so a shared link shows the title, an excerpt and the picture.
- *
- * page_init runs before the page head is printed, so the tags are added to $CFG->additionalhtmlhead for this request
- * only (nothing is saved). The page itself is only shown to users who may read the entry.
- *
- * @param int $entryid
- */
-function theme_unilearn_blog_entry_share_tags(int $entryid): void {
-    global $CFG, $DB;
-    $entry = $DB->get_record('post', ['id' => $entryid, 'module' => 'blog'], 'id, subject, summary');
-    if (!$entry) {
-        return;
-    }
-    $context = context_system::instance();
-    $title = format_string($entry->subject, true, ['context' => $context]);
-    $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $entry->summary), ENT_QUOTES, 'UTF-8')));
-    $tags = [
-        'og:type' => 'article',
-        'og:title' => $title,
-        'og:description' => shorten_text($text, 200),
-        'og:url' => (new moodle_url('/blog/index.php', ['entryid' => $entry->id]))->out(false),
-        'og:site_name' => format_string(get_site()->fullname, true, ['context' => $context]),
-    ];
-    $image = theme_unilearn_get_blog_image_url((int) $entry->id);
-    if ($image) {
-        $tags['og:image'] = $image;
-    }
-    $html = '';
-    foreach ($tags as $property => $content) {
-        $html .= html_writer::empty_tag('meta', ['property' => $property, 'content' => $content]) . "\n";
-    }
-    $card = $image ? 'summary_large_image' : 'summary';
-    $html .= html_writer::empty_tag('meta', ['name' => 'twitter:card', 'content' => $card]) . "\n";
-    $html .= html_writer::empty_tag('meta', ['name' => 'description', 'content' => shorten_text($text, 160)]) . "\n";
-    $CFG->additionalhtmlhead = ($CFG->additionalhtmlhead ?? '') . $html;
 }
 
 /**
@@ -375,39 +234,4 @@ function theme_unilearn_get_main_scss_content($theme) {
     $scss .= file_get_contents($CFG->dirroot . '/theme/unilearn/scss/style.scss');
 
     return $scss;
-}
-
-function theme_unilearn_get_blog_image_url(int $blogid): ?string {
-    global $CFG;
-
-    $context = context_system::instance();
-    $fs = get_file_storage();
-
-    $files = $fs->get_area_files(
-        $context->id,
-        'blog',
-        'attachment',
-        $blogid,
-        'filename',
-        false
-    );
-
-    if (empty($files)) {
-        return null;
-    }
-
-    foreach ($files as $file) {
-        if ($file->is_valid_image()) {
-            return moodle_url::make_pluginfile_url(
-                $file->get_contextid(),
-                $file->get_component(),
-                $file->get_filearea(),
-                $file->get_itemid(),
-                $file->get_filepath(),
-                $file->get_filename()
-            )->out(false);
-        }
-    }
-
-    return null;
 }
