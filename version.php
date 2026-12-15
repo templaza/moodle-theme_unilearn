@@ -26,11 +26,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'theme_unilearn';
-$plugin->version   = 2026121501;
+$plugin->version   = 2026121502;
 $plugin->requires  = 2022041900;
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '1.0.0';
 $plugin->dependencies = [
-    'local_moon' => 2026121501,
+    'local_moon' => 2026121502,
     'theme_moon' => 2026090700,
 ];

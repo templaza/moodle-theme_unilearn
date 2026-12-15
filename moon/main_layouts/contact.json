@@ -1352,7 +1352,7 @@
                 "elements": [
                   {
                     "id": "ulctelement000001",
-                    "type": "unilearn_contact_info",
+                    "type": "contact_info",
                     "state": 1,
                     "params": [
                       {
@@ -2031,7 +2031,7 @@
                 "elements": [
                   {
                     "id": "ulctelement000003",
-                    "type": "unilearn_partners",
+                    "type": "logo_strip",
                     "state": 1,
                     "params": [
                       {
@@ -2967,7 +2967,7 @@
                 "elements": [
                   {
                     "id": "ulctelement000004",
-                    "type": "unilearn_contact_map",
+                    "type": "contact_map",
                     "state": 1,
                     "params": [
                       {
