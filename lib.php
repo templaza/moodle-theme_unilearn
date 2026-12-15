@@ -60,6 +60,8 @@ function theme_unilearn_frontpage(moodle_page $page): void {
     }
     // HP4: decorative shapes of the featured courses section (drawn before the motion engine starts).
     $page->requires->js_init_code(theme_unilearn_frontpage_js(), true);
+    // HM9: position dots of the swipeable testimonials row on phones.
+    $page->requires->js_init_code(theme_unilearn_testimonials_js(), true);
     // HP1 + HT6: accent words and homepage motion (Moon Kit motion engine).
     $hero = '#as-660102ea62207012355371';
     \local_moon\library\motion::init($page, [
@@ -145,6 +147,63 @@ JS;
 }
 
 /**
+ * HM9: testimonials (homepage and About page) are one swipeable row below 768px (CSS section 43). This adds
+ * position dots under the row: the current card is marked and a dot scrolls to its card. The dots are hidden
+ * by CSS on larger screens.
+ *
+ * @return string
+ */
+function theme_unilearn_testimonials_js(): string {
+    $nav = json_encode(get_string('testimonials_nav', 'theme_unilearn'));
+    $label = json_encode(get_string('testimonial_n', 'theme_unilearn', '{n}'));
+    return <<<JS
+(function() {
+    document.querySelectorAll('#as-660607c601414465154138 .moon-testimonials > .moon-grid.row').forEach(function(row) {
+        var items = Array.prototype.slice.call(row.children);
+        if (items.length < 2 || (row.nextElementSibling && row.nextElementSibling.classList.contains('ul-testi-dots'))) {
+            return;
+        }
+        var dots = document.createElement('div');
+        dots.className = 'ul-testi-dots';
+        dots.setAttribute('role', 'group');
+        dots.setAttribute('aria-label', {$nav});
+        var buttons = items.map(function(item, i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.setAttribute('aria-label', {$label}.replace('{n}', i + 1));
+            b.addEventListener('click', function() {
+                row.scrollTo({left: item.offsetLeft - items[0].offsetLeft, behavior: 'smooth'});
+            });
+            dots.appendChild(b);
+            return b;
+        });
+        var current = -1;
+        var update = function() {
+            var index = 0;
+            var best = Infinity;
+            items.forEach(function(item, i) {
+                var d = Math.abs(item.offsetLeft - items[0].offsetLeft - row.scrollLeft);
+                if (d < best) {
+                    best = d;
+                    index = i;
+                }
+            });
+            if (index !== current) {
+                current = index;
+                buttons.forEach(function(b, i) {
+                    b.setAttribute('aria-current', i === index ? 'true' : 'false');
+                });
+            }
+        };
+        row.addEventListener('scroll', update, {passive: true});
+        row.parentNode.insertBefore(dots, row.nextSibling);
+        update();
+    });
+})();
+JS;
+}
+
+/**
  * Events page (/local/moon/page.php?id=events): breadcrumb "Home / Events" and
  * do not highlight the "Home" item of the primary menu (same as the About Us page).
  *
@@ -184,6 +243,8 @@ function theme_unilearn_about_page(moodle_page $page) {
     }
     $page->navbar->add(get_string('about_page_title', 'theme_unilearn'));
     $page->set_primary_active_tab('about');
+    // HM9: position dots of the swipeable testimonials row on phones.
+    $page->requires->js_init_code(theme_unilearn_testimonials_js(), true);
     // EF1–EF6: fade in on scroll, counters, floating decorations, accent words (Moon Kit motion engine).
     \local_moon\library\motion::init($page, [
         'accents' => [['.moon-section h2.heading', "We've Got Answers!", "We've"]],

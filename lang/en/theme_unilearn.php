@@ -39,6 +39,10 @@ $string['linkedin_share'] = 'Linkedin';
 // About Us page (/local/moon/page.php?id=about): breadcrumb. The page content is set in the Moon layout.
 $string['about_page_title'] = 'About Us';
 
+// HM9: testimonials on phones (homepage and About page): position dots of the swipeable row.
+$string['testimonials_nav'] = 'Testimonials';
+$string['testimonial_n'] = 'Testimonial {$a}';
+
 // Events page (/local/moon/page.php?id=events): breadcrumb. Other event strings come from local_moon.
 $string['events_page_title'] = 'Events';
 
