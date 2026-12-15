@@ -609,7 +609,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
     line-height: 1.2;
 }
 
-.ul-accent {
+.moon-accent {
     color: var(--bs-primary);
 }
 
@@ -713,7 +713,7 @@ body.pagelayout-about .moon-section.ul-about-page.moon-component-section:has(#re
 .ul-about-intro__title {
     margin-bottom: 18px;
 
-    .ul-accent {
+    .moon-accent {
         display: block;
     }
 }
@@ -1258,7 +1258,7 @@ html[data-bs-theme="dark"] {
     .ul-plan__price strong,
     .ul-plan__features-title { color: rgba(255, 255, 255, .92); }
 
-    .ul-accent,
+    .moon-accent,
     .ul-instructor__role { color: #c9b8ff; }
 
     .ul-underline svg { stroke: #c9b8ff; }
@@ -1479,29 +1479,7 @@ html[data-bs-theme="dark"] {
 //     Respects prefers-reduced-motion: no effects run.
 // =====================================================================
 
-// EF1: fade in from below on scroll (same settings as Moon's homepage effect: 700ms).
-.ul-motion .ul-reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
-
-    &.is-in {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-// EF3: gently floating decorations.
-@keyframes ul-float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-10px) rotate(4deg); }
-}
-.ul-motion .ul-float {
-    animation: ul-float 7s ease-in-out infinite;
-    will-change: transform;
-}
-.ul-motion .ul-float--slow { animation-duration: 9s; }
-.ul-motion .ul-float--alt { animation-direction: reverse; }
+// EF1 + EF3: fade in on scroll and floating decorations – Moon Kit motion (local/moon/scss/kit/_motion.scss).
 
 // EF4: self-drawing underline under "We've Got Answers!".
 .ul-underline--draw svg path {
@@ -1510,7 +1488,7 @@ html[data-bs-theme="dark"] {
     transition: stroke-dashoffset .9s cubic-bezier(.65, 0, .35, 1) .2s;
 }
 .ul-underline--draw.is-in svg path,
-html:not(.ul-motion) .ul-underline--draw svg path {
+html:not(.moon-motion) .ul-underline--draw svg path {
     stroke-dashoffset: 0;
 }
 
@@ -1593,8 +1571,8 @@ html:not(.ul-motion) .ul-underline--draw svg path {
 .ul-plan--popular {
     transition: transform .6s cubic-bezier(.2, .7, .2, 1) .25s, box-shadow .6s ease .25s, border-color .6s ease .25s, opacity .7s ease;
 }
-.ul-motion .ul-plan--popular.is-in,
-html:not(.ul-motion) .ul-plan--popular {
+.moon-motion .ul-plan--popular.is-in,
+html:not(.moon-motion) .ul-plan--popular {
     border-color: var(--bs-primary);
     box-shadow: 0 18px 40px rgba(74, 27, 184, .2);
     transform: scale(1.02);
@@ -1611,15 +1589,13 @@ html[data-bs-theme="dark"] {
         a { color: rgba(255, 255, 255, .86) !important; }
     }
 
-    .ul-motion .ul-plan--popular.is-in,
-    html:not(.ul-motion) .ul-plan--popular {
+    .moon-motion .ul-plan--popular.is-in,
+    html:not(.moon-motion) .ul-plan--popular {
         border-color: #8f6cf0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ul-motion .ul-reveal { opacity: 1; transform: none; transition: none; }
-    .ul-motion .ul-float { animation: none; }
     .ul-underline--draw svg path { stroke-dashoffset: 0; transition: none; }
     .ul-plan--popular { transition: none; }
 }
@@ -1665,31 +1641,6 @@ body.pagelayout-about #{$ul-home-testi} .card .card-body {
         align-self: start;
         margin: 0 !important;
     }
-}
-
-// AF1: curved stroke under "We've" (Path 351 image), revealed from left to right.
-.ul-swoosh {
-    position: relative;
-    display: inline-block;
-
-    img {
-        position: absolute;
-        left: 0;
-        bottom: -10px;
-        width: 100%;
-        height: auto;
-        pointer-events: none;
-    }
-}
-.ul-motion .ul-swoosh img {
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path .8s cubic-bezier(.65, 0, .35, 1) .2s;
-}
-.ul-motion .ul-swoosh.is-in img {
-    clip-path: inset(0 0 0 0);
-}
-html[data-bs-theme="dark"] .ul-swoosh img {
-    filter: brightness(1.9) saturate(.8);
 }
 
 // AF2 + AF3 (+ HQ2 homepage): FAQ – only the 4 outer corners of the frame are rounded, no underline below the
@@ -3042,32 +2993,7 @@ html[data-bs-theme="dark"] {
     }
 }
 
-// AD4 + HT1: SVG curved stroke like the design (Path 351: 94×13, 4px stroke, = 1.96em at 48px), not
-// stretched. The top of the stroke sits 10px below the baseline; the baseline is .2375em above the bottom of
-// the word box.
-.ul-swoosh {
-    color: var(--bs-primary);
-
-    svg {
-        position: absolute;
-        top: calc(100% - .2375em + 10px);
-        left: -.1em;
-        width: 1.96em;
-        height: auto;
-        overflow: visible;
-        pointer-events: none;
-    }
-}
-.ul-motion .ul-swoosh svg {
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path .8s cubic-bezier(.65, 0, .35, 1) .2s;
-}
-.ul-motion .ul-swoosh.is-in svg {
-    clip-path: inset(0 0 0 0);
-}
-html[data-bs-theme="dark"] .ul-swoosh {
-    color: #c9b8ff;
-}
+// AD4 + HT1: curved stroke under accent words – Moon Kit motion (.moon-swoosh, local/moon/scss/kit/_motion.scss).
 
 // AD5: open FAQ – question ~20px from the answer (previously ~56px).
 #{$ad-faq} {
@@ -3136,18 +3062,18 @@ $hp-card-dark: var(--ul-dark-card);
 // HP1 + HT1: purple highlighted words + curved stroke (JS theme_unilearn_frontpage_js wraps the words). 94px on the
 // 48px headings as in the design; the 80px hero title uses 1.4em (112px).
 body.pagelayout-frontpage {
-    .ul-accent {
+    .moon-accent {
         color: var(--bs-primary);
     }
-    #{$hp-hero} .ul-swoosh svg {
+    #{$hp-hero} .moon-swoosh svg {
         width: 1.4em;
     }
 }
-html[data-bs-theme="dark"] body.pagelayout-frontpage .ul-accent {
+html[data-bs-theme="dark"] body.pagelayout-frontpage .moon-accent {
     color: #c9b8ff;
 }
 // The CTA keeps the page's purple background (HP7 unchanged), so highlighted words use light purple to stay readable.
-body.pagelayout-frontpage #as-6608971b5432a419105383 :is(.ul-accent, .ul-swoosh) {
+body.pagelayout-frontpage #as-6608971b5432a419105383 :is(.moon-accent, .moon-swoosh) {
     color: #D9CCFF;
 }
 
@@ -3801,55 +3727,24 @@ html[data-bs-theme="dark"] body.pagelayout-frontpage #{$hp-hero} .btn-primary {
 
 // HT6: one motion style for the homepage (JS in lib.php: theme_unilearn_frontpage_js). Moon's slide-in / rotate-in
 // animations all become the same 24px fade up; decorations only fade (they float afterwards).
-@keyframes ul-fade-up {
-    from {
-        opacity: 0;
-        transform: translate3d(0, 24px, 0);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-@keyframes ul-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
 body.pagelayout-frontpage .animate__animated {
-    animation-name: ul-fade-up !important;
+    animation-name: moon-fade-up !important;
     animation-duration: .7s !important;
     animation-timing-function: cubic-bezier(.2, .7, .2, 1) !important;
 }
-body.pagelayout-frontpage .moon-image.animate__animated:has(img.ul-deco) {
-    animation-name: ul-fade-in !important;
+body.pagelayout-frontpage .moon-image.animate__animated:has(img.moon-deco) {
+    animation-name: moon-fade-in !important;
 }
-// Groups the JS staggers itself: Moon's animation on the wrapper is switched off.
-body.pagelayout-frontpage .ul-moon-off {
+// Groups the JS staggers itself (.moon-anim-off) and the hero sequence (.moon-seq): Moon Kit motion.
+// The wrapper switch has to win over the .animate__animated mapping above.
+body.pagelayout-frontpage .moon-anim-off {
     visibility: visible !important;
     animation: none !important;
 }
-// Hero: label, title, text and button appear one after another as soon as the page loads.
-.ul-motion .ul-seq {
-    opacity: 0;
-    animation: ul-fade-up .7s cubic-bezier(.2, .7, .2, 1) forwards;
-}
 
-// Decorations: the sun turns very slowly, the star twinkles, the other shapes float (.ul-float, section 25).
-@keyframes ul-spin {
-    to { transform: rotate(360deg); }
-}
-@keyframes ul-twinkle {
-    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    50% { transform: scale(.88) rotate(12deg); opacity: .8; }
-}
-.ul-motion .ul-spin {
-    animation: ul-spin 60s linear infinite;
-}
-.ul-motion .ul-twinkle {
-    animation: ul-twinkle 4s ease-in-out infinite;
-}
-.ul-motion svg.ul-hp-shape.ul-float {
-    animation-name: ul-float;
+// Decorations: the sun turns very slowly, the star twinkles, the other shapes float (Moon Kit motion).
+.moon-motion svg.ul-hp-shape.moon-float {
+    animation-name: moon-float;
 }
 
 // Category cards: image zooms slightly on hover.
@@ -4269,7 +4164,7 @@ body.pagelayout-blogentry .moon-breadcrumb .breadcrumb {
 // BE9: entry card and other posts fade up (section 39 keyframes); off with reduced motion.
 @media (prefers-reduced-motion: no-preference) {
     .ul-blog-entry {
-        animation: ul-fade-up .7s cubic-bezier(.2, .7, .2, 1) both;
+        animation: moon-fade-up .7s cubic-bezier(.2, .7, .2, 1) both;
     }
 }
 

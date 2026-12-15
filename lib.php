@@ -59,11 +59,52 @@ function theme_unilearn_frontpage(moodle_page $page): void {
     if ($page->pagetype !== 'site-index') {
         return;
     }
+    // HP4: decorative shapes of the featured courses section (drawn before the motion engine starts).
     $page->requires->js_init_code(theme_unilearn_frontpage_js(), true);
+    // HP1 + HT6: accent words and homepage motion (Moon Kit motion engine).
+    $hero = '#as-660102ea62207012355371';
+    \local_moon\library\motion::init($page, [
+        'accents' => [
+            [$hero . ' .heading', 'skills', 'skills'],
+            ['#as-660256e537a4241201385 .heading', 'Categories', 'Categories'],
+            ['#as-6605c9023d829878765191 .heading', 'Courses', 'Courses'],
+            ['#as-66070fe8378bcc59873633 .heading', "We've Got Answers!", "We've"],
+            ['#as-6608971b5432a419105383 .heading', 'Start Learning', 'Start'],
+        ],
+        // Hero: label, title, text and button fade up one after another on page load.
+        'sequence' => [
+            'container' => $hero . ' .moon-column.col-lg-8',
+            'items' => '.heading-meta, h1.heading, .moon-text, .moon-button',
+            'start' => 150,
+            'step' => 120,
+        ],
+        // "30+ Top Class Courses" pill counts up.
+        'counters' => ['selector' => '#page-content .moon-section :is(li, span, div)', 'pattern' => '^\\s*\\d+\\+\\s'],
+        // Card groups appearing one after another (Moon's wrapper animation switched off).
+        'groups' => [
+            ['#as-6601fb9ea4988876502893 .uk-slider-items > *', 80, 0, true],
+            ['#as-660256e537a4241201385 .card', 100, 0, true],
+            ['.moon-course-card', 100, 3, true],
+            ['#as-660607c601414465154138 .card.rounded-custom', 100, 3, true],
+            ['#as-66070fe8378bcc59873633 .accordion-item', 80, 0, true],
+        ],
+        // Section titles without a Moon animation (e.g. "Our Trusted Partners").
+        'headings' => ['selector' => '#page-content .moon-section .moon-heading', 'exclude' => $hero],
+        // The sun turns slowly, the star twinkles, the other shapes float gently.
+        'decorations' => [
+            'selector' => '#page-content .moon-section .moon-image img',
+            'pattern' => '\\/(Sun|star|Ellipse[^/]*|Triangular[^/]*|Wave[^/]*|Group \\d+)\\.png$',
+            'spin' => 'Sun\\.png$',
+            'twinkle' => 'star\\.png$',
+        ],
+        'floats' => [['.ul-hp-shape', -2]],
+        'swooshthreshold' => .6,
+    ]);
 }
 
 /**
- * Homepage JS (see theme_unilearn_frontpage).
+ * HP4: homepage decorative shapes – pink zigzag left of the featured courses heading, orange curved line right of
+ * the course grid (see theme_unilearn_frontpage).
  *
  * @return string
  */
@@ -76,59 +117,19 @@ function theme_unilearn_frontpage_js(): string {
         svg.setAttribute('viewBox', viewBox);
         svg.setAttribute('aria-hidden', 'true');
         svg.setAttribute('focusable', 'false');
-        if (cls) {
-            svg.setAttribute('class', cls);
-        }
+        svg.setAttribute('class', cls);
         paths.forEach(function(p) {
             var path = document.createElementNS(ns, 'path');
             path.setAttribute('d', p.d);
             path.setAttribute('fill', 'none');
-            path.setAttribute('stroke', p.stroke || 'currentColor');
-            path.setAttribute('stroke-width', p.width || '3');
+            path.setAttribute('stroke', p.stroke);
+            path.setAttribute('stroke-width', p.width);
             path.setAttribute('stroke-linecap', 'round');
             path.setAttribute('stroke-linejoin', p.join || 'round');
             svg.appendChild(path);
         });
         return svg;
     };
-
-    // HP1: [section, highlighted phrase, word with curved stroke] – case-insensitive match.
-    var accents = [
-        ['#as-660102ea62207012355371', 'skills', 'skills'],
-        ['#as-660256e537a4241201385', 'Categories', 'Categories'],
-        ['#as-6605c9023d829878765191', 'Courses', 'Courses'],
-        ['#as-66070fe8378bcc59873633', "We've Got Answers!", "We've"],
-        ['#as-6608971b5432a419105383', 'Start Learning', 'Start']
-    ];
-    accents.forEach(function(a) {
-        var h = document.querySelector(a[0] + ' .heading');
-        if (!h || h.querySelector('.ul-accent')) {
-            return;
-        }
-        var walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-        var node;
-        while ((node = walker.nextNode())) {
-            var at = node.nodeValue.toLowerCase().lastIndexOf(a[1].toLowerCase());
-            if (at === -1) {
-                continue;
-            }
-            var phrase = node.nodeValue.substr(at, a[1].length);
-            var after = node.splitText(at);
-            after.nodeValue = after.nodeValue.substr(a[1].length);
-            var accent = document.createElement('span');
-            accent.className = 'ul-accent';
-            var word = document.createElement('span');
-            word.className = 'ul-swoosh';
-            word.textContent = phrase.substr(0, a[2].length);
-            word.appendChild(makeSvg('0 0 94 13', [{d: 'M2 9.4C27 5.4 58.6 .5 92 2.4', width: '4'}]));
-            accent.appendChild(word);
-            accent.appendChild(document.createTextNode(phrase.substr(a[2].length)));
-            node.parentNode.insertBefore(accent, after);
-            break;
-        }
-    });
-
-    // HP4: pink zigzag left of the heading, orange curved line right of the course grid.
     var featured = document.getElementById('as-6605c9023d829878765191');
     if (featured && !featured.querySelector(':scope > .ul-hp-shape')) {
         var zig = 'M4 92v-10h12v-12h12v-12h12v-12h12v-12h12v-12h12v-12';
@@ -140,147 +141,6 @@ function theme_unilearn_frontpage_js(): string {
             {d: 'M15 3c-14 8 12 16-1 26s12 16-1 26 12 16-1 26', stroke: '#FFA54F', width: '6'}
         ], 'ul-hp-shape ul-hp-shape--squiggle'));
     }
-
-    // HT6: homepage motion. Everything below is skipped when the user prefers reduced motion.
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !('IntersectionObserver' in window)) {
-        return;
-    }
-    document.documentElement.classList.add('ul-motion');
-
-    // Hero: label, title, text and button fade up one after another as soon as the page loads.
-    var heroCol = document.querySelector('#as-660102ea62207012355371 .moon-column.col-lg-8');
-    if (heroCol) {
-        heroCol.classList.add('ul-moon-off');
-        var seq = heroCol.querySelectorAll('.heading-meta, h1.heading, .moon-text, .moon-button');
-        seq.forEach(function(el, i) {
-            el.classList.add('ul-seq');
-            el.style.animationDelay = (150 + i * 120) + 'ms';
-        });
-    }
-
-    // "30+ Top Class Courses" pill: the number counts up when it comes into view.
-    var countUp = function(el) {
-        var raw = el.getAttribute('data-ul-count');
-        var m = raw.match(/^(\D*)([\d.,]+)(.*)$/);
-        if (!m) {
-            return;
-        }
-        var target = parseFloat(m[2].replace(/,/g, ''));
-        var start = null;
-        var frame = function(t) {
-            if (start === null) {
-                start = t;
-            }
-            var p = Math.min((t - start) / 1400, 1);
-            el.textContent = m[1] + Math.round(target * (1 - Math.pow(1 - p, 3))) + m[3];
-            if (p < 1) {
-                requestAnimationFrame(frame);
-            } else {
-                el.textContent = raw;
-            }
-        };
-        requestAnimationFrame(frame);
-    };
-    var counters = [];
-    var pillSel = '#page-content .moon-section :is(li, span, div)';
-    document.querySelectorAll(pillSel).forEach(function(el) {
-        if (el.children.length === 0 && /^\s*\d+\+\s/.test(el.textContent)) {
-            el.setAttribute('data-ul-count', el.textContent.trim());
-            el.textContent = el.textContent.trim().replace(/^\d+/, '0');
-            counters.push(el);
-        }
-    });
-
-    // Groups that appear one card after another. Moon's own animation on their wrapper is switched off so the
-    // cards are not animated twice.
-    var groups = [
-        ['#as-6601fb9ea4988876502893 .uk-slider-items > *', 80, 0],
-        ['#as-660256e537a4241201385 .card', 100, 0],
-        ['.moon-course-card', 100, 3],
-        ['#as-660607c601414465154138 .card.rounded-custom', 100, 3],
-        ['#as-66070fe8378bcc59873633 .accordion-item', 80, 0]
-    ];
-    var targets = [];
-    groups.forEach(function(g) {
-        document.querySelectorAll(g[0]).forEach(function(el, i) {
-            var wrap = el.parentElement && el.parentElement.closest('.animate__animated, [data-animation]');
-            if (wrap && wrap.closest('.moon-section') === el.closest('.moon-section')) {
-                wrap.classList.add('ul-moon-off');
-            }
-            el.classList.add('ul-reveal');
-            el.style.transitionDelay = ((g[2] ? i % g[2] : i) * g[1]) + 'ms';
-            targets.push(el);
-        });
-    });
-    // Section titles without a Moon animation (e.g. "Our Trusted Partners").
-    document.querySelectorAll('#page-content .moon-section .moon-heading').forEach(function(el) {
-        if (!el.closest('.animate__animated, [data-animation], .ul-moon-off, .ul-reveal')
-                && !el.closest('#as-660102ea62207012355371')) {
-            el.classList.add('ul-reveal');
-            targets.push(el);
-        }
-    });
-
-    // Decorations: the sun turns slowly, the star twinkles, the other shapes float gently.
-    var n = 0;
-    document.querySelectorAll('#page-content .moon-section .moon-image img').forEach(function(img) {
-        var src = decodeURIComponent(img.getAttribute('src') || '');
-        if (!/\/(Sun|star|Ellipse[^/]*|Triangular[^/]*|Wave[^/]*|Group \d+)\.png$/i.test(src)) {
-            return;
-        }
-        img.classList.add('ul-deco');
-        if (/Sun\.png$/i.test(src)) {
-            img.classList.add('ul-spin');
-        } else if (/star\.png$/i.test(src)) {
-            img.classList.add('ul-twinkle');
-        } else {
-            img.classList.add('ul-float');
-            if (n % 2) {
-                img.classList.add('ul-float--alt');
-            }
-            if (n % 3 === 2) {
-                img.classList.add('ul-float--slow');
-            }
-            img.style.animationDelay = (-1.3 * n) + 's';
-            n++;
-        }
-    });
-    document.querySelectorAll('.ul-hp-shape').forEach(function(svg, i) {
-        svg.classList.add('ul-float');
-        svg.style.animationDelay = (-2 * i) + 's';
-    });
-
-    var io = new IntersectionObserver(function(entries) {
-        entries.forEach(function(e) {
-            if (!e.isIntersecting) {
-                return;
-            }
-            e.target.classList.add('is-in');
-            if (e.target.hasAttribute('data-ul-count')) {
-                countUp(e.target);
-            }
-            io.unobserve(e.target);
-        });
-    }, {threshold: .15, rootMargin: '0px 0px -40px 0px'});
-    targets.forEach(function(el) {
-        io.observe(el);
-    });
-    counters.forEach(function(el) {
-        io.observe(el);
-    });
-    // Curved strokes draw in once they are mostly visible.
-    var swooshIo = new IntersectionObserver(function(entries) {
-        entries.forEach(function(e) {
-            if (e.isIntersecting) {
-                e.target.classList.add('is-in');
-                swooshIo.unobserve(e.target);
-            }
-        });
-    }, {threshold: .6});
-    document.querySelectorAll('.ul-swoosh').forEach(function(el) {
-        swooshIo.observe(el);
-    });
 })();
 JS;
 }
@@ -370,128 +230,22 @@ function theme_unilearn_about_page(moodle_page $page) {
     }
     $page->navbar->add(get_string('about_page_title', 'theme_unilearn'));
     $page->set_primary_active_tab('about');
-    $page->requires->js_init_code(theme_unilearn_about_motion_js(), true);
-}
-
-/**
- * EF1–EF6. About Us page effects: fade in on scroll, counters, gently floating decorations,
- * self-drawing underline, highlighted Popular pricing card. Disabled when the user prefers reduced motion.
- *
- * @return string
- */
-function theme_unilearn_about_motion_js(): string {
-    return <<<'JS'
-(function() {
-    var root = document.documentElement;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var canObserve = 'IntersectionObserver' in window;
-
-    // EF4 / AF1 / AD4: "We've Got Answers!" in purple, curved stroke under "We" as in the design.
-    var key = "We've Got Answers!";
-    document.querySelectorAll('.moon-section h2.heading').forEach(function(h) {
-        if (h.querySelector('.ul-swoosh') || h.textContent.indexOf(key) === -1) {
-            return;
-        }
-        h.textContent = h.textContent.replace(key, '');
-        var accent = document.createElement('span');
-        accent.className = 'ul-accent';
-        var word = document.createElement('span');
-        word.className = 'ul-swoosh';
-        word.textContent = "We've";
-        // AD4: curved stroke drawn with SVG (always sharp), only under "We" as in the design (Path 351 image).
-        var ns = 'http://www.w3.org/2000/svg';
-        var svg = document.createElementNS(ns, 'svg');
-        svg.setAttribute('viewBox', '0 0 94 13');
-        svg.setAttribute('aria-hidden', 'true');
-        svg.setAttribute('focusable', 'false');
-        var path = document.createElementNS(ns, 'path');
-        path.setAttribute('d', 'M2 9.4C27 5.4 58.6 .5 92 2.4');
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', 'currentColor');
-        path.setAttribute('stroke-width', '4');
-        path.setAttribute('stroke-linecap', 'round');
-        svg.appendChild(path);
-        word.appendChild(svg);
-        accent.appendChild(word);
-        accent.appendChild(document.createTextNode(key.replace("We've", '')));
-        h.appendChild(accent);
-    });
-
-    if (reduce || !canObserve) {
-        return;
-    }
-    root.classList.add('ul-motion');
-
-    // EF1: mark elements that fade in (theme blocks; homepage sections already have Moon animations).
-    var groups = [
-        ['.ul-about-stat', 100],
-        ['.ul-about-instructors .ul-about-head', 0],
-        ['.ul-instructor', 100],
-        ['.ul-about-pricing .ul-about-head', 0],
-        ['.ul-plan', 100]
-    ];
-    var targets = [];
-    groups.forEach(function(g) {
-        document.querySelectorAll(g[0]).forEach(function(el, i) {
-            el.classList.add('ul-reveal');
-            el.style.transitionDelay = (i * g[1]) + 'ms';
-            targets.push(el);
-        });
-    });
-
-    // EF3: gently floating decorations (theme images + decoration images in homepage sections).
-    var shapeRe = /(Ellipse|Wave|Group%20(6787|5358)|Group (6787|5358)|Triangular|star\.png|Sun\.png|shape-)/;
-    var n = 0;
-    document.querySelectorAll('img.ul-shape, .moon-section .moon-image img').forEach(function(img) {
-        if (!shapeRe.test(img.getAttribute('src') || '')) {
-            return;
-        }
-        img.classList.add('ul-float');
-        if (n % 2) { img.classList.add('ul-float--alt'); }
-        if (n % 3 === 2) { img.classList.add('ul-float--slow'); }
-        img.style.animationDelay = (-1.3 * n) + 's';
-        n++;
-    });
-
-    // EF2: counting statistics.
-    function countUp(el) {
-        var raw = el.getAttribute('data-ul-count') || el.textContent;
-        var m = raw.match(/^(\D*)([\d.,]+)(.*)$/);
-        if (!m) { return; }
-        var target = parseFloat(m[2].replace(/,/g, ''));
-        var decimals = (m[2].split('.')[1] || '').length;
-        var start = null, duration = 1400;
-        function frame(t) {
-            if (start === null) { start = t; }
-            var p = Math.min((t - start) / duration, 1);
-            var eased = 1 - Math.pow(1 - p, 3);
-            el.textContent = m[1] + (target * eased).toFixed(decimals) + m[3];
-            if (p < 1) { requestAnimationFrame(frame); } else { el.textContent = raw; }
-        }
-        requestAnimationFrame(frame);
-    }
-    var counters = document.querySelectorAll('[data-ul-count]');
-    counters.forEach(function(el) {
-        var raw = el.getAttribute('data-ul-count');
-        var m = raw.match(/^(\D*)([\d.,]+)(.*)$/);
-        if (m) { el.textContent = m[1] + (0).toFixed((m[2].split('.')[1] || '').length) + m[3]; }
-    });
-
-    var io = new IntersectionObserver(function(entries) {
-        entries.forEach(function(e) {
-            if (!e.isIntersecting) { return; }
-            var el = e.target;
-            el.classList.add('is-in');
-            if (el.hasAttribute('data-ul-count')) { countUp(el); }
-            io.unobserve(el);
-        });
-    }, {threshold: 0.15, rootMargin: '0px 0px -40px 0px'});
-
-    targets.forEach(function(el) { io.observe(el); });
-    counters.forEach(function(el) { io.observe(el); });
-    document.querySelectorAll('.ul-swoosh').forEach(function(el) { io.observe(el); });
-})();
-JS;
+    // EF1–EF6: fade in on scroll, counters, floating decorations, accent words (Moon Kit motion engine).
+    \local_moon\library\motion::init($page, [
+        'accents' => [['.moon-section h2.heading', "We've Got Answers!", "We've"]],
+        'groups' => [
+            ['.ul-about-stat', 100, 0],
+            ['.ul-about-instructors .ul-about-head', 0, 0],
+            ['.ul-instructor', 100, 0],
+            ['.ul-about-pricing .ul-about-head', 0, 0],
+            ['.ul-plan', 100, 0],
+        ],
+        'decorations' => [
+            'selector' => 'img.ul-shape, .moon-section .moon-image img',
+            'pattern' => '(Ellipse|Wave|Group (6787|5358)|Triangular|star\\.png|Sun\\.png|shape-)',
+        ],
+        'swooshthreshold' => .15,
+    ]);
 }
 
 /**
@@ -540,30 +294,13 @@ function theme_unilearn_blog_entry_page(moodle_page $page): void {
         $siteblog->make_active();
     }
 
-    // BE9: "Other posts" cards fade up one after another when they come into view (section 25 .ul-reveal).
-    $page->requires->js_init_code(<<<'JS'
-(function() {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !('IntersectionObserver' in window)) {
-        return;
-    }
-    document.documentElement.classList.add('ul-motion');
-    var io = new IntersectionObserver(function(entries) {
-        entries.forEach(function(e) {
-            if (e.isIntersecting) {
-                e.target.classList.add('is-in');
-                io.unobserve(e.target);
-            }
-        });
-    }, {threshold: .15});
-    var items = document.querySelectorAll('.ul-blog-related .ul-event-related-head, .ul-blog-related-grid > *');
-    items.forEach(function(el, i) {
-        el.classList.add('ul-reveal');
-        el.style.transitionDelay = (i ? ((i - 1) % 3) * 100 : 0) + 'ms';
-        io.observe(el);
-    });
-})();
-JS, true);
+    // BE9: "Other posts" heading and cards fade up one after another (Moon Kit motion engine).
+    \local_moon\library\motion::init($page, [
+        'groups' => [
+            ['.ul-blog-related .ul-event-related-head', 0, 0],
+            ['.ul-blog-related-grid > *', 100, 3],
+        ],
+    ]);
 }
 
 /**
