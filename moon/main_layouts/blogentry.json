@@ -929,7 +929,7 @@
                       },
                       {
                         "name": "padding",
-                        "value": "{\"global\":{\"top\":\"4\",\"right\":null,\"bottom\":\"\",\"left\":null,\"lock\":false,\"unit\":\"px\"},\"larger_desktop\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"large_desktop\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"desktop\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"tablet\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"landscape_mobile\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"mobile\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"}}"
+                        "value": "{\"global\":{\"top\":\"\",\"right\":null,\"bottom\":\"\",\"left\":null,\"lock\":false,\"unit\":\"px\"},\"larger_desktop\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"large_desktop\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"desktop\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"tablet\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"landscape_mobile\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"},\"mobile\":{\"top\":null,\"right\":null,\"bottom\":null,\"left\":null,\"lock\":false,\"unit\":\"px\"}}"
                       },
                       {
                         "name": "custom_css",

@@ -821,8 +821,14 @@ body.pagelayout-frontpage #{$hp-faq} .moon-accordion {
     margin-left: auto;
 }
 
-// HP8: guests – dark purple pill "SIGN IN" button as in the design (hides the long text
-// "You are currently using guest access").
+// HP8 + SI-a + CR2: guest "Log in" button in the header. One rule set for every width and both modes
+// (the long text "You are currently using guest access" is hidden).
+// - >= 992px: dark purple pill, 50px high; 576–991px: 38px high; < 576px: outline style with a person
+//   icon, 40px high touch target.
+// - Slight shrink on press. Touch screens keep the resting colour after a tap (no hover colour).
+// - CR2: the link has no class, so Moodle's link focus style (a:not([class]):focus: light purple band
+//   above, dark line below) showed after a click. Mouse focus keeps the resting look; keyboard focus
+//   shows a 2px ring.
 .usermenu .login {
     font-size: 0;
 
@@ -832,30 +838,107 @@ body.pagelayout-frontpage #{$hp-faq} .moon-accordion {
         height: 50px;
         padding: 0 38px;
         border-radius: 999px;
-        background-color: #1D0061;
+        background-color: #1d0061;
         color: #fff !important;
         font-size: 15px;
         font-weight: 700;
         letter-spacing: .02em;
         text-decoration: none !important;
         text-transform: uppercase;
-        transition: background-color .25s ease;
+        transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .12s ease;
 
+        &:focus {
+            background-color: #1d0061;
+            box-shadow: none;
+        }
         &:hover,
         &:focus-visible {
             background-color: var(--bs-primary);
         }
-    }
-}
-@media (max-width: 575.98px) {
-    .usermenu .login a {
-        height: 40px;
-        padding: 0 20px;
-        font-size: 13px;
+        &:focus-visible {
+            outline: 2px solid var(--bs-primary);
+            outline-offset: 2px;
+        }
+        &:active {
+            transform: scale(.97);
+        }
     }
 }
 html[data-bs-theme="dark"] .usermenu .login a {
     background-color: var(--bs-primary);
+
+    &:hover,
+    &:focus-visible {
+        background-color: #6d3de8;
+    }
+    &:focus-visible {
+        outline-color: #c9b8ff;
+    }
+}
+@media (hover: none) {
+    .usermenu .login a:hover {
+        background-color: #1d0061;
+    }
+    html[data-bs-theme="dark"] .usermenu .login a:hover {
+        background-color: var(--bs-primary);
+    }
+}
+@media (max-width: 991.98px) {
+    .usermenu .login a {
+        height: 38px;
+        padding: 0 18px;
+        font-size: 13px;
+    }
+}
+@media (max-width: 575.98px) {
+    .usermenu .login a {
+        gap: 6px;
+        height: 40px;
+        padding: 0 16px 0 12px;
+        border: 1.5px solid #5b2bd6;
+        background-color: transparent;
+        color: #5b2bd6 !important;
+
+        &::before {
+            content: "";
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            background-color: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1.5c0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V19c0-2.8-3.6-5-8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1.5c0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V19c0-2.8-3.6-5-8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
+        &:focus {
+            background-color: transparent;
+        }
+        &:hover,
+        &:focus-visible {
+            background-color: #5b2bd6;
+            color: #fff !important;
+        }
+    }
+    html[data-bs-theme="dark"] .usermenu .login a {
+        border-color: #c9b8ff;
+        background-color: transparent;
+        color: #fff !important;
+
+        &:hover,
+        &:focus-visible {
+            border-color: #5b2bd6;
+            background-color: #5b2bd6;
+        }
+    }
+    @media (hover: none) {
+        .usermenu .login a:hover {
+            background-color: transparent;
+            color: #5b2bd6 !important;
+        }
+        html[data-bs-theme="dark"] .usermenu .login a:hover {
+            border-color: #c9b8ff;
+            background-color: transparent;
+        }
+    }
 }
 
 // HP9: footer – underlined email, bold phone number as in the design.
@@ -961,9 +1044,7 @@ html[data-bs-theme="dark"] {
         background-color: var(--ul-dark-card-hover);
     }
     .moon-course-card__btn:hover,
-    .moon-course-card__btn:focus-visible,
-    .usermenu .login a:hover,
-    .usermenu .login a:focus-visible {
+    .moon-course-card__btn:focus-visible {
         background-color: #6D3DE8;
     }
     #{$hp-faq} .accordion-item {
@@ -1177,11 +1258,6 @@ html[data-bs-theme="dark"] .drawer-primary {
     #usernavigation .usermenu .dropdown-toggle::after {
         display: none !important;
     }
-    .usermenu .login a {
-        height: 38px;
-        padding: 0 18px;
-        font-size: 13px;
-    }
 }
 @media (max-width: 399.98px) {
     .moon-header .header-wrap > .header-left-section img {
@@ -1218,6 +1294,18 @@ html body .moon-section:has(.moon-breadcrumb) + .moon-section:not(#ul-banner-gap
     // The toolbar (Courses, Search…) has 10px top padding on phones, putting the content 59px below the banner.
     html body .moon-section:has(.moon-breadcrumb) + .moon-section .tertiary-navigation {
         padding-top: 0 !important;
+    }
+}
+
+// CR3: banner title + breadcrumb optically centred (>= 768px). Measured on the glyphs, the block sat ~3px
+// low (98px above the title, 95px below the breadcrumb): 3px moves from above the title to below the
+// breadcrumb, so the banner height does not change. Phones keep the CT10 spacing (section 32).
+@media (min-width: 768px) {
+    .moon-breadcrumb .breadcrumb-heading {
+        padding-top: 7px;
+    }
+    .moon-breadcrumb .breadcrumb {
+        margin-bottom: 3px;
     }
 }
 
@@ -1404,86 +1492,12 @@ body.pagelayout-frontpage #page-content .moon-section:not(.moon-header-section) 
 }
 
 // =====================================================================
-// 42. SI-a, LX2, LX5: guest "Sign in" on phones, floating buttons, My courses.
+// 42. LX2, LX5: floating buttons, My courses.
 // =====================================================================
 
 // UM2 + UM4: user menu styles come from the Moon Kit (local/moon/scss/kit/_usermenu.scss).
 
-// SI-a: guest "Sign in" button.
-// - Press feedback (slight shrink) instead of relying on hover.
-// - Touch screens: no hover colour, so the button does not stay highlighted after a tap.
-// - Phones (< 576px): lighter outline style with a person icon, 40px high touch target.
-.usermenu .login a {
-    transition: background-color .25s ease, color .25s ease, border-color .25s ease, transform .12s ease;
-
-    &:active {
-        transform: scale(.97);
-    }
-}
-
-@media (hover: none) {
-    .usermenu .login a:hover {
-        background-color: #1d0061;
-    }
-
-    html[data-bs-theme="dark"] .usermenu .login a:hover {
-        background-color: var(--bs-primary);
-    }
-}
-
-@media (max-width: 575.98px) {
-    .usermenu .login a {
-        gap: 6px;
-        height: 40px;
-        padding: 0 16px 0 12px;
-        border: 1.5px solid #5b2bd6;
-        background-color: transparent;
-        color: #5b2bd6 !important;
-        font-size: 13px;
-
-        &::before {
-            content: "";
-            flex: 0 0 auto;
-            width: 16px;
-            height: 16px;
-            background-color: currentColor;
-            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1.5c0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V19c0-2.8-3.6-5-8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1.5c0 .8.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V19c0-2.8-3.6-5-8-5z'/%3E%3C/svg%3E") center / contain no-repeat;
-        }
-
-        &:hover,
-        &:focus-visible {
-            background-color: #5b2bd6;
-            color: #fff !important;
-        }
-    }
-
-    @media (hover: none) {
-        .usermenu .login a:hover {
-            background-color: transparent;
-            color: #5b2bd6 !important;
-        }
-    }
-
-    html[data-bs-theme="dark"] .usermenu .login a {
-        border-color: #c9b8ff;
-        background-color: transparent;
-        color: #fff !important;
-
-        &:hover,
-        &:focus-visible {
-            border-color: #5b2bd6;
-            background-color: #5b2bd6;
-        }
-    }
-
-    @media (hover: none) {
-        html[data-bs-theme="dark"] .usermenu .login a:hover {
-            border-color: #c9b8ff;
-            background-color: transparent;
-        }
-    }
-}
+// SI-a: guest "Log in" button: see section 35 (HP8).
 
 // LX2: below 992px the Edit mode switch floats at the bottom right; lift the back-to-top button above it.
 @media (max-width: 991.98px) {
