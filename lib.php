@@ -186,14 +186,14 @@ function theme_unilearn_about_page(moodle_page $page) {
     \local_moon\library\motion::init($page, [
         'accents' => [['.moon-section h2.heading', "We've Got Answers!", "We've"]],
         'groups' => [
-            ['.ul-about-stat', 100, 0],
-            ['.ul-about-instructors .ul-about-head', 0, 0],
-            ['.ul-instructor', 100, 0],
-            ['.ul-about-pricing .ul-about-head', 0, 0],
-            ['.ul-plan', 100, 0],
+            ['.moon-stat', 100, 0],
+            ['.moon-team .moon-block-head', 0, 0],
+            ['.moon-member', 100, 0],
+            ['.moon-pricing .moon-block-head', 0, 0],
+            ['.moon-plan', 100, 0],
         ],
         'decorations' => [
-            'selector' => 'img.ul-shape, .moon-section .moon-image img',
+            'selector' => 'img.moon-shape, .moon-section .moon-image img',
             'pattern' => '(Ellipse|Wave|Group (6787|5358)|Triangular|star\\.png|Sun\\.png|shape-)',
         ],
         'swooshthreshold' => .15,

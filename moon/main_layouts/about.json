@@ -6550,7 +6550,7 @@
                 "elements": [
                   {
                     "id": "ulaboutstatselement001",
-                    "type": "unilearn_about_stats",
+                    "type": "stats_band",
                     "state": 1,
                     "params": [
                       {
@@ -6560,6 +6560,14 @@
                       {
                         "name": "customclass",
                         "value": ""
+                      },
+                      {
+                        "name": "stats_source",
+                        "value": "custom"
+                      },
+                      {
+                        "name": "stats_items",
+                        "value": "[{\"id\":\"67246d0f37a95453837225\",\"params\":[{\"name\":\"icon\",\"value\":\"fa-regular fa-star\"},{\"name\":\"value\",\"value\":\"9.8+\"},{\"name\":\"label\",\"value\":\"Top rate\"},{\"name\":\"text\",\"value\":\"Learners rate our courses highly for clear lessons and practical projects.\"}]},{\"id\":\"326e645d11b6a521256138\",\"params\":[{\"name\":\"icon\",\"value\":\"fa-regular fa-pen-to-square\"},{\"name\":\"value\",\"value\":\"30k\"},{\"name\":\"label\",\"value\":\"Active students\"},{\"name\":\"text\",\"value\":\"A growing community learning new skills with us every day.\"}]},{\"id\":\"b4b0f5f81d45ce43466138\",\"params\":[{\"name\":\"icon\",\"value\":\"fa-regular fa-gem\"},{\"name\":\"value\",\"value\":\"9.8+\"},{\"name\":\"label\",\"value\":\"Certification students\"},{\"name\":\"text\",\"value\":\"Most learners finish their course and earn a certificate of completion.\"}]}]"
                       }
                     ]
                   }
@@ -11186,7 +11194,7 @@
                 "elements": [
                   {
                     "id": "9a8fa6e0dcf07815742477",
-                    "type": "unilearn_about_instructors",
+                    "type": "team_members",
                     "state": 1,
                     "params": [
                       {
@@ -11196,12 +11204,40 @@
                       {
                         "name": "customclass",
                         "value": ""
+                      },
+                      {
+                        "name": "team_label",
+                        "value": "Our team"
+                      },
+                      {
+                        "name": "team_title",
+                        "value": "Meet our expert instructors"
+                      },
+                      {
+                        "name": "team_source",
+                        "value": "custom"
+                      },
+                      {
+                        "name": "team_limit",
+                        "value": "4"
+                      },
+                      {
+                        "name": "team_items",
+                        "value": "[{\"id\":\"90dc6c05ae11d880198162\",\"params\":[{\"name\":\"name\",\"value\":\"Hera Clauren\"},{\"name\":\"role\",\"value\":\"Product Designer\"},{\"name\":\"image\",\"value\":\"/theme/image.php/unilearn/theme/1/about/instructor-1\"},{\"name\":\"rating\",\"value\":\"4.9\"},{\"name\":\"facebook\",\"value\":\"#\"},{\"name\":\"x\",\"value\":\"#\"},{\"name\":\"linkedin\",\"value\":\"#\"},{\"name\":\"youtube\",\"value\":\"#\"}]},{\"id\":\"57788754bed97668089746\",\"params\":[{\"name\":\"name\",\"value\":\"Lina Moreno\"},{\"name\":\"role\",\"value\":\"Digital Marketing Executive\"},{\"name\":\"image\",\"value\":\"/theme/image.php/unilearn/theme/1/about/instructor-2\"},{\"name\":\"rating\",\"value\":\"4.9\"},{\"name\":\"facebook\",\"value\":\"#\"},{\"name\":\"x\",\"value\":\"#\"},{\"name\":\"linkedin\",\"value\":\"#\"},{\"name\":\"youtube\",\"value\":\"#\"}]},{\"id\":\"12165fd29b85a203787932\",\"params\":[{\"name\":\"name\",\"value\":\"Jack Turner\"},{\"name\":\"role\",\"value\":\"Video Editor\"},{\"name\":\"image\",\"value\":\"/theme/image.php/unilearn/theme/1/about/instructor-3\"},{\"name\":\"rating\",\"value\":\"4.9\"},{\"name\":\"facebook\",\"value\":\"#\"},{\"name\":\"x\",\"value\":\"#\"},{\"name\":\"linkedin\",\"value\":\"#\"},{\"name\":\"youtube\",\"value\":\"#\"}]},{\"id\":\"68f8cd3a0f9c2255836678\",\"params\":[{\"name\":\"name\",\"value\":\"Amara Okafor\"},{\"name\":\"role\",\"value\":\"Language\"},{\"name\":\"image\",\"value\":\"/theme/image.php/unilearn/theme/1/about/instructor-4\"},{\"name\":\"rating\",\"value\":\"4.9\"},{\"name\":\"facebook\",\"value\":\"#\"},{\"name\":\"x\",\"value\":\"#\"},{\"name\":\"linkedin\",\"value\":\"#\"},{\"name\":\"youtube\",\"value\":\"#\"}]}]"
+                      },
+                      {
+                        "name": "team_shape_1",
+                        "value": "/theme/image.php/unilearn/theme/1/about/shape-star"
+                      },
+                      {
+                        "name": "team_shape_2",
+                        "value": "/theme/image.php/unilearn/theme/1/about/shape-triangular-5-mint"
                       }
                     ]
                   },
                   {
                     "id": "c70a6fe1c2407815745163",
-                    "type": "unilearn_about_pricing",
+                    "type": "pricing_plans",
                     "state": 1,
                     "params": [
                       {
@@ -11211,6 +11247,42 @@
                       {
                         "name": "customclass",
                         "value": ""
+                      },
+                      {
+                        "name": "pricing_published",
+                        "value": "1"
+                      },
+                      {
+                        "name": "pricing_label",
+                        "value": "Pricing"
+                      },
+                      {
+                        "name": "pricing_title",
+                        "value": "Our educational pricing and|membership plans"
+                      },
+                      {
+                        "name": "pricing_text",
+                        "value": "Our featured courses inspire growth with expert instruction and practical skills."
+                      },
+                      {
+                        "name": "pricing_button",
+                        "value": "Get started"
+                      },
+                      {
+                        "name": "pricing_features_title",
+                        "value": "Features"
+                      },
+                      {
+                        "name": "pricing_popular_label",
+                        "value": "Popular"
+                      },
+                      {
+                        "name": "pricing_items",
+                        "value": "[{\"id\":\"904b52f7d26b3e45214054\",\"params\":[{\"name\":\"name\",\"value\":\"Basic\"},{\"name\":\"price\",\"value\":\"$19\"},{\"name\":\"period\",\"value\":\"/ month\"},{\"name\":\"intro\",\"value\":\"Everything in our free plan, plus:\"},{\"name\":\"features\",\"value\":\"Standard course\\nRegular learning checks\\nLimited access learning\\nGroup discussions\\nEmail support\"},{\"name\":\"popular\",\"value\":\"0\"}]},{\"id\":\"fbebd97b08f95720360442\",\"params\":[{\"name\":\"name\",\"value\":\"Professional\"},{\"name\":\"price\",\"value\":\"$39\"},{\"name\":\"period\",\"value\":\"/ month\"},{\"name\":\"intro\",\"value\":\"Everything in our free plan, plus:\"},{\"name\":\"features\",\"value\":\"Standard course\\nRegular learning checks\\nLimited access learning\\nGroup discussions\\nEmail support\"},{\"name\":\"popular\",\"value\":\"1\"}]},{\"id\":\"224b2a9cfe65e334290480\",\"params\":[{\"name\":\"name\",\"value\":\"Premium\"},{\"name\":\"price\",\"value\":\"$59\"},{\"name\":\"period\",\"value\":\"/ month\"},{\"name\":\"intro\",\"value\":\"Everything in our free plan, plus:\"},{\"name\":\"features\",\"value\":\"Standard course\\nRegular learning checks\\nLimited access learning\\nGroup discussions\\nEmail support\"},{\"name\":\"popular\",\"value\":\"0\"}]}]"
+                      },
+                      {
+                        "name": "pricing_shape",
+                        "value": "/theme/image.php/unilearn/theme/1/about/shape-triangular-3-purple"
                       }
                     ]
                   },
