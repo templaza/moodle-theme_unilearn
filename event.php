@@ -15,10 +15,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Detail page of one site event (the "Read more" button on the Events page).
- *
- * Uses the Moon "event" layout (moon/main_layouts/event.json) with the unilearn_event_detail element.
- * Only visible Site events are shown; viewing requires the same capability as Moon pages (local/moon:view).
+ * Old address of the event detail page: the page now lives in local_moon (/local/moon/event.php).
+ * Kept so links that were already shared keep working.
  *
  * @package   theme_unilearn
  * @license   http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
@@ -27,30 +25,4 @@
 require_once(__DIR__ . '/../../config.php');
 
 $id = required_param('id', PARAM_INT);
-
-$context = context_system::instance();
-$PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/theme/unilearn/event.php', ['id' => $id]));
-
-if (!empty($CFG->forcelogin)) {
-    require_login(null, false);
-}
-require_capability('local/moon:view', $context);
-
-$event = \theme_unilearn\output\events::get_event($id);
-if (!$event) {
-    throw new moodle_exception('invalidevent', 'error', new moodle_url('/local/moon/page.php', ['id' => 'events']));
-}
-
-$name = format_string($event->name, true, ['context' => $context]);
-$PAGE->set_pagelayout('event');
-$PAGE->set_title($name);
-$PAGE->set_heading($name);
-$PAGE->navbar->add(get_string('events_breadcrumb_pages', 'theme_unilearn'));
-$PAGE->navbar->add(get_string('events_page_title', 'theme_unilearn'),
-    new moodle_url('/local/moon/page.php', ['id' => 'events']));
-$PAGE->navbar->add($name);
-$PAGE->set_primary_active_tab('events');
-
-echo $OUTPUT->header();
-echo $OUTPUT->footer();
+redirect(new moodle_url('/local/moon/event.php', ['id' => $id]), null, 0, \core\output\notification::NOTIFY_INFO);
