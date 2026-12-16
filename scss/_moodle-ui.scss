@@ -1624,6 +1624,11 @@ nav.moremenu > ul > li:has(> a.nav-link[href*="/my/courses.php"]),
         display: flex;
         flex-direction: column;
 
+        // The three labels are inline-blocks sized to their text, left-aligned; as flex items they
+        // would stretch to the full card width, so they keep their own width.
+        > .moon-text {
+            align-self: flex-start;
+        }
         > .moon-image:last-child {
             margin-top: auto;
         }
@@ -1744,5 +1749,78 @@ nav.moremenu > ul > li:has(> a.nav-link[href*="/my/courses.php"]),
             padding-top: 56px !important;
             padding-bottom: 56px !important;
         }
+    }
+}
+
+// =====================================================================
+// 44. HD1–HD8: homepage review (dark mode, alignment, readability).
+// =====================================================================
+
+// HD1: dark mode – the purple card beside the video was the brightest area of the page (light lavender with
+// white labels). It stays a brand accent, like the "Ready To Start Learning?" box, but in a dark tone: a deep
+// purple gradient with a faint edge; the labels become translucent with a lavender outline.
+html[data-bs-theme="dark"] #mc-6601f09575c1a496182629 {
+    background: linear-gradient(160deg, #3a2a6e 0%, #2a2048 55%, #221a3a 100%) !important;
+    box-shadow: inset 0 0 0 1px rgba(201, 184, 255, .14);
+
+    .moon-text {
+        background-color: rgba(255, 255, 255, .08) !important;
+        box-shadow: inset 0 0 0 1px rgba(201, 184, 255, .22);
+    }
+    .moon-content-heading {
+        color: #ece6ff !important;
+    }
+}
+
+// HD2: >= 992px the video is as tall as the purple card beside it (it was 6px shorter: its height came from
+// its own padding). The play button stays centred.
+@media (min-width: 992px) {
+    #{$hp-video} .moon-column.col-lg-8 > .moon-video-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+}
+
+// HD7: FAQ answers ran 1100px wide (about 150 characters a line). The list is at most 880px wide and centred.
+#{$hp-faq} .accordion {
+    max-width: 880px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+// HD4: footer bar – "Terms & Conditions" and "Privacy Policy" are links now but keep the colour of the text
+// around them; underline on hover / keyboard focus.
+#mc-6618f35b07485030072621 a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        text-decoration: underline;
+    }
+}
+
+// HD8: the back-to-top button covered the end of "Privacy Policy" at the bottom of the page. >= 992px the
+// footer bar keeps 40px clear on the right; below, where the links are centred, 64px clear below them.
+@media (min-width: 992px) {
+    #mc-6618f35b07485030072621 {
+        padding-right: calc(var(--bs-gutter-x) * .5 + 40px);
+    }
+}
+@media (max-width: 991.98px) {
+    #mc-6618f35b07485030072621 {
+        padding-bottom: 64px;
+    }
+}
+
+// HD6: the student photo beside the testimonials only had room to show a 219px slice at 1440px (it sits mostly
+// off screen). It shows from 1700px, where it is visible enough to read as a person.
+@media (max-width: 1699.98px) {
+    #i-6606080e4f698c31580868 {
+        display: none !important;
     }
 }
