@@ -1624,6 +1624,11 @@ nav.moremenu > ul > li:has(> a.nav-link[href*="/my/courses.php"]),
         display: flex;
         flex-direction: column;
 
+        // The three labels are inline-blocks sized to their text, left-aligned; as flex items they
+        // would stretch to the full card width, so they keep their own width.
+        > .moon-text {
+            align-self: flex-start;
+        }
         > .moon-image:last-child {
             margin-top: auto;
         }
