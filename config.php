@@ -29,7 +29,7 @@ global $CFG;
 $THEME->name = 'unilearn';
 $THEME->sheets = [];
 $THEME->editor_sheets = [];
-$THEME->parents = ['boost', 'moon'];
+$THEME->parents = ['boost'];
 $THEME->enable_dock = false;
 $THEME->yuicssmodules = [];
 $THEME->requiredblocks = '';

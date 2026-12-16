@@ -33,16 +33,18 @@ Moon is a simple theme for the Moon Framework, designed for Moodle LMS.
 * Cursor Effects
 
 ## Requirements
-* Moodle: 4.x, 5.x
-* PHP : 8.2+
-* Moon Framework: 1.0.5 or higher
+* Moodle: 4.3 or higher (tested on 5.x)
+* PHP: 8.1+
+* Moon Framework (`local_moon`): 1.0.16 or higher
+
+UniLearn is built on Boost and does not need Theme Moon.
 
 ## Installation
 1. Download and install the Moon Framework (`local_moon.zip`) from the [Moon Framework releases page](https://github.com/templaza/moodle-local_moon/releases/latest).
-2. Download the latest release of Theme Moon (`theme_unilearn.zip`) from the [Theme Moon releases page](https://github.com/templaza/moodle-theme_unilearn/releases/latest).
+2. Download the latest release of UniLearn (`theme_unilearn.zip`) from the [UniLearn releases page](https://github.com/templaza/moodle-theme_unilearn/releases/latest).
 3. Go to your Moodle site and navigate to Site administration > Plugins > Install plugins.
 4. Upload the downloaded zip file (`local_moon.zip` and `theme_unilearn.zip`) and follow the on-screen instructions to complete the installation.
-5. After installation, go to Site administration > Appearance > Themes > Select theme and choose "Moon" as your active theme.
+5. After installation, go to Site administration > Appearance > Themes > Select theme and choose "UniLearn" as your active theme.
 6. You can now start customizing your Moodle site using the Moon Framework's features and options.
 
 ## Links
