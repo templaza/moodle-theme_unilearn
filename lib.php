@@ -264,8 +264,9 @@ function theme_unilearn_about_page(moodle_page $page) {
 }
 
 /**
- * Theme Moon component file.
- * Serve the files from the theme file areas.
+ * Serve the files of the theme file areas.
+ *
+ * Images of the "images" area that are not stored on the site are served from moon/images.
  *
  * @param stdClass $course
  * @param stdClass $cm
@@ -277,8 +278,21 @@ function theme_unilearn_about_page(moodle_page $page) {
  * @return bool
  */
 function theme_unilearn_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
-    media::plugin_file('theme_unilearn', $context, $filearea, $args, $forcedownload, $options);
-    return true;
+    global $CFG;
+
+    $sent = media::plugin_file('theme_unilearn', $context, $filearea, $args, $forcedownload, $options);
+    if ($sent === false && $filearea === 'images' && $context->contextlevel == CONTEXT_SYSTEM && count($args) >= 2) {
+        // Images of the default layouts that were not uploaded to the site: serve the copy bundled with the theme
+        // (moon/images). An image uploaded with the same name in the Moon media manager takes its place.
+        $itemid = array_shift($args);
+        $parts = array_map(fn($part) => clean_param($part, PARAM_FILE), $args);
+        $base = realpath($CFG->dirroot . '/theme/unilearn/moon/images');
+        $path = realpath($base . '/' . implode('/', $parts));
+        if ((int) $itemid === 0 && $base && $path && strpos($path, $base . DIRECTORY_SEPARATOR) === 0 && is_file($path)) {
+            send_file($path, basename($path), YEARSECS, 0, false, $forcedownload, '', false, $options);
+        }
+    }
+    return false;
 }
 
 /**

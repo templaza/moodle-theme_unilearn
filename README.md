@@ -47,6 +47,15 @@ UniLearn is built on Boost and does not need Theme Moon.
 5. After installation, go to Site administration > Appearance > Themes > Select theme and choose "UniLearn" as your active theme.
 6. You can now start customizing your Moodle site using the Moon Framework's features and options.
 
+## Demo content
+
+Go to **Site administration > Appearance > Themes > Import UniLearn demo** and click **Import demo content**,
+or run `php theme/unilearn/cli/import_demo.php --settings --theme` (`--help` lists the options).
+
+The import adds 4 course categories, 10 courses with their activities, a demo instructor, 6 blog entries and
+9 events. It only adds content: nothing is deleted, and running it again skips what already exists. The demo
+images are placeholders of the right size; replace them with your own.
+
 ## Links
 * [Official Website](https://moonframe.work)
 * [Documentation](https://docs.moonframe.work)

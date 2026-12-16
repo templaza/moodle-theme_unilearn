@@ -1,0 +1,839 @@
+{
+ "instructor": {
+  "username": "unilearn.instructor",
+  "firstname": "Jenny",
+  "lastname": "Vu",
+  "email": "instructor@example.com",
+  "country": "DE",
+  "description": "Jenny is a learning designer and instructor with ten years of experience in online education. She helps teams build courses that people enjoy finishing.",
+  "picture": "instructor.jpg"
+ },
+ "categories": [
+  {
+   "key": "uxui",
+   "layoutid": 1,
+   "name": "UX/UI Design",
+   "description": "Design products people enjoy using: research, interfaces, prototypes and design systems."
+  },
+  {
+   "key": "business",
+   "layoutid": 2,
+   "name": "Business",
+   "description": "Practical skills for managers, founders and sales teams."
+  },
+  {
+   "key": "photoshop",
+   "layoutid": 3,
+   "name": "Photoshop",
+   "description": "Photo editing, retouching and digital painting for every level."
+  },
+  {
+   "key": "datascience",
+   "layoutid": 4,
+   "name": "Data Science",
+   "description": "Work with data: analysis, visualisation and machine learning."
+  }
+ ],
+ "courses": [
+  {
+   "key": "ux-interfaces",
+   "category": "uxui",
+   "fullname": "Designing User-Friendly Interfaces",
+   "shortname": "UX101",
+   "summary": "<p>Learn the principles behind clear, friendly interfaces and apply them to real screens, from layout and typography to colour, feedback and accessibility.</p>",
+   "image": "course-1.jpg",
+   "sections": [
+    {
+     "name": "Foundations of interface design",
+     "activities": [
+      {
+       "type": "page",
+       "name": "What makes an interface easy to use",
+       "text": "Clarity, consistency and feedback are the three habits of every easy interface. In this lesson we look at each of them with everyday examples and simple rules you can apply straight away."
+      },
+      {
+       "type": "url",
+       "name": "Interface checklist",
+       "text": "A one-page checklist to review any screen before you hand it over."
+      },
+      {
+       "type": "forum",
+       "name": "Share a screen you love",
+       "text": "Post a screenshot of an app or website you enjoy using and explain in two or three sentences what makes it work."
+      }
+     ]
+    },
+    {
+     "name": "Layout, type and colour",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Grids and spacing",
+       "text": "Spacing is the quietest part of a design and one of the most important. Learn how to build a simple grid, choose a spacing scale and keep it consistent across screens."
+      },
+      {
+       "type": "page",
+       "name": "Typography for screens",
+       "text": "Pick type sizes, line heights and weights that stay readable on small and large screens, and build a type scale you can reuse."
+      },
+      {
+       "type": "assign",
+       "name": "Redesign a sign-up form",
+       "text": "Take the sign-up form provided and redesign it with a clear layout, helpful labels and friendly error messages. Upload your design as an image or PDF."
+      }
+     ]
+    },
+    {
+     "name": "Accessible by default",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Colour contrast and focus states",
+       "text": "Make sure everyone can read and use your design. We cover contrast ratios, visible focus states and how to test them quickly."
+      },
+      {
+       "type": "assign",
+       "name": "Accessibility review",
+       "text": "Review one of your earlier designs with the accessibility checklist and describe the three changes you would make first."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ux-research",
+   "category": "uxui",
+   "fullname": "UX Research Essentials",
+   "shortname": "UX102",
+   "summary": "<p>Plan and run small, useful research studies: interviews, surveys and usability tests that turn opinions into evidence your team can act on.</p>",
+   "image": "course-2.jpg",
+   "sections": [
+    {
+     "name": "Planning research",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Asking the right questions",
+       "text": "Good research starts with a clear question. Learn to turn a vague worry into a research goal you can answer in a week."
+      },
+      {
+       "type": "forum",
+       "name": "Introduce your project",
+       "text": "Tell the group which product you will study during the course and what you would most like to learn about its users."
+      }
+     ]
+    },
+    {
+     "name": "Talking to users",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Running a user interview",
+       "text": "A practical guide to recruiting participants, writing an interview guide and keeping the conversation open and relaxed."
+      },
+      {
+       "type": "url",
+       "name": "Interview guide template",
+       "text": "A ready-to-use template for your first five interviews."
+      },
+      {
+       "type": "assign",
+       "name": "Interview summary",
+       "text": "Run one interview with a real user and submit a one-page summary with your three most surprising findings."
+      }
+     ]
+    },
+    {
+     "name": "From findings to decisions",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Affinity mapping",
+       "text": "Group your notes, find patterns and turn them into insights the whole team understands."
+      },
+      {
+       "type": "page",
+       "name": "Presenting research",
+       "text": "Short, visual and honest: how to share findings so they change what the team builds next."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ux-prototyping",
+   "category": "uxui",
+   "fullname": "Prototyping with Design Systems",
+   "shortname": "UX103",
+   "summary": "<p>Move faster from idea to clickable prototype by building and using a small design system of reusable components, styles and patterns.</p>",
+   "image": "course-3.jpg",
+   "sections": [
+    {
+     "name": "Design system basics",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Why design systems help",
+       "text": "Design systems save time and keep products consistent. Learn what to include in a first version and what to leave for later."
+      },
+      {
+       "type": "forum",
+       "name": "Questions and answers",
+       "text": "Ask anything about the course material here. Your tutor answers every week."
+      }
+     ]
+    },
+    {
+     "name": "Building components",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Buttons, inputs and cards",
+       "text": "Build the three components every product needs and document their states: default, hover, focus, disabled and error."
+      },
+      {
+       "type": "assign",
+       "name": "Component library",
+       "text": "Create a small library with at least five components and their states, then share a link or export."
+      }
+     ]
+    },
+    {
+     "name": "Clickable prototypes",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Prototyping user flows",
+       "text": "Connect your screens into a flow you can test with users, and keep it simple enough to change quickly."
+      },
+      {
+       "type": "url",
+       "name": "Prototype review checklist",
+       "text": "Use this list before you share a prototype with users or stakeholders."
+      },
+      {
+       "type": "assign",
+       "name": "Final prototype",
+       "text": "Submit a clickable prototype of one complete user flow built with your component library."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "biz-prospecting",
+   "category": "business",
+   "fullname": "Cold Calling & Prospecting",
+   "shortname": "BUS101",
+   "summary": "<p>Prepare better calls, open conversations with confidence and follow up in a way that turns first contacts into real sales opportunities.</p>",
+   "image": "course-4.jpg",
+   "sections": [
+    {
+     "name": "Before the call",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Researching your prospect",
+       "text": "Five minutes of research changes the whole call. Learn where to look and what to note before you pick up the phone."
+      },
+      {
+       "type": "url",
+       "name": "Call planning sheet",
+       "text": "A simple sheet to plan the goal, the opening and the next step of every call."
+      }
+     ]
+    },
+    {
+     "name": "During the call",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Strong openings",
+       "text": "The first twenty seconds decide whether the conversation continues. Practise openings that are short, honest and relevant."
+      },
+      {
+       "type": "page",
+       "name": "Handling objections",
+       "text": "Treat objections as questions. A calm, four-step method to answer the most common ones."
+      },
+      {
+       "type": "forum",
+       "name": "Practice partners",
+       "text": "Find a partner in the group for role-play calls and share what worked for you."
+      }
+     ]
+    },
+    {
+     "name": "After the call",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Follow-up that gets replies",
+       "text": "Write follow-up messages that are useful to the prospect and make the next step easy."
+      },
+      {
+       "type": "assign",
+       "name": "Prospecting plan",
+       "text": "Submit a two-week prospecting plan for your own market with targets, scripts and follow-up steps."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "biz-projects",
+   "category": "business",
+   "fullname": "Project Management Foundations",
+   "shortname": "BUS102",
+   "summary": "<p>Plan, run and close projects with confidence. Learn to set clear goals, build realistic schedules, manage risks and keep everyone informed.</p>",
+   "image": "course-5.jpg",
+   "sections": [
+    {
+     "name": "Starting a project",
+     "activities": [
+      {
+       "type": "page",
+       "name": "The role of a project manager",
+       "text": "What a project manager really does all day, and the skills that matter most in the first year."
+      },
+      {
+       "type": "page",
+       "name": "Writing a project charter",
+       "text": "One page that answers why, what, who and when. Learn to write it and get it approved."
+      }
+     ]
+    },
+    {
+     "name": "Planning the work",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Breaking work into tasks",
+       "text": "Turn big goals into tasks you can estimate, assign and track."
+      },
+      {
+       "type": "url",
+       "name": "Schedule template",
+       "text": "A spreadsheet template for your first project schedule."
+      },
+      {
+       "type": "assign",
+       "name": "Project plan",
+       "text": "Submit a plan for a small project of your choice with tasks, owners and dates."
+      }
+     ]
+    },
+    {
+     "name": "Keeping it on track",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Risks and issues",
+       "text": "Spot risks early, decide what to do about them and keep a simple risk log."
+      },
+      {
+       "type": "forum",
+       "name": "Lessons learned",
+       "text": "Share one thing that went wrong in a project you know and what you would do differently."
+      },
+      {
+       "type": "page",
+       "name": "Closing a project",
+       "text": "Hand over the results, thank the team and capture what you learned for next time."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "biz-ai-strategy",
+   "category": "business",
+   "fullname": "AI Strategy for Business Leaders",
+   "shortname": "BUS103",
+   "summary": "<p>Understand where artificial intelligence can add value to your organisation and how to adopt it responsibly, step by step.</p>",
+   "image": "course-6.jpg",
+   "sections": [
+    {
+     "name": "AI in plain words",
+     "activities": [
+      {
+       "type": "page",
+       "name": "What AI can and cannot do",
+       "text": "A clear, non-technical introduction to the kinds of tasks AI tools do well today and where people stay essential."
+      },
+      {
+       "type": "forum",
+       "name": "Where could AI help you?",
+       "text": "Describe one task in your team that takes too much time and discuss whether AI could help."
+      }
+     ]
+    },
+    {
+     "name": "Finding opportunities",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Choosing the first use case",
+       "text": "Pick a first project that is valuable, low-risk and easy to measure."
+      },
+      {
+       "type": "url",
+       "name": "Use case canvas",
+       "text": "A one-page canvas to describe and compare AI ideas."
+      },
+      {
+       "type": "assign",
+       "name": "Your use case",
+       "text": "Fill in the canvas for one AI idea in your organisation and submit it for feedback."
+      }
+     ]
+    },
+    {
+     "name": "Adopting AI responsibly",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Data, privacy and trust",
+       "text": "The questions to ask about data, privacy and fairness before any AI project starts."
+      },
+      {
+       "type": "page",
+       "name": "Bringing your team along",
+       "text": "Training, communication and small wins: how to help people work well with new tools."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ps-retouching",
+   "category": "photoshop",
+   "fullname": "Photo Retouching Basics",
+   "shortname": "PS101",
+   "summary": "<p>Retouch portraits and product photos naturally. Learn non-destructive editing with layers, masks and adjustment layers.</p>",
+   "image": "course-7.jpg",
+   "sections": [
+    {
+     "name": "Getting started",
+     "activities": [
+      {
+       "type": "page",
+       "name": "A non-destructive workflow",
+       "text": "Keep every edit reversible with layers, masks and smart objects, so you can always go back."
+      },
+      {
+       "type": "forum",
+       "name": "Show your before and after",
+       "text": "Share a before-and-after of your first edit and ask the group for feedback."
+      }
+     ]
+    },
+    {
+     "name": "Retouching portraits",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Skin, eyes and hair",
+       "text": "Gentle techniques that keep skin texture and look natural at any size."
+      },
+      {
+       "type": "assign",
+       "name": "Portrait retouch",
+       "text": "Retouch the practice portrait and submit both the edited image and a screenshot of your layers."
+      }
+     ]
+    },
+    {
+     "name": "Product photos",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Clean backgrounds",
+       "text": "Remove distractions and create clean white or coloured backgrounds for online shops."
+      },
+      {
+       "type": "page",
+       "name": "Colour and consistency",
+       "text": "Match colours across a series of product photos so the whole collection looks consistent."
+      },
+      {
+       "type": "assign",
+       "name": "Product set",
+       "text": "Edit a set of three product photos with matching backgrounds and colours."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ps-painting",
+   "category": "photoshop",
+   "fullname": "Digital Painting: Light and Shadow",
+   "shortname": "PS102",
+   "summary": "<p>Paint convincing light, shadow and depth. A practical course on values, edges and colour for digital illustrators of every level.</p>",
+   "image": "course-8.jpg",
+   "sections": [
+    {
+     "name": "Values first",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Seeing in values",
+       "text": "Learn to see the world in light and dark shapes before you think about colour."
+      },
+      {
+       "type": "assign",
+       "name": "Value study",
+       "text": "Paint a three-value study of a simple still life and upload it."
+      }
+     ]
+    },
+    {
+     "name": "Light and form",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Light sources and cast shadows",
+       "text": "How the direction and size of a light source shape every form in your painting."
+      },
+      {
+       "type": "page",
+       "name": "Hard and soft edges",
+       "text": "Use edges to guide the eye and give your painting depth."
+      },
+      {
+       "type": "forum",
+       "name": "Work in progress",
+       "text": "Post your paintings in progress and give friendly feedback to two classmates."
+      }
+     ]
+    },
+    {
+     "name": "Colour and atmosphere",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Warm light, cool shadows",
+       "text": "A simple colour rule that makes light feel real."
+      },
+      {
+       "type": "assign",
+       "name": "Final painting",
+       "text": "Paint a small scene with one clear light source and submit the final image."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ds-ml-health",
+   "category": "datascience",
+   "fullname": "Machine Learning for Healthcare",
+   "shortname": "DS101",
+   "summary": "<p>Discover how machine learning supports diagnosis, planning and research in healthcare, and practise the basics of building and evaluating a model.</p>",
+   "image": "course-9.jpg",
+   "sections": [
+    {
+     "name": "Machine learning basics",
+     "activities": [
+      {
+       "type": "page",
+       "name": "What is machine learning?",
+       "text": "Learn how models learn from examples, and the difference between training, validation and testing."
+      },
+      {
+       "type": "forum",
+       "name": "Introduce yourself",
+       "text": "Tell the group about your background and what you hope to use machine learning for."
+      }
+     ]
+    },
+    {
+     "name": "Working with health data",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Preparing a dataset",
+       "text": "Clean, explore and split a small health dataset, and spot common problems early."
+      },
+      {
+       "type": "url",
+       "name": "Practice dataset",
+       "text": "Download the anonymised practice dataset used in this course."
+      },
+      {
+       "type": "assign",
+       "name": "Data exploration",
+       "text": "Explore the practice dataset and submit a short report with three charts."
+      }
+     ]
+    },
+    {
+     "name": "Models and evaluation",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Your first model",
+       "text": "Train a simple classification model and read its results."
+      },
+      {
+       "type": "page",
+       "name": "Fair and safe models",
+       "text": "Why accuracy is not enough in healthcare, and how to check a model for bias."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ds-visualisation",
+   "category": "datascience",
+   "fullname": "Data Visualisation with Python",
+   "shortname": "DS102",
+   "summary": "<p>Turn numbers into clear, honest charts. Learn the principles of good visualisation and build charts and small dashboards with Python.</p>",
+   "image": "course-10.jpg",
+   "sections": [
+    {
+     "name": "Principles of good charts",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Choosing the right chart",
+       "text": "Match the chart to the question: comparison, trend, distribution or relationship."
+      },
+      {
+       "type": "forum",
+       "name": "Chart of the week",
+       "text": "Share a chart you found this week and discuss what works and what could be clearer."
+      }
+     ]
+    },
+    {
+     "name": "Charts with Python",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Your first charts",
+       "text": "Create bar, line and scatter charts with Python and change their style step by step."
+      },
+      {
+       "type": "url",
+       "name": "Notebook template",
+       "text": "A ready-made notebook to follow the lessons."
+      },
+      {
+       "type": "assign",
+       "name": "Three charts, one story",
+       "text": "Use the sample data to tell one story with three charts and short captions."
+      }
+     ]
+    },
+    {
+     "name": "Dashboards",
+     "activities": [
+      {
+       "type": "page",
+       "name": "Designing a small dashboard",
+       "text": "Combine a few charts into a dashboard that answers one clear question."
+      },
+      {
+       "type": "assign",
+       "name": "Final dashboard",
+       "text": "Submit a dashboard for a dataset of your choice with a short explanation."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "blog": [
+  {
+   "key": "motivation",
+   "subject": "Why Intrinsic Motivation Matters for Students",
+   "tags": [
+    "School",
+    "Class",
+    "Education"
+   ],
+   "image": "blog-1.jpg",
+   "summary": "<p>Grades and rewards can get students started, but curiosity keeps them going. Learners who care about a topic for its own sake study more steadily, ask better questions and remember more.</p><p>Teachers can support this kind of motivation with small, practical choices: giving learners some say in what they work on, showing how a topic connects to real life, and celebrating progress rather than only final results.</p><p>Online courses can do the same. Short lessons, clear goals and regular feedback help learners feel that they are getting somewhere, and that feeling is often the best reason to come back tomorrow.</p>"
+  },
+  {
+   "key": "leadership",
+   "subject": "Leading a Team That Learns Together",
+   "tags": [
+    "Online Learning",
+    "Students",
+    "Teaching"
+   ],
+   "image": "blog-2.jpg",
+   "summary": "<p>The best teams are not the ones that already know everything; they are the ones that keep learning. Leaders set the tone by sharing what they are learning themselves.</p><p>Simple habits help: a short weekly session where one person teaches the others, a shared list of useful courses, and time in the calendar that is protected for learning.</p><p>Over a few months these habits add up to a team that adapts faster, asks for help earlier and enjoys its work more.</p>"
+  },
+  {
+   "key": "ai-teaching",
+   "subject": "When AI Helps in the Classroom",
+   "tags": [
+    "Motivation",
+    "Technology",
+    "School"
+   ],
+   "image": "blog-3.jpg",
+   "summary": "<p>AI tools can draft quiz questions, summarise long texts and suggest examples in seconds. Used well, they free teachers to spend more time with their learners.</p><p>The key word is \"well\". Teachers stay responsible for what is taught, check what the tools produce, and help learners understand when to trust a tool and when to think for themselves.</p><p>Start small: pick one routine task, try a tool for a month and decide together with your colleagues whether it really saves time.</p>"
+  },
+  {
+   "key": "access",
+   "subject": "Making Online Courses Work for Every Learner",
+   "tags": [
+    "Class",
+    "Education",
+    "Online Learning"
+   ],
+   "image": "blog-4.jpg",
+   "summary": "<p>Not every learner has a fast connection, a quiet room or a large screen. Courses that work on a phone, load quickly and can be followed offline reach many more people.</p><p>Captions on videos, clear headings and good contrast help everyone, not only learners with a disability. Short activities that can be finished in ten minutes fit into busy days.</p><p>A quick check with a phone and a slow connection before publishing a course is one of the most useful habits a course designer can have.</p>"
+  },
+  {
+   "key": "budgets",
+   "subject": "Planning a Training Budget That Lasts",
+   "tags": [
+    "Students",
+    "Teaching",
+    "Motivation"
+   ],
+   "image": "blog-5.jpg",
+   "summary": "<p>A training budget goes further when it is planned around skills, not around events. Start by listing the skills your team will need next year and the people who need them most.</p><p>Mix formats: online courses for the basics, workshops for practice and mentoring for the hardest topics. Online learning is usually the most flexible part of the plan.</p><p>Review the plan every quarter. Move money towards what is working and stop paying for courses nobody finishes.</p><p>Finally, share the results. When people see that learning leads to new projects and promotions, they take part more willingly.</p>"
+  },
+  {
+   "key": "habits",
+   "subject": "Five Study Habits for Busy Adults",
+   "tags": [
+    "Technology",
+    "School",
+    "Class"
+   ],
+   "image": "blog-6.jpg",
+   "summary": "<p>Studying next to a job and a family is hard, but a few habits make it much easier.</p><p>Study at the same time every day, even if only for twenty minutes. Keep your materials in one place so you can start straight away. Set one small goal per session and write it down.</p><p>Teach what you learn to someone else; explaining a topic is the fastest way to find the gaps in your understanding. And take real breaks: a short walk does more for your memory than another coffee.</p><p>Small, regular steps beat long weekend marathons every time.</p>"
+  }
+ ],
+ "events": [
+  {
+   "key": "event-1",
+   "name": "Learning Online: What Students Really Think",
+   "offsetdays": 0,
+   "days": 3,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-1.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Learning Online: What Students Really Think</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Learning Online: What Students Really Think brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Keynote talks from experienced educators</li><li>Hands-on workshops in small groups</li><li>Live Q&amp;A with instructors</li><li>Time to meet other learners</li><li>Certificate of attendance</li><li>Free learning resources to take home</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-5.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 850<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-1.jpg",
+    "event-5.jpg"
+   ]
+  },
+  {
+   "key": "event-2",
+   "name": "Networking Skills: Connect and Collaborate",
+   "offsetdays": 21,
+   "days": 2,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-2.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Networking Skills: Connect and Collaborate</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Networking Skills: Connect and Collaborate brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Practical tips you can use the next day</li><li>Real examples from online classrooms</li><li>Group activities and discussion</li><li>Mentoring from course authors</li><li>Snacks and drinks included</li><li>Slides and recordings after the event</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-6.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 300<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-2.jpg",
+    "event-6.jpg"
+   ]
+  },
+  {
+   "key": "event-3",
+   "name": "Creative Teaching Seminar",
+   "offsetdays": 35,
+   "days": 1,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-3.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Creative Teaching Seminar</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Creative Teaching Seminar brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Keynote talks from experienced educators</li><li>Hands-on workshops in small groups</li><li>Live Q&amp;A with instructors</li><li>Time to meet other learners</li><li>Certificate of attendance</li><li>Free learning resources to take home</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-7.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 120<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-3.jpg",
+    "event-7.jpg"
+   ]
+  },
+  {
+   "key": "event-4",
+   "name": "Project-Based Learning in Practice",
+   "offsetdays": 56,
+   "days": 2,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-4.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Project-Based Learning in Practice</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Project-Based Learning in Practice brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Practical tips you can use the next day</li><li>Real examples from online classrooms</li><li>Group activities and discussion</li><li>Mentoring from course authors</li><li>Snacks and drinks included</li><li>Slides and recordings after the event</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-8.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 450<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-4.jpg",
+    "event-8.jpg"
+   ]
+  },
+  {
+   "key": "event-5",
+   "name": "Digital Classroom Workshop for Teachers",
+   "offsetdays": 77,
+   "days": 1,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-5.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Digital Classroom Workshop for Teachers</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Digital Classroom Workshop for Teachers brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Keynote talks from experienced educators</li><li>Hands-on workshops in small groups</li><li>Live Q&amp;A with instructors</li><li>Time to meet other learners</li><li>Certificate of attendance</li><li>Free learning resources to take home</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-9.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 80<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-5.jpg",
+    "event-9.jpg"
+   ]
+  },
+  {
+   "key": "event-6",
+   "name": "Mentoring Night: Meet Alumni and Instructors",
+   "offsetdays": 98,
+   "days": 1,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-6.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Mentoring Night: Meet Alumni and Instructors</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Mentoring Night: Meet Alumni and Instructors brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Practical tips you can use the next day</li><li>Real examples from online classrooms</li><li>Group activities and discussion</li><li>Mentoring from course authors</li><li>Snacks and drinks included</li><li>Slides and recordings after the event</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-1.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 200<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-6.jpg",
+    "event-1.jpg"
+   ]
+  },
+  {
+   "key": "event-7",
+   "name": "Creative Coding Bootcamp for Beginners",
+   "offsetdays": 119,
+   "days": 5,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-7.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Creative Coding Bootcamp for Beginners</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Creative Coding Bootcamp for Beginners brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Keynote talks from experienced educators</li><li>Hands-on workshops in small groups</li><li>Live Q&amp;A with instructors</li><li>Time to meet other learners</li><li>Certificate of attendance</li><li>Free learning resources to take home</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-2.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 60<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-7.jpg",
+    "event-2.jpg"
+   ]
+  },
+  {
+   "key": "event-8",
+   "name": "Study Together: Smarter Group Learning",
+   "offsetdays": 140,
+   "days": 1,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-8.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Study Together: Smarter Group Learning</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Study Together: Smarter Group Learning brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Practical tips you can use the next day</li><li>Real examples from online classrooms</li><li>Group activities and discussion</li><li>Mentoring from course authors</li><li>Snacks and drinks included</li><li>Slides and recordings after the event</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-3.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 150<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-8.jpg",
+    "event-3.jpg"
+   ]
+  },
+  {
+   "key": "event-9",
+   "name": "Design Thinking: From Idea to Prototype",
+   "offsetdays": 161,
+   "days": 2,
+   "location": "UniLearn Campus, 12 Example Street, Springfield",
+   "description": "<p><img src=\"@@PLUGINFILE@@/event-9.jpg\" alt=\"\" class=\"img-fluid\"></p><p>Join us for <strong>Design Thinking: From Idea to Prototype</strong>: talks, hands-on sessions and time to meet other learners and instructors.</p><h3>About The Event</h3><p>Design Thinking: From Idea to Prototype brings together learners, teachers and course authors for a day of practical sessions. Every session is short, hands-on and built around examples you can reuse in your own learning or teaching.</p><p>Whether you are new to the topic or already experienced, you will leave with ideas to try the next day and new people to learn with.</p><ul><li>Keynote talks from experienced educators</li><li>Hands-on workshops in small groups</li><li>Live Q&amp;A with instructors</li><li>Time to meet other learners</li><li>Certificate of attendance</li><li>Free learning resources to take home</li></ul><h3>Where The Event?</h3><p>The event takes place at UniLearn Campus, 12 Example Street, Springfield. The venue is close to public transport and fully accessible. Doors open thirty minutes before the first session.</p><p><img src=\"@@PLUGINFILE@@/event-4.jpg\" alt=\"\" class=\"img-fluid\"></p><h3>What Will I Learn From This Event?</h3><p>You will learn practical methods that make learning more engaging, see how other teams use online tools, and practise new skills in small groups with experienced mentors.</p><p>All slides and recordings are shared with participants after the event.</p><p>Seats: 240<br>Phone: +1 555 0100 200</p>",
+   "images": [
+    "event-9.jpg",
+    "event-4.jpg"
+   ]
+  }
+ ],
+ "settings": {
+  "core": {
+   "custommenuitems": "Pages\n-About Us|/local/moon/page.php?id=about\nCourses\n-All courses|/course/\n-Course search|/course/search.php\nEvent\n-Events|/local/moon/page.php?id=events\n-Calendar|/calendar/view.php?view=upcoming\nBlog|/blog/\nContact|/local/moon/page.php?id=contact",
+   "customusermenuitems": "mycourses,core|/my/courses.php\nprofile,moodle|/user/profile.php\ngrades,grades|/grade/report/mygrades.php\nprivatefiles,moodle|/user/files.php\nreports,core_reportbuilder|/reportbuilder/index.php",
+   "enablemycourses": "1",
+   "enableblogs": "1",
+   "bloglevel": "5"
+  },
+  "theme_unilearn": {
+   "demolearners": "1"
+  }
+ }
+}

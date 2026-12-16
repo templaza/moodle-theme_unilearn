@@ -30,3 +30,13 @@ $section = optional_param('section', '', PARAM_ALPHANUMEXT);
 if ($section === 'themesettingunilearn') {
     redirect(new moodle_url('/local/moon/index.php?theme=unilearn'));
 }
+
+// One-step import of the demo content.
+if ($hassiteconfig) {
+    $ADMIN->add('themes', new admin_externalpage(
+        'theme_unilearn_demo',
+        get_string('demo_import', 'theme_unilearn'),
+        new moodle_url('/theme/unilearn/demo.php'),
+        'moodle/site:config'
+    ));
+}
