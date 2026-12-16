@@ -1916,10 +1916,11 @@ html[data-bs-theme="dark"] #mc-6601f09575c1a496182629 {
         margin-top: 32px !important;
     }
 }
-// >= 992px the tall photo's frame stays 430px; the photo fills it (at 1200px it was 395px high, so its
-// rounded bottom corners were empty frame too).
+// >= 992px the tall photo's frame stays 430px; the photo fills its width and height (at 1200px it was 395px
+// high, so its rounded bottom corners were empty frame too).
 @media (min-width: 992px) {
     #{$ul-home-about} #i-6605f64c32ab9c69186968 img {
+        width: 100%;
         height: 100%;
         object-fit: cover;
     }
