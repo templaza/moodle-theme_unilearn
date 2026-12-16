@@ -59,3 +59,25 @@ $string['contact_map_location'] = '207 Beverley Rd, Brooklyn, NY 11218, United S
 $string['map_location_field'] = 'Address shown on the map (empty = UniLearn address)';
 
 // Homepage — featured courses element (cards: template local_moon/course_card).
+
+// Demo content importer (Site administration > Appearance > Themes > Import UniLearn demo).
+$string['demo_import'] = 'Import UniLearn demo';
+$string['demo_intro'] = 'Add the UniLearn demo content to this site: {$a->categories} course categories, {$a->courses} courses with {$a->activities} activities, an instructor, {$a->blog} blog entries and {$a->events} events. The images are placeholders that you can replace with your own.';
+$string['demo_safe'] = 'The import only adds content. Nothing on the site is deleted, and running it again skips what already exists.';
+$string['demo_settings'] = 'Also apply the demo site settings';
+$string['demo_settings_help'] = 'Replaces the custom menu and the user menu with the UniLearn menus, shows "My courses" and makes blogs visible to everyone. The previous values are saved in the theme settings (demo_previous_*).';
+$string['demo_theme'] = 'Make UniLearn the site theme';
+$string['demo_run'] = 'Import demo content';
+$string['demo_done'] = 'The demo content has been imported.';
+$string['demo_missing'] = 'The demo data (theme/unilearn/demo/content.json) is missing or damaged.';
+$string['demo_page_more'] = 'This is demo content. Replace it with your own lesson: text, images, videos or files.';
+$string['demo_log_blog'] = 'Blog entry added: {$a}';
+$string['demo_log_category'] = 'Category added: {$a}';
+$string['demo_log_course'] = 'Course added: {$a}';
+$string['demo_log_done'] = 'Done. Theme caches purged.';
+$string['demo_log_event'] = 'Event added: {$a}';
+$string['demo_log_layout'] = 'Layout updated for the new categories: {$a}';
+$string['demo_log_settings'] = 'Demo site settings applied.';
+$string['demo_log_skip'] = 'Already on the site, skipped: {$a}';
+$string['demo_log_theme'] = 'UniLearn is now the site theme.';
+$string['demo_log_user'] = 'Instructor added: {$a}';

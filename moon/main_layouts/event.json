@@ -834,7 +834,7 @@
                       },
                       {
                         "name": "background_image",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/image-blog-breadcrumb.jpg"
+                        "value": "/pluginfile.php/1/theme_unilearn/images/0/banner-blog.jpg"
                       },
                       {
                         "name": "background_repeat",
@@ -1121,7 +1121,7 @@
           },
           {
             "name": "background_image",
-            "value": "/pluginfile.php/1/theme_unilearn/images/0/marvin-meyer-SYTO3xs06fU-unsplash.jpg"
+            "value": "/pluginfile.php/1/theme_unilearn/images/0/banner-6.jpg"
           },
           {
             "name": "background_repeat",
@@ -1369,7 +1369,7 @@
                       },
                       {
                         "name": "events_default_image",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/image-blog-breadcrumb.jpg"
+                        "value": "/pluginfile.php/1/theme_unilearn/images/0/banner-blog.jpg"
                       }
                     ]
                   }
@@ -1703,7 +1703,7 @@
                       },
                       {
                         "name": "events_default_image",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/image-blog-breadcrumb.jpg"
+                        "value": "/pluginfile.php/1/theme_unilearn/images/0/banner-blog.jpg"
                       }
                     ]
                   },
