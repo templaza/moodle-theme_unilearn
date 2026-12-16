@@ -1824,3 +1824,103 @@ html[data-bs-theme="dark"] #mc-6601f09575c1a496182629 {
         display: none !important;
     }
 }
+
+// =====================================================================
+// 45. HE1–HE3: homepage review (side margins >= 1200px, intro spacing, About photos).
+// =====================================================================
+
+// HE1: >= 1200px Bootstrap's fixed container widths (1140px, then 1320px from 1400px) made the side margin
+// jump (39px at 1200px, 138px at 1399px, 69px at 1440px). Moon sections now keep the same 1296px content
+// width as at 1440px, with at least 30px at each side: the margin grows evenly with the screen and joins the
+// 30px of HM5 (section 43) below about 1356px. Applies to every page.
+@media (min-width: 1200px) {
+    .moon-section > .container {
+        max-width: 1356px;
+        padding-right: 30px;
+        padding-left: 30px;
+    }
+}
+
+// HE2: the same space between a section's intro (title / text) and its content: 56px >= 992px, 48px from
+// 768px, 40px below (Featured courses had 14px on phones). The values below are the margins that give these
+// gaps; the staggered categories keep their own spacing >= 1200px.
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    #{$hp-cats} .moon-row:has(> .moon-column.col-lg-3) {
+        margin-top: 52px;
+    }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+    #{$hp-cats} .moon-row:has(> .moon-column.col-lg-3) {
+        margin-top: 44px;
+    }
+}
+@media (max-width: 767.98px) {
+    #{$hp-cats} .moon-row:has(> .moon-column.col-lg-3) {
+        margin-top: 36px;
+    }
+}
+#mc-6605ca1944f72c28699598 {
+    margin-top: 52px !important;
+}
+#t-66060d21b3fac812747880 {
+    margin-top: 56px !important;
+}
+#a-660734bb1d69c018693312 {
+    margin-top: 56px !important;
+}
+@media (max-width: 991.98px) {
+    #mc-6605ca1944f72c28699598 {
+        margin-top: 44px !important;
+    }
+    #t-66060d21b3fac812747880,
+    #a-660734bb1d69c018693312 {
+        margin-top: 48px !important;
+    }
+}
+@media (max-width: 767.98px) {
+    #mc-6605ca1944f72c28699598 {
+        margin-top: 36px !important;
+    }
+    #t-66060d21b3fac812747880 {
+        margin-top: 56px !important;
+    }
+    #a-660734bb1d69c018693312 {
+        margin-top: 40px !important;
+    }
+}
+
+// HE3: About photos below 992px (homepage and About page). The photo frames kept the 430px desktop height
+// while the photos were 420px / 300px high, so the rounded bottom corners were empty frame and the text sat
+// up to 190px below the photos. The frames now take the photo heights, the two photo columns start at the
+// same height, and the text is 40px (32px on phones) below the photos.
+@media (max-width: 991.98px) {
+    #{$ul-home-about} {
+        #i-6605f64c32ab9c69186968,
+        #i-6605f6a2d28c2496277886,
+        #i-6605f6c393782033359401 {
+            .as-image-wrapper {
+                height: auto !important;
+            }
+        }
+        #mc-6605f6406d3eac83233783 {
+            margin-top: 0 !important;
+        }
+        #mc-6605f5eacd0c8065873626 {
+            margin-top: 40px !important;
+            padding-top: 0 !important;
+        }
+    }
+}
+@media (max-width: 575.98px) {
+    #{$ul-home-about} #mc-6605f5eacd0c8065873626 {
+        margin-top: 32px !important;
+    }
+}
+// >= 992px the tall photo's frame stays 430px; the photo fills it (at 1200px it was 395px high, so its
+// rounded bottom corners were empty frame too).
+@media (min-width: 992px) {
+    #{$ul-home-about} #i-6605f64c32ab9c69186968 img {
+        height: 100%;
+        object-fit: cover;
+    }
+}
