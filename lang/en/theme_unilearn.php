@@ -59,3 +59,12 @@ $string['contact_map_location'] = '207 Beverley Rd, Brooklyn, NY 11218, United S
 $string['map_location_field'] = 'Address shown on the map (empty = UniLearn address)';
 
 // Homepage — featured courses element (cards: template local_moon/course_card).
+
+// Starter content (Site administration > Appearance > Themes > UniLearn starter content).
+$string['demo_heading'] = 'UniLearn starter content';
+$string['demo_intro'] = 'The starter content fills the UniLearn pages on a new site: the main menu (About Us, Courses, Events, Contact), three course categories with two courses each, and four upcoming site events. It is added automatically when UniLearn is installed on a site without courses. Edit or delete the items like any other course or event, or remove all of them here.';
+$string['demo_install'] = 'Add starter content';
+$string['demo_remove'] = 'Remove starter content';
+$string['demo_status_installed'] = 'The starter content is on this site.';
+$string['demo_installed'] = 'Starter content added: {$a->categories} categories, {$a->courses} courses, {$a->events} events.';
+$string['demo_removed'] = 'Starter content removed: {$a->categories} categories, {$a->courses} courses, {$a->events} events.';

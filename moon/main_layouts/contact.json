@@ -834,7 +834,7 @@
                       },
                       {
                         "name": "background_image",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/image-blog-breadcrumb.jpg"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/breadcrumb"
                       },
                       {
                         "name": "background_repeat",
@@ -1121,7 +1121,7 @@
           },
           {
             "name": "background_image",
-            "value": "/pluginfile.php/1/theme_unilearn/images/0/campaign-creators-RSc6D7bO0fA-unsplash.jpg"
+            "value": "/theme/image.php/unilearn/theme/1/demo/section-bg"
           },
           {
             "name": "background_repeat",
@@ -2048,7 +2048,7 @@
                       },
                       {
                         "name": "partner_logo_1",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/partner-01.png"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/logo-1"
                       },
                       {
                         "name": "partner_link_1",
@@ -2056,7 +2056,7 @@
                       },
                       {
                         "name": "partner_logo_2",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/partner-02.png"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/logo-2"
                       },
                       {
                         "name": "partner_link_2",
@@ -2064,7 +2064,7 @@
                       },
                       {
                         "name": "partner_logo_3",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/partner-03.png"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/logo-3"
                       },
                       {
                         "name": "partner_link_3",
@@ -2072,7 +2072,7 @@
                       },
                       {
                         "name": "partner_logo_4",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/partner-04.png"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/logo-4"
                       },
                       {
                         "name": "partner_link_4",
@@ -2080,7 +2080,7 @@
                       },
                       {
                         "name": "partner_logo_5",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/partner-05.png"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/logo-5"
                       },
                       {
                         "name": "partner_link_5",
@@ -3680,7 +3680,7 @@
           },
           {
             "name": "background_image",
-            "value": "/pluginfile.php/1/theme_unilearn/images/0/wave-footer.png"
+            "value": "/theme/image.php/unilearn/theme/1/demo/footer-wave"
           },
           {
             "name": "background_repeat",

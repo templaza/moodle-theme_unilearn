@@ -833,7 +833,7 @@
                       },
                       {
                         "name": "background_image",
-                        "value": "http://localhost:8080/pluginfile.php/1/theme_unilearn/images/0/image-blog-breadcrumb.jpg"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/breadcrumb"
                       },
                       {
                         "name": "background_repeat",
@@ -1120,7 +1120,7 @@
           },
           {
             "name": "background_image",
-            "value": "/pluginfile.php/1/theme_unilearn/images/0/jodie-cook-SJTlLA-dZac-unsplash.jpg"
+            "value": "/theme/image.php/unilearn/theme/1/demo/section-bg"
           },
           {
             "name": "background_repeat",
@@ -3009,7 +3009,7 @@
           },
           {
             "name": "background_image",
-            "value": "http://localhost:8080/pluginfile.php/1/theme_unilearn/images/0/wave-footer.png"
+            "value": "/theme/image.php/unilearn/theme/1/demo/footer-wave"
           },
           {
             "name": "background_repeat",

@@ -834,7 +834,7 @@
                       },
                       {
                         "name": "background_image",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/image-blog-breadcrumb.jpg"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/breadcrumb"
                       },
                       {
                         "name": "background_repeat",
@@ -1121,7 +1121,7 @@
           },
           {
             "name": "background_image",
-            "value": "/pluginfile.php/1/theme_unilearn/images/0/marvin-meyer-SYTO3xs06fU-unsplash.jpg"
+            "value": "/theme/image.php/unilearn/theme/1/demo/section-bg"
           },
           {
             "name": "background_repeat",
@@ -1369,7 +1369,7 @@
                       },
                       {
                         "name": "events_default_image",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/image-blog-breadcrumb.jpg"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/breadcrumb"
                       }
                     ]
                   }
@@ -1703,7 +1703,7 @@
                       },
                       {
                         "name": "events_default_image",
-                        "value": "/pluginfile.php/1/theme_unilearn/images/0/image-blog-breadcrumb.jpg"
+                        "value": "/theme/image.php/unilearn/theme/1/demo/breadcrumb"
                       }
                     ]
                   },
@@ -2678,7 +2678,7 @@
           },
           {
             "name": "background_image",
-            "value": "/pluginfile.php/1/theme_unilearn/images/0/wave-footer.png"
+            "value": "/theme/image.php/unilearn/theme/1/demo/footer-wave"
           },
           {
             "name": "background_repeat",
