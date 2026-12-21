@@ -44,15 +44,22 @@ Images in the demo layouts are lightweight placeholders (`pix/demo`). Replace th
 ## Ready after installation
 On a new Moodle site (no courses and no site events yet), installing UniLearn:
 * makes UniLearn the site theme and turns off Moodle's own front page lists (the UniLearn home page lists the courses),
-* sets the main menu: About Us, Courses, Events, Contact (on any site, if the menu is empty),
-* adds starter content: 3 course categories, 6 courses with a course image and 4 short lessons each (guest access on), and 4 upcoming site events.
+* imports the demo content with the demo site settings (see below) on the first page you open after the installation,
+* hides the empty default category ("Category 1").
 
-The starter content is finished on the first page you open after the installation. Remove it, or add it on an existing site, in Site administration > Appearance > Themes > UniLearn starter content, or from the command line:
+On a site that already has courses, UniLearn only sets the main menu (if the menu is empty); import the demo content yourself if you want it.
 
-```
-php theme/unilearn/cli/demo.php --install
-php theme/unilearn/cli/demo.php --remove
-```
+## Demo content
+Go to **Site administration > Appearance > Themes > UniLearn demo content** and click **Import demo content**,
+or run `php theme/unilearn/cli/import_demo.php --settings --theme` (`--help` lists the options).
+
+The import adds 4 course categories, 10 courses with their activities, a demo instructor, 6 blog entries and
+9 events. It only adds content: nothing is deleted, and running it again skips what already exists. The demo
+images are placeholders of the right size; replace them with your own.
+
+**Remove demo content** on the same page (or `php theme/unilearn/cli/import_demo.php --remove`) deletes the demo
+items again and restores the site settings and layouts the import changed. Courses you added to a demo category
+are kept, and so is that category.
 
 ## Installation
 1. Download and install the Moon Framework (`local_moon.zip`) from the [Moon Framework releases page](https://github.com/templaza/moodle-local_moon/releases/latest).
