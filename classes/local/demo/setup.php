@@ -20,7 +20,8 @@ namespace theme_unilearn\local\demo;
  * Ready-to-use site right after UniLearn is installed.
  *
  * On a new site (no courses, no site events) UniLearn becomes the site theme, Moodle's own front page lists are
- * hidden and the demo content is imported with the demo site settings, so every UniLearn page has content.
+ * hidden, visitors can open the home page without logging in and the demo content is imported with the demo site
+ * settings, so every UniLearn page has content.
  * A site that already has content only gets the main menu, and only when it has none.
  *
  * Courses with activities cannot be created while Moodle installs plugins, and a new Moodle site writes the
@@ -79,6 +80,7 @@ class setup {
             if ($pending === 'site' && self::site_is_empty()) {
                 set_config('frontpage', 'none');
                 set_config('frontpageloggedin', 'none');
+                self::open_site_home();
                 (new importer())->run(true, true);
                 self::hide_default_category();
             } else {
@@ -89,6 +91,22 @@ class setup {
             debugging('UniLearn demo content was not imported: ' . $e->getMessage(), DEBUG_DEVELOPER);
         } finally {
             $lock->release();
+        }
+    }
+
+    /**
+     * Let visitors see the UniLearn home page on a new site.
+     *
+     * Since Moodle 5.3 a new site asks every visitor to log in (forcelogin) and has no Home page (enablemyhome),
+     * so the UniLearn pages would only show the login form. Both are opened, as on earlier Moodle versions;
+     * administrators can change them again ("Force users to log in" and "Enable Home" in Site administration).
+     *
+     * @return void
+     */
+    protected static function open_site_home(): void {
+        set_config('forcelogin', 0);
+        if (get_config('core', 'enablemyhome') !== false) {
+            set_config('enablemyhome', 1);
         }
     }
 
