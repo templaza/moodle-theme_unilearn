@@ -40,6 +40,10 @@ use local_moon\library\helper\media;
  * @param moodle_page $page
  */
 function theme_unilearn_page_init(moodle_page $page) {
+    // First page after installation: main menu and, on a new site, front page and starter content (db/install.php).
+    if (get_config('theme_unilearn', 'setuppending')) {
+        \theme_unilearn\local\demo_content::finish_setup();
+    }
     $features = array_diff(\local_moon\library\features::ALL, [\local_moon\library\features::SIGNIN_LABEL]);
     \local_moon\library\features::page_init($page, $features);
     theme_unilearn_about_page($page);

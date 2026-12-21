@@ -35,11 +35,24 @@ UniLearn is an education theme for Moodle LMS, built on Boost and the Moon Frame
 ## Requirements
 * Moodle: 4.3 or higher (tested on 5.x)
 * PHP: 8.1+
-* Moon Framework (`local_moon`): 1.0.20 or higher
+* Moon Framework (`local_moon`): 1.0.21 or higher
 
 UniLearn is a child theme of Boost. No other theme is needed.
 
 Images in the demo layouts are lightweight placeholders (`pix/demo`). Replace them with your own images in the Moon layout builder.
+
+## Ready after installation
+On a new Moodle site (no courses and no site events yet), installing UniLearn:
+* makes UniLearn the site theme and turns off Moodle's own front page lists (the UniLearn home page lists the courses),
+* sets the main menu: About Us, Courses, Events, Contact (on any site, if the menu is empty),
+* adds starter content: 3 course categories, 6 courses with a course image and 4 short lessons each (guest access on), and 4 upcoming site events.
+
+The starter content is finished on the first page you open after the installation. Remove it, or add it on an existing site, in Site administration > Appearance > Themes > UniLearn starter content, or from the command line:
+
+```
+php theme/unilearn/cli/demo.php --install
+php theme/unilearn/cli/demo.php --remove
+```
 
 ## Installation
 1. Download and install the Moon Framework (`local_moon.zip`) from the [Moon Framework releases page](https://github.com/templaza/moodle-local_moon/releases/latest).

@@ -30,3 +30,9 @@ $section = optional_param('section', '', PARAM_ALPHANUMEXT);
 if ($section === 'themesettingunilearn') {
     redirect(new moodle_url('/local/moon/index.php?theme=unilearn'));
 }
+
+// UniLearn starter content (demo categories, courses and events): Site administration > Appearance > Themes.
+if ($hassiteconfig) {
+    $ADMIN->add('themes', new admin_externalpage('theme_unilearn_demo',
+        get_string('demo_heading', 'theme_unilearn'), new moodle_url('/theme/unilearn/demo.php')));
+}
