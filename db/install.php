@@ -24,26 +24,16 @@
  */
 
 /**
- * Set the main menu (when empty) and, on a site without courses and site events, use UniLearn as the site theme,
- * hide Moodle's own front page lists and add the starter content, so the UniLearn pages are complete right
- * after installation.
+ * Prepare a ready-to-use site: on a site without courses and site events, UniLearn becomes the site theme and
+ * the demo content is imported on the first page after the installation; other sites only get the main menu
+ * (if they had none). See {@see \theme_unilearn\local\demo\setup}.
  *
- * Sites that already have content only get the menu (if they had none); the starter content can be added
- * or removed later in Site administration > Appearance > Themes > UniLearn starter content.
- *
- * Courses with activities cannot be created while Moodle installs plugins, and a new Moodle site writes the
- * default value of every admin setting after the plugins are installed. So the work is finished on the first
- * page after the installation: see {@see \theme_unilearn\local\demo_content::finish_setup()}.
+ * The demo content can be imported or removed later in Site administration > Appearance > Themes >
+ * UniLearn demo content.
  *
  * @return bool
  */
 function xmldb_theme_unilearn_install() {
-    $empty = \theme_unilearn\local\demo_content::site_is_empty();
-    set_config('setuppending', $empty ? 'site' : 'menu', 'theme_unilearn');
-    \theme_unilearn\local\demo_content::set_menu();
-    if ($empty) {
-        set_config('theme', 'unilearn');
-        \theme_unilearn\local\demo_content::set_frontpage();
-    }
+    \theme_unilearn\local\demo\setup::start();
     return true;
 }

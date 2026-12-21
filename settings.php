@@ -31,8 +31,12 @@ if ($section === 'themesettingunilearn') {
     redirect(new moodle_url('/local/moon/index.php?theme=unilearn'));
 }
 
-// UniLearn starter content (demo categories, courses and events): Site administration > Appearance > Themes.
+// Import or remove the demo content: Site administration > Appearance > Themes > UniLearn demo content.
 if ($hassiteconfig) {
-    $ADMIN->add('themes', new admin_externalpage('theme_unilearn_demo',
-        get_string('demo_heading', 'theme_unilearn'), new moodle_url('/theme/unilearn/demo.php')));
+    $ADMIN->add('themes', new admin_externalpage(
+        'theme_unilearn_demo',
+        get_string('demo_import', 'theme_unilearn'),
+        new moodle_url('/theme/unilearn/demo.php'),
+        'moodle/site:config'
+    ));
 }

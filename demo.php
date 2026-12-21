@@ -15,47 +15,91 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * UniLearn starter content: add or remove the demo categories, courses and events.
+ * Admin page: import the UniLearn demo content in one step, or remove it.
  *
  * @package   theme_unilearn
- * @author    Moon Framework Team https://moonframe.work
  * @copyright Copyright (C) 2026 MoonFrame.work.
- * @license https://www.gnu.org/licenses/gpl-3.0.html GNU/GPLv3 or Later
+ * @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
-use theme_unilearn\local\demo_content;
-
 admin_externalpage_setup('theme_unilearn_demo');
 
-$action = optional_param('action', '', PARAM_ALPHA);
-$url = new moodle_url('/theme/unilearn/demo.php');
-
-if ($action === 'install' || $action === 'remove') {
-    require_sesskey();
-    core_php_time_limit::raise(300);
-    if ($action === 'install') {
-        demo_content::set_menu();
-        $result = demo_content::install();
-        $message = get_string('demo_installed', 'theme_unilearn', (object) $result);
-    } else {
-        $result = demo_content::remove();
-        $message = get_string('demo_removed', 'theme_unilearn', (object) $result);
-    }
-    redirect($url, $message, null, \core\output\notification::NOTIFY_SUCCESS);
-}
+$importer = new \theme_unilearn\local\demo\importer();
+$pageurl = new moodle_url('/theme/unilearn/demo.php');
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('demo_heading', 'theme_unilearn'));
-echo html_writer::tag('p', get_string('demo_intro', 'theme_unilearn'));
-if (demo_content::is_installed()) {
-    echo $OUTPUT->notification(get_string('demo_status_installed', 'theme_unilearn'), 'info', false);
-    echo $OUTPUT->single_button(new moodle_url($url, ['action' => 'remove']), get_string('demo_remove', 'theme_unilearn'),
-        'post', ['type' => 'danger']);
-} else {
-    echo $OUTPUT->single_button(new moodle_url($url, ['action' => 'install']), get_string('demo_install', 'theme_unilearn'),
-        'post', ['type' => 'primary']);
+echo $OUTPUT->heading(get_string('demo_import', 'theme_unilearn'));
+
+$logger = function (string $line) {
+    echo html_writer::tag('li', s($line));
+    if (ob_get_level()) {
+        ob_flush();
+    }
+    flush();
+};
+
+if (optional_param('remove', 0, PARAM_BOOL) && confirm_sesskey()) {
+    echo html_writer::start_tag('ul', ['class' => 'list-unstyled']);
+    (new \theme_unilearn\local\demo\importer($logger))->remove();
+    echo html_writer::end_tag('ul');
+    echo $OUTPUT->notification(get_string('demo_removed', 'theme_unilearn'), \core\output\notification::NOTIFY_SUCCESS);
+    echo $OUTPUT->continue_button($pageurl);
+    echo $OUTPUT->footer();
+    die();
 }
+
+if (optional_param('import', 0, PARAM_BOOL) && confirm_sesskey()) {
+    $settings = optional_param('settings', 0, PARAM_BOOL);
+    $theme = optional_param('theme', 0, PARAM_BOOL);
+    echo html_writer::start_tag('ul', ['class' => 'list-unstyled']);
+    $importer = new \theme_unilearn\local\demo\importer($logger);
+    $importer->run($settings, $theme);
+    echo html_writer::end_tag('ul');
+    echo $OUTPUT->notification(get_string('demo_done', 'theme_unilearn'), \core\output\notification::NOTIFY_SUCCESS);
+    echo $OUTPUT->continue_button(new moodle_url('/'));
+    echo $OUTPUT->footer();
+    die();
+}
+
+echo html_writer::tag('p', get_string('demo_intro', 'theme_unilearn', (object) $importer->summary()));
+echo html_writer::tag('p', get_string('demo_safe', 'theme_unilearn'));
+
+echo html_writer::start_tag('form', ['method' => 'post', 'action' => $pageurl->out(false)]);
+echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'import', 'value' => 1]);
+foreach (['settings' => true, 'theme' => $CFG->theme !== 'unilearn'] as $name => $checked) {
+    echo html_writer::start_div('form-check mb-2');
+    echo html_writer::checkbox(
+        $name,
+        1,
+        $checked,
+        get_string('demo_' . $name, 'theme_unilearn'),
+        ['class' => 'form-check-input', 'id' => 'demo-' . $name],
+        ['class' => 'form-check-label']
+    );
+    if ($name === 'settings') {
+        echo html_writer::div(get_string('demo_settings_help', 'theme_unilearn'), 'form-text text-muted');
+    }
+    echo html_writer::end_div();
+}
+echo html_writer::tag('button', get_string('demo_run', 'theme_unilearn'), ['type' => 'submit', 'class' => 'btn btn-primary mt-3']);
+echo html_writer::end_tag('form');
+
+if (\theme_unilearn\local\demo\importer::is_installed()) {
+    echo $OUTPUT->box_start('mt-5');
+    echo html_writer::tag('p', get_string('demo_installed', 'theme_unilearn'));
+    $remove = new single_button(
+        new moodle_url($pageurl, ['remove' => 1]),
+        get_string('demo_remove', 'theme_unilearn'),
+        'post',
+        single_button::BUTTON_DANGER
+    );
+    $remove->add_confirm_action(get_string('demo_remove_confirm', 'theme_unilearn'));
+    echo $OUTPUT->render($remove);
+    echo $OUTPUT->box_end();
+}
+
 echo $OUTPUT->footer();

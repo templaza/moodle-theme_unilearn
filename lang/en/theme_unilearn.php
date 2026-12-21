@@ -60,11 +60,30 @@ $string['map_location_field'] = 'Address shown on the map (empty = UniLearn addr
 
 // Homepage — featured courses element (cards: template local_moon/course_card).
 
-// Starter content (Site administration > Appearance > Themes > UniLearn starter content).
-$string['demo_heading'] = 'UniLearn starter content';
-$string['demo_intro'] = 'The starter content fills the UniLearn pages on a new site: the main menu (About Us, Courses, Events, Contact), three course categories with two courses each, and four upcoming site events. It is added automatically when UniLearn is installed on a site without courses. Edit or delete the items like any other course or event, or remove all of them here.';
-$string['demo_install'] = 'Add starter content';
-$string['demo_remove'] = 'Remove starter content';
-$string['demo_status_installed'] = 'The starter content is on this site.';
-$string['demo_installed'] = 'Starter content added: {$a->categories} categories, {$a->courses} courses, {$a->events} events.';
-$string['demo_removed'] = 'Starter content removed: {$a->categories} categories, {$a->courses} courses, {$a->events} events.';
+// Demo content (Site administration > Appearance > Themes > UniLearn demo content).
+$string['demo_import'] = 'UniLearn demo content';
+$string['demo_intro'] = 'Add the UniLearn demo content to this site: {$a->categories} course categories, {$a->courses} courses with {$a->activities} activities, an instructor, {$a->blog} blog entries and {$a->events} events. The images are placeholders that you can replace with your own.';
+$string['demo_safe'] = 'The import only adds content. Nothing on the site is deleted, and running it again skips what already exists. On a new site, UniLearn imports the demo content by itself on the first page after installation.';
+$string['demo_settings'] = 'Also apply the demo site settings';
+$string['demo_settings_help'] = 'Replaces the custom menu and the user menu with the UniLearn menus, shows "My courses" and makes blogs visible to everyone. The previous values are saved in the theme settings (demo_previous_*) and restored when the demo content is removed.';
+$string['demo_theme'] = 'Make UniLearn the site theme';
+$string['demo_run'] = 'Import demo content';
+$string['demo_done'] = 'The demo content has been imported.';
+$string['demo_installed'] = 'The demo content is on this site. Edit or delete its items like any other course, event or blog entry, or remove all of them at once.';
+$string['demo_remove'] = 'Remove demo content';
+$string['demo_remove_confirm'] = 'Remove the demo courses, categories, events, blog entries and instructor, and restore the site settings and layouts that the import changed? Courses you added to a demo category are kept, and so is that category.';
+$string['demo_removed'] = 'The demo content has been removed.';
+$string['demo_missing'] = 'The demo data (theme/unilearn/demo/content.json) is missing or damaged.';
+$string['demo_page_more'] = 'This is demo content. Replace it with your own lesson: text, images, videos or files.';
+$string['demo_log_blog'] = 'Blog entry added: {$a}';
+$string['demo_log_category'] = 'Category added: {$a}';
+$string['demo_log_course'] = 'Course added: {$a}';
+$string['demo_log_done'] = 'Done. Theme caches purged.';
+$string['demo_log_event'] = 'Event added: {$a}';
+$string['demo_log_layout'] = 'Layout updated for the demo categories: {$a}';
+$string['demo_log_removed'] = 'Removed: {$a}';
+$string['demo_log_settings'] = 'Demo site settings applied.';
+$string['demo_log_settings_restored'] = 'Site settings restored.';
+$string['demo_log_skip'] = 'Already on the site, skipped: {$a}';
+$string['demo_log_theme'] = 'UniLearn is now the site theme.';
+$string['demo_log_user'] = 'Instructor added: {$a}';
