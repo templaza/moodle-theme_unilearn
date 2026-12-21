@@ -16,7 +16,6 @@
 //
 
 /**
- * Theme Moon component file.
  * Default layout proxy for theme_unilearn.
  * @package   theme_unilearn
  * @author    Moon Framework Team https://moonframe.work

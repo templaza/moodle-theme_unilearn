@@ -91,12 +91,13 @@ function theme_unilearn_frontpage(moodle_page $page): void {
         ],
         // Section titles without a Moon animation (e.g. "Our Trusted Partners").
         'headings' => ['selector' => '#page-content .moon-section .moon-heading', 'exclude' => $hero],
-        // The sun turns slowly, the star twinkles, the other shapes float gently.
+        // The sun turns slowly, the star twinkles, the other shapes float gently (theme pix/about/shape-* images;
+        // the old file-area names still match on sites whose layout was saved before).
         'decorations' => [
             'selector' => '#page-content .moon-section .moon-image img',
-            'pattern' => '\\/(Sun|star|Ellipse[^/]*|Triangular[^/]*|Wave[^/]*|Group \\d+)\\.png$',
-            'spin' => 'Sun\\.png$',
-            'twinkle' => 'star\\.png$',
+            'pattern' => '(\\/(Sun|star|Ellipse[^/]*|Triangular[^/]*|Wave[^/]*|Group \\d+)\\.png|\\/shape-[a-z0-9-]+)$',
+            'spin' => '(Sun\\.png|shape-sun)$',
+            'twinkle' => '(star\\.png|shape-star)$',
         ],
         'floats' => [['.ul-hp-shape', -2]],
         'swooshthreshold' => .6,
@@ -264,7 +265,6 @@ function theme_unilearn_about_page(moodle_page $page) {
 }
 
 /**
- * Theme Moon component file.
  * Serve the files from the theme file areas.
  *
  * @param stdClass $course
