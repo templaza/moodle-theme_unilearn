@@ -1,0 +1,20 @@
+UniLearn – Licensing
+====================
+
+PHP, JavaScript, Mustache and SCSS code of the UniLearn theme (theme_unilearn) and the
+Moon Framework (local_moon) is released under the GNU General Public License v3 or later
+(https://www.gnu.org/licenses/gpl-3.0.html), the same license as Moodle. See the LICENSE
+file inside each plugin.
+
+Third-party libraries bundled in local_moon are listed in local_moon/thirdpartylibs.xml
+with their own licenses.
+
+The demo content (theme_unilearn/demo/content.json) and the placeholder images
+(theme_unilearn/pix/demo, theme_unilearn/demo/images) were made for UniLearn and are part
+of the theme package. You may use, change and delete them on your own sites. They are
+placeholders: replace them with your own texts and images before you go live.
+
+Logos, brand names and trademarks of other companies are not included. If you add your own
+images, fonts or texts, make sure you have the right to use them.
+
+See Credits.txt for the fonts and libraries and their licenses.
