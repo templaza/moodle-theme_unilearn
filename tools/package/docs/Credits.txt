@@ -1,0 +1,24 @@
+UniLearn – Credits
+==================
+
+Code
+- Moodle and the Boost theme – https://moodle.org (GPL v3)
+- Moon Framework (local_moon) – TemPlaza, https://moonframe.work (GPL v3)
+- Third-party libraries in local_moon (Bootstrap, UIkit, Swiper, Font Awesome, ...) – see
+  local_moon/thirdpartylibs.xml for names, versions and licenses.
+
+Fonts
+- Google Sans Flex – Google Fonts (SIL Open Font License 1.1), loaded from Google Fonts.
+- Font Awesome Free icons (Font: SIL OFL 1.1, Icons: CC BY 4.0, Code: MIT).
+
+Images
+- Images in the layouts are simple SVG placeholders made for UniLearn (theme pix/demo) and the
+  decorative shapes of the UniLearn design. Replace the placeholders with your own images
+  (Moon layout builder > widget > Image > Upload).
+- Course, event, blog and instructor images of the demo content (theme demo/images) are
+  generated placeholders made for UniLearn. They contain no stock photos.
+
+Demo content
+- All demo texts (courses, activities, events, blog entries, the instructor "Jenny Vu") were
+  written for UniLearn. Names, addresses, phone numbers and e-mail addresses are fictitious
+  (example.com, 555 numbers).

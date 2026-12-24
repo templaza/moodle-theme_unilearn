@@ -1,0 +1,13 @@
+UniLearn – Changelog
+====================
+
+Version {{THEME_RELEASE}} – {{DATE}}
+- Initial release.
+- Requires Moon Framework (local_moon) {{MOON_RELEASE}} (included).
+- Pages: Home, About Us, Courses, Course category, Course, Events, Event detail, Contact,
+  Blog, Login, Dashboard.
+- Demo content importer: 4 categories, 10 courses with 72 activities, an instructor, 6 blog
+  entries and 9 events, imported automatically on a new site; import or remove it in
+  Site administration > Appearance > Themes > UniLearn demo content or with
+  theme/unilearn/cli/import_demo.php.
+- Light and dark color mode, RTL support, Moodle 4.3 and later.
