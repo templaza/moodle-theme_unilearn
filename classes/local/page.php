@@ -37,8 +37,26 @@ class page extends \local_moon\kit\page {
      */
     public static function menus(moodle_page $page): void {
         self::mobile_menu($page);
+        self::menu_escape($page);
         self::mobile_language($page);
         self::mobile_editmode($page);
         self::home_highlight($page);
+    }
+
+    /**
+     * Opening the menu puts the focus on its close button, which has a tooltip. Moodle takes the first Escape for the tooltip,
+     * so the menu needed two.
+     *
+     * @param moodle_page $page
+     */
+    protected static function menu_escape(moodle_page $page): void {
+        $page->requires->js_amd_inline(<<<'JS'
+    window.addEventListener('keydown', (e) => {
+        const close = e.key === 'Escape' && document.querySelector('.drawer-primary.show [data-action="closedrawer"]');
+        if (close) {
+            close.click();
+        }
+    }, true);
+    JS);
     }
 }

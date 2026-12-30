@@ -1949,12 +1949,16 @@ html[data-bs-theme="dark"] #mc-6601f09575c1a496182629 {
 }
 
 // Course index: lower rows, the open lesson stands out, and the button that opens the list does not lie over it.
-html {
+html #moon-offcanvas-courseindex {
+    --mf-course-index-link-color: #{$moon-ink};
+    --mf-course-index-link-hover-color: #{$moon-brand-text};
+    --mf-course-index-link-bg-hover-color: #{$moon-brand-soft};
     --mf-course-index-link-bg-color: transparent;
     --mf-course-index-link-bg-active-color: #{$moon-brand-text};
     --mf-course-index-link-active-color: #fff;
 }
-html[data-bs-theme="dark"] {
+html[data-bs-theme="dark"] #moon-offcanvas-courseindex {
+    --mf-course-index-link-color: rgba(255, 255, 255, .86);
     --mf-course-index-link-hover-color: #{$moon-dark-accent-strong};
     --mf-course-index-link-bg-hover-color: rgba(255, 255, 255, .08);
 }
@@ -1967,11 +1971,17 @@ html #moon-offcanvas-courseindex .courseindex {
         padding-top: 0;
         padding-bottom: 0;
         border: 0;
+        background-color: transparent;
     }
-    .courseindex-link {
-        padding-top: 8px;
-        padding-bottom: 8px;
+    .courseindex-item .courseindex-link {
+        padding-top: 9px;
+        padding-bottom: 9px;
         line-height: 1.4;
+
+        @media (max-width: 991.98px) {
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
     }
     .courseindex-item.pageitem {
         background-color: transparent;
@@ -1997,15 +2007,29 @@ html[data-bs-theme="dark"] #moon-offcanvas-courseindex .courseindex :is(.coursei
     outline-color: $moon-dark-accent;
 }
 
-// The calendar in the panel of the blocks: names of the months stay on one line.
+// The calendar in the panel of the blocks: the month on its own line, the links to the months beside it on one line.
 .moon-offcanvas .calendar-controls {
-    font-size: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
 
-    .arrow_text {
+    .current {
+        order: 3;
+        flex: 0 0 100%;
+    }
+    :is(.previous, .next) {
+        flex: none;
+        width: auto;
         white-space: nowrap;
     }
-    .current {
-        font-size: 16px;
+}
+// The cross that closes a panel, in dark mode.
+html[data-bs-theme="dark"] .moon-offcanvas .close-offcanvas .inner {
+    &,
+    &::before,
+    &::after {
+        background-color: $moon-dark-ink;
     }
 }
 
@@ -2078,6 +2102,88 @@ html[data-bs-theme="dark"] body.path-mod-assign :is(td, div):is(.submissionnotgr
     transform: translateX(.09em);
 }
 
+// Photos of the section "About": the frames keep their shape with any photo.
+#{$ul-home-about} {
+    :is(#i-6605f64c32ab9c69186968, #i-6605f6a2d28c2496277886, #i-6605f6c393782033359401) img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    @media (max-width: 991.98px) {
+        #i-6605f64c32ab9c69186968 .as-image-wrapper {
+            aspect-ratio: 560 / 720;
+        }
+        #i-6605f6a2d28c2496277886 .as-image-wrapper {
+            aspect-ratio: 560 / 600;
+        }
+        #i-6605f6c393782033359401 .as-image-wrapper {
+            aspect-ratio: 560 / 420;
+        }
+    }
+}
+
+// Menu on phones, opened further down a page: Boost cuts #page while the menu is open; as a flex item it shrank to the height
+// of the window, and the visitor was back at the top.
+.moon-layout #page.drawers {
+    flex-shrink: 0;
+}
+
+// Above an activity: dates and buttons on one line, then the instructions on a card.
+.tk-activity-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 16px;
+
+    &:empty {
+        display: none;
+    }
+}
+.tk-activity-top__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+body.pagelayout-incourse .activity-header:has(.activity-description, .activity-dates, .completion-info > *) {
+    width: 100%;
+    max-width: none !important;
+    margin: 0 0 24px !important;
+    padding: 24px;
+    border: 1px solid var(--moon-border);
+    border-radius: $moon-radius;
+    background-color: var(--moon-surface);
+
+    .activity-description {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0;
+        background: none !important;
+
+        .box {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            background: none !important;
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+    }
+}
+
+// Management pages: search of the settings and other buttons of the page.
+.ul-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
 // Facts of an event: icons of one width, so the words start on one line.
 :is(.moon-event-facts, .moon-event-detail-meta) i {
     flex: none;
@@ -2112,8 +2218,76 @@ html[data-bs-theme="dark"] body.path-mod-assign :is(td, div):is(.submissionnotgr
 }
 
 // Fields are as high as the button beside them.
-#region-main .btn:is(.btn-primary, .btn-secondary):is(select ~ *, .input-group *, .d-flex > select ~ *) {
-    min-height: 40px;
+#region-main .btn:is(.btn-primary, .btn-secondary, .btn-outline-primary, .btn-outline-secondary):not(.btn-sm, .btn-icon, .input-group *) {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+#region-main .maincalendar .header select {
+    height: 40px;
+}
+
+// Two lists of people with "Add" and "Remove" between them stand below each other on a phone; other wide tables scroll.
+@media (max-width: 767.98px) {
+    #region-main .roleassigntable {
+        &,
+        tbody,
+        tr,
+        td {
+            display: block;
+            width: auto;
+            max-width: none;
+        }
+        select {
+            max-width: 100%;
+        }
+        .userselector > div {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    }
+    .preferences-container,
+    #page-message-notificationpreferences #region-main .table-responsive,
+    #page-message-notificationpreferences #region-main .preference-table {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+// Words that were too light for their ground.
+html:not([data-bs-theme="dark"]) #page-content {
+    .badge.bg-success.text-white {
+        background-color: #1e7e34 !important;
+    }
+    .highlight {
+        color: #0c6675;
+    }
+    code {
+        color: #b8123f;
+    }
+    .task-class {
+        color: #636369;
+    }
+}
+html[data-bs-theme="dark"] #page-content {
+    .highlight {
+        color: #7fd3e0;
+    }
+    // The ground of an alert stays pale.
+    .alert code {
+        color: inherit;
+    }
+    .task-class {
+        color: $moon-dark-ink;
+    }
+}
+// Heads of the events in the calendar are pale in both modes.
+html[data-bs-theme="dark"] .calendarwrapper .card-header[class*="calendar_event_"] {
+    &,
+    .name,
+    .name a,
+    .icon {
+        color: $moon-heading !important;
+    }
 }
 
 // Course management: box, name and buttons of a row stand on one line, the number below the name.
@@ -2157,6 +2331,13 @@ html[data-bs-theme="dark"] body.path-mod-assign :is(td, div):is(.submissionnotgr
         > :has(> .tree-icon) {
             grid-row: 1;
             grid-column: 3;
+            width: 14px;
+            margin-inline: -4px 6px;
+
+            .icon {
+                width: 14px;
+                margin: 0;
+            }
         }
         > :is(.categoryname, .coursename) {
             grid-row: 1;
@@ -2165,6 +2346,7 @@ html[data-bs-theme="dark"] body.path-mod-assign :is(td, div):is(.submissionnotgr
             min-width: 0;
             margin: 0 !important;
             padding: 0;
+            font-weight: 600;
             overflow-wrap: anywhere;
         }
         .idnumber,

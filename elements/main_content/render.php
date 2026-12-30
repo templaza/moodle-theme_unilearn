@@ -15,7 +15,8 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Moon element main_content: pages without a banner get their main heading (h1) for screen readers.
+ * Moon element main_content: pages without a banner get their main heading (h1) for screen readers and the buttons that
+ * Moodle prints beside its own title; activities get their instructions, dates and completion.
  *
  * @package   theme_unilearn
  * @author    Moon Framework Team https://moonframe.work
@@ -38,5 +39,15 @@ if ($PAGE->pagelayout === 'admin') {
 }
 if ($title !== '') {
     echo html_writer::tag('h1', $title, ['class' => 'visually-hidden']);
+}
+if ($PAGE->pagelayout === 'admin') {
+    // Search of the site administration, "Reset table" and other actions of the page.
+    $actions = array_filter($PAGE->get_header_actions(), static fn($html) => trim((string) $html) !== '');
+    if ($actions) {
+        echo html_writer::div(implode('', $actions), 'ul-page-actions d-print-none');
+    }
+} else if ($PAGE->pagelayout === 'incourse' && $PAGE->cm) {
+    // The banner replaces the page header of Moodle, which holds the dates and the buttons of the activity.
+    require($CFG->dirroot . '/local/moon/kit/elements/activity_header/render.php');
 }
 require($CFG->dirroot . '/local/moon/elements/main_content/render.php');
