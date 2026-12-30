@@ -46,6 +46,7 @@ function theme_unilearn_page_init(moodle_page $page) {
     }
     $features = array_diff(\local_moon\library\features::ALL, [\local_moon\library\features::SIGNIN_LABEL]);
     \local_moon\library\features::page_init($page, $features);
+    \theme_unilearn\local\page::menus($page);
     theme_unilearn_about_page($page);
     theme_unilearn_events_page($page);
     theme_unilearn_contact_page($page);

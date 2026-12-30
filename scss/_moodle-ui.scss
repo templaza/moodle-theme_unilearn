@@ -1186,7 +1186,8 @@ html[data-bs-theme="dark"] .drawer-primary {
 
 @media (max-width: 991.98px) {
     // HR6: logo centred on screen, menu button on the left.
-    .moon-header .header-wrap {
+    // The header that stays on screen is fixed by Moon and holds the logo just as well.
+    .moon-header:not(.sticky-header-active) > .header-wrap {
         position: relative;
     }
     .moon-header .header-wrap > .header-left-section {
@@ -1195,8 +1196,12 @@ html[data-bs-theme="dark"] .drawer-primary {
         left: 50%;
         transform: translate(-50%, -50%);
     }
+    // Moodle turns "left" into "right" for right-to-left languages, but keeps the movement.
+    [dir="rtl"] .moon-header .header-wrap > .header-left-section {
+        transform: translate(50%, -50%);
+    }
 
-    // HR7: the right corner only keeps SIGN IN (guests) or the avatar (logged in).
+    // HR7: the right corner only keeps SIGN IN (guests) or the avatar and the button of the blocks (logged in).
     .moon-header .header-wrap > .header-right-section {
         display: flex !important;
         margin-left: auto;
@@ -1205,7 +1210,7 @@ html[data-bs-theme="dark"] .drawer-primary {
             display: none !important;
         }
     }
-    #usernavigation > :not(.usermenu-container) {
+    #usernavigation > :not(.usermenu-container, .header-offcanvas-trigger) {
         display: none !important;
     }
     #usernavigation .usermenu .usertext,
@@ -1923,5 +1928,321 @@ html[data-bs-theme="dark"] #mc-6601f09575c1a496182629 {
         width: 100%;
         height: 100%;
         object-fit: cover;
+    }
+}
+
+// =====================================================================
+// 44. Faults found by the check of version 1.0.1.
+// =====================================================================
+// The title of the banner is an h1 (elements/breadcrumb) and looks as before.
+.moon-breadcrumb h1.breadcrumb-heading {
+    margin-bottom: 14px;
+    padding-top: 10px;
+    color: #fff;
+}
+
+// Photos in frames keep their upper part, where faces are.
+:is(.moon-course-card, .moon-event-card, .moon-post-card-image, .moon-event-detail-media, .moon-member, .block-cards) img,
+.moon-image .as-image,
+.moon-blog-entry__image {
+    object-position: 50% 25%;
+}
+
+// Course index: lower rows, the open lesson stands out, and the button that opens the list does not lie over it.
+html {
+    --mf-course-index-link-bg-color: transparent;
+    --mf-course-index-link-bg-active-color: #{$moon-brand-text};
+    --mf-course-index-link-active-color: #fff;
+}
+html[data-bs-theme="dark"] {
+    --mf-course-index-link-hover-color: #{$moon-dark-accent-strong};
+    --mf-course-index-link-bg-hover-color: rgba(255, 255, 255, .08);
+}
+body:has(#moon-offcanvas-courseindex:is(.show, .showing), .drawer-primary.show) .course-index-trigger {
+    visibility: hidden;
+}
+html #moon-offcanvas-courseindex .courseindex {
+    .courseindex-item {
+        margin: 0 0 2px;
+        padding-top: 0;
+        padding-bottom: 0;
+        border: 0;
+    }
+    .courseindex-link {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        line-height: 1.4;
+    }
+    .courseindex-item.pageitem {
+        background-color: transparent;
+
+        .courseindex-link {
+            background-color: $moon-brand-text;
+            color: #fff;
+            font-weight: 700;
+        }
+    }
+    // The ring of the focus replaces the pale ground, which made the words hard to read.
+    :is(.courseindex-item, .courseindex-link, .courseindex-section):focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+    :is(.courseindex-item:focus-visible, .courseindex-section:focus-visible > .courseindex-section-title) .courseindex-link,
+    .courseindex-link:focus-visible {
+        outline: 2px solid $moon-brand-text;
+        outline-offset: 1px;
+    }
+}
+html[data-bs-theme="dark"] #moon-offcanvas-courseindex .courseindex :is(.courseindex-item, .courseindex-section):focus-visible .courseindex-link {
+    outline-color: $moon-dark-accent;
+}
+
+// The calendar in the panel of the blocks: names of the months stay on one line.
+.moon-offcanvas .calendar-controls {
+    font-size: 14px;
+
+    .arrow_text {
+        white-space: nowrap;
+    }
+    .current {
+        font-size: 16px;
+    }
+}
+
+// Links that Moodle prints below the page (data retention, mobile app) stand on the ground of the footer.
+#page-footer ~ .tool_dataprivacy,
+.moon-layout ~ div:has(> .mobilelink),
+.tool_dataprivacy,
+div:has(> .mobilelink) {
+    padding: 4px 16px 8px;
+    background-color: $moon-brand-strong;
+    font-size: 14px;
+    text-align: center;
+
+    a {
+        color: rgba(255, 255, 255, .8);
+    }
+}
+html[data-bs-theme="dark"] :is(.tool_dataprivacy, div:has(> .mobilelink)) {
+    background-color: var(--ul-dark-footer);
+}
+
+// Dark mode: grades and assignments keep pale cells of Moodle.
+html[data-bs-theme="dark"] #page-content {
+    .user-grade {
+        tbody tr {
+            background-color: transparent;
+        }
+        :is(td, th) {
+            border-color: $moon-dark-border;
+            background-color: $moon-dark-card !important;
+            color: $moon-dark-ink;
+        }
+        :is(.baggt, .baggb, .category) {
+            background-color: $moon-dark-card-hover !important;
+        }
+    }
+    .generaltable {
+        --bs-table-bg: transparent;
+        --bs-table-color: #{$moon-dark-ink};
+    }
+    .generaltable thead th {
+        background-color: $moon-dark-card-hover;
+        color: $moon-dark-ink;
+    }
+    .user-report-container {
+        background-color: $moon-dark-card;
+    }
+}
+// Pale green, yellow and red of the states of a submission.
+html[data-bs-theme="dark"] body.path-mod-assign :is(td, div):is(.submissionnotgraded, .submissiongraded, .submissionstatus,
+    .submissionstatussubmitted, .earlysubmission, .latesubmission, .overdue) {
+    background-color: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+// Pictures of courses on the dashboard and on My courses: a photo and not a strip of it.
+:is(.block_myoverview, .block_recentlyaccessedcourses, .block_starredcourses) {
+    :is(.course-card .card-img-top, .list-image, .summary-image) {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        background-position: 50% 18%;
+    }
+}
+
+// The triangle of a play button in the middle of the circle, for the eye.
+.video-button i.fa-play {
+    display: grid;
+    place-items: center;
+    transform: translateX(.09em);
+}
+
+// Facts of an event: icons of one width, so the words start on one line.
+:is(.moon-event-facts, .moon-event-detail-meta) i {
+    flex: none;
+    width: 20px;
+    text-align: center;
+}
+
+// Keyboard: the link of the menu that has the focus.
+.moon-header .primary-navigation .nav-link:focus-visible {
+    border-radius: 6px;
+    outline: 2px solid currentcolor;
+    outline-offset: -2px;
+}
+
+// The edit mode switch stands in the menu on phones, without the box it has over the page.
+@media (max-width: 991.98px) {
+    .moon-drawer-editmode .editmode-switch-form.editmode-switch-form {
+        position: static;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+}
+
+// Choice of the theme: the upper part of the picture, not a narrow strip of it.
+.theme-card.card .card-img-top {
+    height: auto;
+    aspect-ratio: 2 / 1;
+    background-position: center top;
+}
+
+// Fields are as high as the button beside them.
+#region-main .btn:is(.btn-primary, .btn-secondary):is(select ~ *, .input-group *, .d-flex > select ~ *) {
+    min-height: 40px;
+}
+
+// Course management: box, name and buttons of a row stand on one line, the number below the name.
+#coursecat-management #course-category-listings {
+    .listitem > div:first-child {
+        display: grid !important;
+        grid-template-columns: repeat(3, auto) minmax(0, 1fr) repeat(3, auto);
+        align-items: start;
+        line-height: 24px;
+
+        &::before,
+        &::after {
+            content: none;
+        }
+        > :is(.float-end, .ms-auto) {
+            display: contents !important;
+        }
+        > .drag-handle {
+            grid-row: 1;
+            grid-column: 1;
+            margin: 0;
+            margin-inline-end: 8px;
+        }
+        > div:has(> .form-check) {
+            grid-row: 1;
+            grid-column: 2;
+            margin-inline-end: 10px;
+        }
+        .form-check {
+            display: flex;
+            align-items: center;
+            height: 24px;
+            min-height: 0;
+            margin: 0 !important;
+            padding: 0;
+        }
+        .form-check-input {
+            float: none;
+            margin: 0;
+        }
+        > :has(> .tree-icon) {
+            grid-row: 1;
+            grid-column: 3;
+        }
+        > :is(.categoryname, .coursename) {
+            grid-row: 1;
+            grid-column: 4;
+            justify-self: start;
+            min-width: 0;
+            margin: 0 !important;
+            padding: 0;
+            overflow-wrap: anywhere;
+        }
+        .idnumber,
+        > .text-muted {
+            grid-row: 2;
+            grid-column: 4;
+            justify-self: start;
+            margin: 0 !important;
+            font-size: 14px;
+            line-height: 20px;
+            text-align: start;
+            overflow-wrap: anywhere;
+        }
+        > .text-muted:not(.idnumber) ~ .float-end .idnumber {
+            grid-row: 3;
+        }
+        .badge {
+            grid-row: 1;
+            grid-column: 5;
+            align-self: center;
+        }
+        .item-actions {
+            display: flex;
+            align-items: center;
+            grid-row: 1;
+            grid-column: 6;
+            height: 24px;
+            margin: 0 !important;
+            margin-inline-start: 12px !important;
+        }
+        .course-count {
+            grid-row: 1;
+            grid-column: 7;
+            min-width: 44px;
+            margin: 0;
+            margin-inline-start: 12px;
+            text-align: end;
+            white-space: nowrap;
+        }
+    }
+    // Without subcategories nobody needs the place for the arrow.
+    ul:not(:has(> [data-expandable="1"])) > .listitem > div:first-child > :has(> .tree-icon) {
+        display: none;
+    }
+    .listing-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px 16px;
+    }
+    .bulk-actions .btn {
+        min-height: 40px;
+    }
+    @media (max-width: 575.98px) {
+        // The name has the whole width, the buttons a line of their own.
+        .listitem > div:first-child {
+            > :is(.categoryname, .coursename),
+            .idnumber,
+            > .text-muted {
+                grid-column: #{4} / -1;
+            }
+            .badge {
+                grid-row: 4;
+                grid-column: #{4} / -1;
+                justify-self: start;
+            }
+            .item-actions {
+                grid-row: 5;
+                grid-column: #{4} / 7;
+                justify-self: start;
+                height: 32px;
+                margin-inline-start: -8px !important;
+            }
+            .course-count {
+                grid-row: 5;
+                align-self: center;
+            }
+        }
     }
 }
