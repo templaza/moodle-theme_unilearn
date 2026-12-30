@@ -35,7 +35,7 @@ UniLearn is an education theme for Moodle LMS, built on Boost and the Moon Frame
 ## Requirements
 * Moodle: 4.3 or higher (tested on 5.x)
 * PHP: 8.1+
-* Moon Framework (`local_moon`): 1.0.21 or higher
+* Moon Framework (`local_moon`): 2.1.1 or higher
 
 UniLearn is a child theme of Boost. No other theme is needed.
 
