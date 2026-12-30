@@ -2156,6 +2156,11 @@ body.pagelayout-incourse .activity-header:has(.activity-description, .activity-d
     border-radius: $moon-radius;
     background-color: var(--moon-surface);
 
+    .activity-details {
+        margin: 0;
+        padding: 0;
+        background: none;
+    }
     .activity-description {
         margin: 0 !important;
         padding: 0 !important;
@@ -2257,6 +2262,7 @@ body.pagelayout-incourse .activity-header:has(.activity-description, .activity-d
 html:not([data-bs-theme="dark"]) #page-content {
     .badge.bg-success.text-white {
         background-color: #1e7e34 !important;
+        color: #fff !important;
     }
     .highlight {
         color: #0c6675;
@@ -2427,4 +2433,62 @@ html[data-bs-theme="dark"] .calendarwrapper .card-header[class*="calendar_event_
             }
         }
     }
+}
+
+// Tables of grades and submissions: rows readable in dark mode; wider than the page, they scroll and the page does not.
+html[data-bs-theme="dark"] body.path-mod-assign .gradingtable {
+    tr:is(.selectedrow, .unselectedrow) td {
+        background-color: $moon-dark-card;
+        color: $moon-dark-ink;
+    }
+    tr.selectedrow td {
+        background-color: $moon-dark-card-hover;
+    }
+}
+.gradingtable:not(:has(.dropdown-menu.show)) {
+    overflow-x: auto;
+}
+@media (max-width: 1199.98px) {
+    #page-grade-report-grader-index :is(.gradereport-grader-table, .gradeparent) {
+        overflow-x: auto;
+    }
+    #page-grade-report-grader-index .gradeparent {
+        position: relative;
+    }
+}
+@media (max-width: 575.98px) {
+    #page-content :is(.form-select, .defaultsnext, .form-control) {
+        min-width: 0 !important;
+        max-width: min(100%, calc(100vw - 40px));
+    }
+    // The box around a select grows with its longest option.
+    #page-content :is(.d-flex, .fitem, .fitem > span):has(> .form-select, > span > .form-select) {
+        max-width: calc(100vw - 40px);
+    }
+    #page-content .fitem .fitem {
+        max-width: calc(100vw - 70px);
+    }
+    #page-content .d-flex > .form-select {
+        margin-inline: 0 !important;
+    }
+}
+
+// A long word in a name goes on in the next line instead of being cut.
+.breadcrumb-heading,
+.moon-course-card__title,
+#page-content h1,
+#page-content h2,
+#page-content h3 {
+    overflow-wrap: anywhere;
+}
+
+// Lists of courses: the name is stronger than the category.
+:is(.block_myoverview, .block_recentlyaccessedcourses, .block_starredcourses) .coursename {
+    font-weight: 700;
+}
+.moon-usermenu-head__email {
+    color: $moon-text-soft;
+}
+html[data-bs-theme="dark"] .moon-usermenu-head__email {
+    color: $moon-dark-ink;
 }
