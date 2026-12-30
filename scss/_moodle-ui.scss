@@ -2492,3 +2492,56 @@ html[data-bs-theme="dark"] body.path-mod-assign .gradingtable {
 html[data-bs-theme="dark"] .moon-usermenu-head__email {
     color: $moon-dark-ink;
 }
+
+// Grader report that scrolls in a box: the row of averages stays at the end of the table, not over the last learner.
+@media (max-width: 1199.98px) {
+    .path-grade-report-grader .gradeparent tr.lastrow.lastrow:not(.userrow) {
+        position: static;
+    }
+}
+
+// Bar at the end of the window with one button of a form: the button is whole.
+.stickyfooter .fitem.femptylabel:not([data-groupname]) {
+    margin: 0;
+
+    > .col-md-3 {
+        display: none !important;
+    }
+    > .felement {
+        flex: none;
+        width: auto;
+        max-width: none;
+        padding: 0;
+    }
+}
+
+// Icons of a row stay on one line.
+#page-admin-tool-usertours-configure td.c4 {
+    white-space: nowrap;
+}
+
+// Dark mode: black drawings, white shadows and words that were too dark.
+html[data-bs-theme="dark"] {
+    #plugins-control-panel .pluginicon,
+    .fp-content :is(.fp-icon, .fp-thumbnail) img[src*="/f/folder"],
+    .ygtvitem img[src*="/f/folder"],
+    .foldertree img[src*="/f/folder"] {
+        filter: invert(1) hue-rotate(180deg) brightness(1.2);
+    }
+    .reportbuilder-filters-sidebar {
+        background: none;
+    }
+    #page-content {
+        .uninstall a {
+            color: #ff9d9d !important;
+        }
+    }
+}
+html:not([data-bs-theme="dark"]) #page-content {
+    .uninstall a {
+        color: #b02a37 !important;
+    }
+    .text-success {
+        color: #1e7e34 !important;
+    }
+}
