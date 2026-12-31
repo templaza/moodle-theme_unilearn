@@ -203,7 +203,8 @@ class importer {
                 }
             }
             if (!$DB->record_exists('post', ['userid' => $user->id])) {
-                user_delete_user($user);
+                // Moodle 5.3 moved the functions of user/lib.php to \core\user.
+                method_exists(\core\user::class, 'delete_user') ? \core\user::delete_user($user) : user_delete_user($user);
                 $this->log(get_string('demo_log_removed', 'theme_unilearn', fullname($user)));
             }
         }
@@ -374,7 +375,10 @@ class importer {
             'mnethostid' => $CFG->mnet_localhost_id,
             'lang' => $CFG->lang,
         ];
-        $user->id = user_create_user($user, false, false);
+        // Moodle 5.3 moved the functions of user/lib.php to \core\user.
+        $user->id = method_exists(\core\user::class, 'create_user')
+            ? \core\user::create_user($user, false, false)
+            : user_create_user($user, false, false);
         if ($path = $this->image($data['picture'])) {
             $iconid = process_new_icon(context_user::instance($user->id), 'user', 'icon', 0, $path);
             if ($iconid) {
