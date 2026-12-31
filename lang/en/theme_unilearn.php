@@ -50,13 +50,13 @@ $string['events_page_title'] = 'Events';
 // Contact page (/local/moon/page.php?id=contact) – CT2–CT8.
 $string['contact_page_title'] = 'Contact';
 $string['contact_desc'] = 'Our dedicated customer support team is just a message or call away.';
-$string['contact_email'] = 'info@unilearn.com';
-$string['contact_phone'] = '+1 (700) 345-6789';
-$string['contact_address'] = '207 Beverley Rd Brooklyn, New York 126 United States.';
-$string['contact_email_field'] = 'Email (empty = info@unilearn.com)';
+$string['contact_email'] = 'hello@example.com';
+$string['contact_phone'] = '+1 555 0100 200';
+$string['contact_address'] = '12 Example Street, Springfield';
+$string['contact_email_field'] = 'Email (empty = hello@example.com)';
 $string['contact_phone_field'] = 'Phone (empty = default phone)';
 $string['contact_address_field'] = 'Address (empty = default address)';
-$string['contact_map_location'] = '207 Beverley Rd, Brooklyn, NY 11218, United States';
+$string['contact_map_location'] = 'Springfield';
 $string['map_location_field'] = 'Address shown on the map (empty = UniLearn address)';
 
 // Homepage — featured courses element (cards: template local_moon/course_card).

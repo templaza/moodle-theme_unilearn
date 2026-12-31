@@ -15,10 +15,13 @@ UniLearn-v1.0.0/
 Commit your changes first: the theme is taken from `HEAD`.
 
 ```
-tools/package/build.sh                    # local_moon from main, output in dist/
-tools/package/build.sh --moon-ref=v2.0.0  # a local_moon tag or branch
-tools/package/build.sh --moon-zip=FILE    # a locked zip of local_moon, shipped unchanged
+tools/package/build.sh --test                              # a zip to try, local_moon from main, output in dist/
+tools/package/build.sh --test --moon-zip=FILE              # with a locked zip of local_moon, shipped unchanged
+tools/package/build.sh --results=DIR --moon-zip=FILE       # the sales zip
 ```
+
+The sales zip is only written when every check required by `moodle-theme-family` (`tools/theme/lib/gate.php`, promises in
+`release/unilearn/`) has a passing result for exactly these plugin zips. `--family=DIR` names its clone.
 
 Needs git, zip, pandoc and python3 (on Windows: run it in Git Bash).
 

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Build the UniLearn sales package (UniLearn-v<release>.zip).
 #
-#   tools/package/build.sh [--moon-ref=main | --moon-zip=FILE] [--out=dist]
+#   tools/package/build.sh --results=DIR[,DIR] [--family=DIR] [--moon-ref=main | --moon-zip=FILE] [--out=dist]
+#   tools/package/build.sh --test ...   a zip to try, named -TEST-chua-ban, never for sale
 #
+# A sales zip is only written when every check that moodle-theme-family requires has passed for exactly these two
+# plugin zips (--family: a clone of it, default ../moodle-theme-family; tools/theme/lib/gate.php and release/unilearn).
 # - theme_unilearn.zip: this repository at HEAD (commit your changes first).
 # - local_moon.zip: templaza/moodle-local_moon at --moon-ref (branch or tag, default main).
 # - 2-Documentation: docs/documentation.md as HTML (needs pandoc) and Markdown.
@@ -15,15 +18,26 @@ THEME=$(git -C "$HERE" rev-parse --show-toplevel)
 MOON_REF=main
 MOON_ZIP=
 OUT="$THEME/dist"
+TEST=
+RESULTS=
+FAMILY="$THEME/../moodle-theme-family"
 for arg in "$@"; do
   case "$arg" in
     --moon-ref=*) MOON_REF=${arg#*=} ;;
     --moon-zip=*) MOON_ZIP=${arg#*=} ;;
     --out=*) OUT=${arg#*=} ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --test) TEST=1 ;;
+    --results=*) RESULTS=${arg#*=} ;;
+    --family=*) FAMILY=${arg#*=} ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
+if [ -z "$TEST" ]; then
+  [ -n "$RESULTS" ] || { echo "No sales package without --results=DIR (the check results). A zip to try: --test." >&2; exit 1; }
+  [ -f "$FAMILY/tools/theme/lib/gate.php" ] || { echo "No clone of moodle-theme-family at $FAMILY (--family=DIR)." >&2; exit 1; }
+  command -v php >/dev/null || { echo "Missing: php" >&2; exit 1; }
+fi
 for cmd in git zip pandoc python3; do
   command -v "$cmd" >/dev/null || { echo "Missing: $cmd" >&2; exit 1; }
 done
@@ -78,6 +92,23 @@ PY
 for f in Licensing.txt Credits.txt Changelog.txt; do fill "$HERE/docs/$f" | sed 's/$/\r/' > "$PKG/$f"; done
 cp "$THEME/pix/screenshot.png" "$PKG/2-Documentation/screenshot.png"
 
-rm -f "$OUT/$NAME.zip"
-(cd "$TMP" && zip -qr -X "$OUT/$NAME.zip" "$NAME")
-echo "Built $OUT/$NAME.zip (theme $THEME_RELEASE $(git -C "$THEME" rev-parse --short HEAD), local_moon $MOON_RELEASE $MOON_SOURCE)"
+if [ -n "$TEST" ]; then
+  ZIP="$OUT/$NAME-TEST-chua-ban.zip"
+else
+  ZIP="$OUT/$NAME.zip"
+  php -r '
+    [, $family, $results, $plugins, $release] = $argv;
+    require "$family/tools/theme/lib/build.php";
+    require "$family/tools/theme/lib/gate.php";
+    $missing = release_gate(explode(",", $results), "$family/release/unilearn",
+        ["theme" => plugin_build("$plugins/theme_unilearn.zip"), "moon" => plugin_build("$plugins/local_moon.zip")], ["5.1", "5.3"], $release);
+    if ($missing) {
+        fwrite(STDERR, "NO SALES PACKAGE:\n  - " . implode("\n  - ", $missing) . "\n" . count($missing) . " open. A zip to try: --test.\n");
+        exit(1);
+    }
+  ' "$FAMILY" "$RESULTS" "$PKG/1-Plugins" "$THEME_RELEASE"
+fi
+
+rm -f "$ZIP"
+(cd "$TMP" && zip -qr -X "$ZIP" "$NAME")
+echo "Built $ZIP (theme $THEME_RELEASE $(git -C "$THEME" rev-parse --short HEAD), local_moon $MOON_RELEASE $MOON_SOURCE)"

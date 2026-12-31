@@ -3,6 +3,10 @@ UniLearn – Changelog
 
 Version 1.1.0 – {{DATE}}
 - Requires Moodle 5.1 to 5.3 and Moon Framework (local_moon) {{MOON_RELEASE}} (included).
+- Course cards show the real number of learners, also on sites that imported the demo content.
+- Home page in dark mode: the block under the hero is no longer hidden with reduced motion.
+- The button to the top of the page no longer covers "Next" on activity pages.
+- Course cards of one row are equally high; course management fields and arrows.
 - Readability: cards and panels stand out from the page in light and dark mode, stronger page
   ground on inner pages, clearer titles of cards and panels, larger course names, readable
   grading tables, reports and quiz results in dark mode.

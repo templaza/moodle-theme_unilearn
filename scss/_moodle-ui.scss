@@ -1088,6 +1088,12 @@ html[data-bs-theme="dark"] #{$hp-hero} {
     }
 }
 
+// HR3b: the positioned hero paints over every later block that is not positioned. The picture block is pulled up
+// into it with a negative margin and stayed hidden once its columns lost their transform (reduced motion).
+html[data-bs-theme="dark"] body.pagelayout-frontpage #{$hp-video} {
+    position: relative;
+}
+
 // HR4: primary menu dropdown (desktop) – dark purple text, purple only on hover / selected; white panel
 // with a drop shadow to separate it from the header (dark: #262136 card with a thin border).
 .primary-navigation .dropdown-menu {
@@ -1458,6 +1464,11 @@ body.pagelayout-frontpage #page-content .moon-section:not(.moon-header-section) 
 // UM2 + UM4: user menu styles come from the Moon Kit (local/moon/scss/kit/_usermenu.scss).
 
 // SI-a: guest "Log in" button: see section 35 (HP8).
+
+// Activity pages have a bar with "Previous" and "Next" at the bottom (Moodle 5.3): the button stands above it.
+body.hasstickyfooter #moon-backtotop {
+    bottom: 81px;
+}
 
 // LX2: below 992px the Edit mode switch floats at the bottom right; lift the back-to-top button above it.
 @media (max-width: 991.98px) {
@@ -2338,8 +2349,9 @@ html[data-bs-theme="dark"] .calendarwrapper .card-header[class*="calendar_event_
         > :has(> .tree-icon) {
             grid-row: 1;
             grid-column: 3;
-            width: 14px;
-            margin-inline: -4px 6px;
+            width: 24px; // To press; the margins keep the names in place.
+            margin-inline: -9px 1px;
+            text-align: center;
 
             .icon {
                 width: 14px;
@@ -2903,6 +2915,12 @@ body.pagelayout-frontpage #region-main .courses[class*="frontpage-course-list"] 
         padding-block: 2px;
     }
     .bulk-actions {
+        // Name above field: every field starts on the edge of the list and has its width.
+        .detail-pair > :is(.pair-key, .pair-value) {
+            width: 100%;
+            max-width: 100%;
+            flex: 0 0 100%;
+        }
         .pair-key {
             padding-top: 8px;
             line-height: 24px;
@@ -2985,4 +3003,23 @@ body.pagelayout-frontpage #region-main .courses[class*="frontpage-course-list"] 
 // Flag of a question: a dark drawing.
 html[data-bs-theme="dark"] .que .questionflag img {
     filter: invert(1) hue-rotate(180deg);
+}
+
+// Cards of one row are equally high, also when one name takes a second line.
+.moon-course-grid {
+    align-items: stretch;
+
+    .moon-course-grid__item > .moon-course-card {
+        height: 100%;
+    }
+}
+.course_category_tree .content .courses .coursebox.moon-coursebox {
+    align-self: stretch;
+
+    > .moon-course-card {
+        flex: 1 0 auto;
+    }
+}
+.moon-course-card .moon-course-card__body {
+    flex: 1 0 auto;
 }
