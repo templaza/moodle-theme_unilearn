@@ -2545,3 +2545,79 @@ html:not([data-bs-theme="dark"]) #page-content {
         color: #1e7e34 !important;
     }
 }
+
+// Cards and panels stand out from the page. Bootstrap paints them in the colour of the page; here they get the ground, line and shadow of the
+// course and event cards.
+:is(#region-main, .block-region) {
+    --ul-panel: #{$moon-surface};
+    --ul-panel-inner: #{$moon-surface-alt};
+    --ul-panel-line: #{$moon-border-strong};
+    --ul-panel-shadow: 0 4px 12px rgba(31, 30, 45, .06);
+    --ul-panel-head: #{$moon-brand-soft};
+}
+html[data-bs-theme="dark"] :is(#region-main, .block-region) {
+    --ul-panel: #{$moon-dark-card};
+    --ul-panel-inner: #{$moon-dark-card-hover};
+    --ul-panel-line: rgba(255, 255, 255, .14);
+    --ul-panel-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+    --ul-panel-head: #{$moon-dark-card-hover};
+}
+:is(#region-main, .block-region) {
+    .card:not([class*="bg-"]),
+    .loginform,
+    .filter-group.bg-light {
+        --bs-card-bg: var(--ul-panel);
+        --bs-card-border-color: var(--ul-panel-line);
+        --bs-card-cap-bg: var(--ul-panel-head);
+
+        border-color: var(--ul-panel-line);
+        background-color: var(--ul-panel) !important;
+        box-shadow: var(--ul-panel-shadow);
+    }
+    // A card in a card.
+    .card .card:not([class*="bg-"]) {
+        --bs-card-bg: var(--ul-panel-inner);
+
+        background-color: var(--ul-panel-inner) !important;
+        box-shadow: none;
+    }
+    .card .list-group {
+        --bs-list-group-bg: transparent;
+        --bs-list-group-border-color: var(--ul-panel-line);
+    }
+}
+// Assignment and other activities: the same panel around the instructions.
+body.pagelayout-incourse #region-main .activity-header:has(.activity-description, .activity-dates, .completion-info > *) {
+    border-color: var(--ul-panel-line);
+    background-color: var(--ul-panel);
+    box-shadow: var(--ul-panel-shadow);
+}
+:is(#region-main, .block-region) {
+    .card .card-footer {
+        background-color: transparent !important;
+    }
+    // Fields in a panel do not melt into it.
+    :is(.card, .loginform, .filter-group.bg-light) :is(.form-control, .form-select):not(:disabled, :focus, .is-invalid) {
+        border-color: var(--ul-panel-line);
+        background-color: var(--ul-panel-inner);
+    }
+}
+
+// Words that were too faint: states of a report, commands, the right answer of a question.
+html[data-bs-theme="dark"] #page-content {
+    .badge.bg-success {
+        background-color: #1e7e34 !important;
+        color: #fff !important;
+    }
+    code {
+        background-color: $moon-dark-card-hover;
+        color: #ff9db3;
+    }
+    .alert code {
+        background-color: transparent;
+        color: inherit;
+    }
+}
+html:not([data-bs-theme="dark"]) #page-content .que .outcome :is(.rightanswer, .feedback) {
+    color: #7a5c02;
+}
