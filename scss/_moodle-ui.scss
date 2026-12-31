@@ -2864,3 +2864,27 @@ html[data-bs-theme="dark"] {
 #moon-offcanvas-courseindex .offcanvas-header {
     padding-inline-start: 31px;
 }
+
+// Front page with Moodle's own list of courses (as after the demo is gone): cards beside each other.
+body.pagelayout-frontpage #region-main .courses[class*="frontpage-course-list"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+    margin-inline: 0;
+
+    > .coursebox.coursebox {
+        width: auto;
+        max-width: none;
+        margin: 0;
+    }
+    > :not(.coursebox) {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+    @media (max-width: 1199.98px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 767.98px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

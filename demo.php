@@ -46,6 +46,10 @@ if (optional_param('remove', 0, PARAM_BOOL) && confirm_sesskey()) {
     (new \theme_unilearn\local\demo\importer($logger))->remove();
     echo html_writer::end_tag('ul');
     echo $OUTPUT->notification(get_string('demo_removed', 'theme_unilearn'), \core\output\notification::NOTIFY_SUCCESS);
+    // The words of the home page belong to the layout: they stay, and still speak of the demo.
+    $layout = new moodle_url('/local/moon/index.php', ['theme' => 'unilearn'], 'field-layout');
+    $message = get_string('demo_words', 'theme_unilearn', $layout->out());
+    echo $OUTPUT->notification($message, \core\output\notification::NOTIFY_WARNING, false);
     echo $OUTPUT->continue_button($pageurl);
     echo $OUTPUT->footer();
     die();

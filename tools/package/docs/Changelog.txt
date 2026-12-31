@@ -20,6 +20,10 @@ Version 1.1.0 – {{DATE}}
   categories that are gone.
 - Moodle 5.1: readable gradebook, activity report and controls in dark mode.
 - Phones: the contact form no longer makes the page zoom in.
+- After the demo is removed, a note links to the layout to replace the words of the home page,
+  and Moodle's own course list shows cards beside each other.
+- Long category names, pictures in event and blog texts, discussion controls on phones and the
+  title of the course index line up.
 - Moodle 5.3: no deprecation warning when the demo content is imported.
 
 Version 1.0.0

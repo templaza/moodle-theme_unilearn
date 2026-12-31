@@ -23,6 +23,7 @@
  * @copyright Copyright (C) 2026 MoonFrame.work.
  * @license https://www.gnu.org/licenses/gpl-3.0.html GNU/GPLv3 or Later
  */
+$string['demo_words'] = 'The numbers, the names of the instructors and the reviews on the home page are words of the layout, so they are still the ones of the demo. Replace them with your own: <a href="{$a}">open Layout</a>.';
 $string['pluginname'] = 'Unilearn';
 $string['privacy:metadata'] = 'The Unilearn Theme only displays existing Moodle data.';
 
