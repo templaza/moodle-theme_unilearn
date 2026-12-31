@@ -8,7 +8,7 @@ Code
   local_moon/thirdpartylibs.xml for names, versions and licenses.
 
 Fonts
-- Google Sans Flex – Google Fonts (SIL Open Font License 1.1), loaded from Google Fonts.
+- Inter – Google Fonts (SIL Open Font License 1.1), loaded from Google Fonts.
 - Font Awesome Free icons (Font: SIL OFL 1.1, Icons: CC BY 4.0, Code: MIT).
 
 Images

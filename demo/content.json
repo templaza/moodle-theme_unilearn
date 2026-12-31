@@ -831,9 +831,6 @@
    "enablemycourses": "1",
    "enableblogs": "1",
    "bloglevel": "5"
-  },
-  "theme_unilearn": {
-   "demolearners": "1"
   }
  }
 }
