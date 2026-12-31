@@ -46,6 +46,7 @@ function theme_unilearn_page_init(moodle_page $page) {
         \theme_unilearn\local\demo\setup::finish();
     }
     \theme_unilearn\local\framework::use_document();
+    \theme_unilearn\local\page::course_details($page);
     $features = array_diff(\local_moon\library\features::ALL, [\local_moon\library\features::SIGNIN_LABEL]);
     \local_moon\library\features::page_init($page, $features);
     \theme_unilearn\local\page::menus($page);
@@ -304,7 +305,11 @@ function theme_unilearn_get_main_scss_content($theme) {
     $tokens = palette::scss($tokens) . "\n" . palette::primary();
     $scss = \local_moon\library\helper\scss::get_main_scss($theme, $tokens);
     // Not style.scss, which only imports this file: Moodle reads an import by itself, with the colours of the design.
-    $scss .= palette::scss(file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_moodle-ui.scss')) . palette::rules();
+    $scss .= palette::scss(file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_moodle-ui.scss'));
+    // The Courses page and the detail page of a course: styles of Moon with the tokens of UniLearn.
+    $coursepages = palette::scss(file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_coursepages.scss'));
+    $scss .= str_replace('// [styles of Moon]', \local_moon\library\helper\scss::get_file('theme-kit/coursepages'), $coursepages);
+    $scss .= palette::rules();
 
     return $scss;
 }

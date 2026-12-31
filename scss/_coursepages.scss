@@ -1,0 +1,419 @@
+// =============================================================================
+// UniLearn: the Courses page with filters and the detail page of a course.
+// The parts come from Moon (local/moon/scss/theme-kit/_coursepages.scss, templates kit/*). Moon only gives them to themes of its theme kit, so
+// this file names the tokens they need, in the colours and shapes of UniLearn, and adds the shared rules that Moon keeps in other files.
+// theme_unilearn_get_main_scss_content() puts the styles of Moon in the marked place.
+// =============================================================================
+$tk-refined: true;
+
+// Colours. The main colour is a property, because the buttons of the dark mode have their own.
+$tk-brand: var(--ul-cp-brand);
+$tk-brand-hover: $moon-brand-deep-hover;
+$tk-brand-text: $moon-brand-text;
+$tk-on-brand: #fff;
+$tk-dark: $moon-brand-strong;
+$tk-soft: $moon-brand-soft;
+$tk-muted: $moon-text-soft;
+$tk-tone-1: $moon-catcount-bg;
+$tk-tone-1-ink: $moon-brand-text;
+$tk-dm-bg: $moon-dark-bg;
+$tk-dm-alt: $moon-dark-alt;
+$tk-dm-hover: $moon-dark-card-hover;
+$tk-dm-accent: $moon-dark-accent;
+
+// Shapes: cards 10px like the course cards of the home page, controls 8px like the fields and buttons of the other pages.
+$tk-btn-radius: 8px;
+$tk-card-radius: 10px;
+$tk-panel-radius: 12px;
+$tk-photo-card: 8px;
+$tk-icon-radius: 10px;
+
+// Type.
+$tk-display: inherit;
+$tk-line-block: 1.2;
+$tk-line-title: 1.2;
+$tk-line-short: 1.5;
+$tk-line-text: 1.6;
+$tk-course-name: 22px;
+$tk-course-label: 14px;
+
+@function tk-line($token, $before) { @return $token; }
+@function tk-inner-radius($radius, $inset) { @return max($radius - $inset, 2px); }
+@function tk-btn($size, $before) { @return map-get(("large": var(--tk-btn-large), "medium": var(--tk-btn-medium), "small": var(--tk-btn-small)), $size); }
+
+:root {
+    --ul-cp-brand: #{$moon-brand-deep};
+    // Three heights of buttons; tablets and phones have lower ones.
+    --tk-btn-large: 54px;
+    --tk-btn-medium: 50px;
+    --tk-btn-small: 44px;
+    // Distances: between two cards, a heading and its content, two blocks, the banner and the content.
+    --tk-gap: 30px;
+    --tk-head: 40px;
+    --tk-section: 100px;
+    --tk-top: 80px;
+    // Words in the banner.
+    --tk-on-banner: #fff;
+    --tk-banner-active: #{$moon-accent};
+
+    @media (max-width: 1199.98px) {
+        --tk-head: 32px;
+        --tk-section: 80px;
+        --tk-top: 64px;
+    }
+    @media (max-width: 1024.98px) {
+        --tk-btn-large: 48px;
+        --tk-btn-medium: 44px;
+        --tk-btn-small: 40px;
+    }
+    @media (max-width: 767.98px) {
+        --tk-gap: 20px;
+        --tk-head: 28px;
+        --tk-section: 60px;
+        --tk-top: 48px;
+    }
+}
+html[data-bs-theme="dark"] {
+    --ul-cp-brand: #{$moon-dark-brand};
+}
+
+// Course card.
+.tk-course {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    width: 100%;
+    border: 1px solid var(--moon-border);
+    border-radius: $tk-card-radius;
+    background: var(--moon-surface);
+    transition: border-color .25s ease, box-shadow .25s ease;
+
+    &:hover {
+        border-color: $tk-brand;
+
+        .tk-course__image img {
+            transform: scale(1.05);
+        }
+    }
+}
+.tk-course--dimmed {
+    opacity: .6;
+}
+.tk-course__image {
+    position: relative;
+    display: block;
+    border-radius: $tk-photo-card;
+    overflow: hidden;
+
+    img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        // A portrait photo keeps its upper part, where faces are.
+        object-position: 50% 25%;
+        transition: transform .5s ease;
+    }
+}
+.tk-course__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.tk-course__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+}
+.tk-course__cat {
+    border-radius: $tk-btn-radius;
+    background: $tk-soft;
+    color: $tk-brand-text;
+    font-weight: 600;
+}
+.tk-course__price {
+    margin-left: auto;
+    color: var(--moon-heading);
+    font-weight: 700;
+}
+.tk-course__title {
+    margin: 0;
+    font-weight: 700;
+
+    a {
+        color: var(--moon-heading);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--tk-cp-link);
+        }
+    }
+}
+.tk-course__meta {
+    margin: 0;
+    padding: 0;
+    color: var(--moon-muted);
+    list-style: none;
+}
+.tk-course__foot {
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+    border-top: 1px solid var(--tk-cp-rule);
+}
+.tk-course__by {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    img {
+        border-radius: 50%;
+        object-fit: cover;
+    }
+}
+.tk-go {
+    display: grid;
+    place-items: center;
+    flex: none;
+    margin-left: auto;
+    border-radius: 50%;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+// [styles of Moon]
+
+// Lines and shadows of the cards: those of the other cards and panels of the inner pages.
+:is(.tk-catalogue, .tk-details, .tk-related, .tk-buybar, .course-search-result) {
+    --moon-border: #d3cce2;
+    --moon-muted: #{$moon-text-soft};
+    --tk-cp-rule: #{$moon-line-soft};
+    --tk-cp-tone: #{$moon-catcount-bg};
+}
+html[data-bs-theme="dark"] :is(.tk-catalogue, .tk-details, .tk-related, .tk-buybar, .course-search-result) {
+    --moon-border: rgba(255, 255, 255, .17);
+    --moon-muted: rgba(255, 255, 255, .7);
+    --tk-cp-rule: rgba(255, 255, 255, .14);
+    --tk-cp-tone: #{$moon-dark-card-hover};
+}
+.tk-course--full:not(:hover),
+.tk-filters {
+    box-shadow: $moon-course-card-shadow !important;
+}
+html[data-bs-theme="dark"] {
+    .tk-course--full:not(:hover),
+    .tk-filters {
+        box-shadow: none !important;
+    }
+    .tk-course__cat {
+        background: rgba(255, 255, 255, .1);
+        color: #fff;
+    }
+}
+
+// Moon writes these two with the short form of "font", which cannot take the font of the page.
+.tk-filter summary {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.tk-buy__price {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+// Panels and chips that lie on the ground of the page are white with a line, like the cards.
+.tk-learn,
+.tk-topics a:not(:hover) {
+    border: 1px solid var(--moon-border);
+    background: var(--moon-surface);
+}
+.tk-topics a:hover {
+    border: 1px solid transparent;
+}
+.tk-teach__photo {
+    border: 1px solid var(--moon-border);
+    background: var(--moon-surface);
+}
+
+// Rows of controls.
+.tk-toolbar .tk-toolbar__search button {
+    width: calc(var(--tk-btn-medium) - 6px);
+    height: calc(var(--tk-btn-medium) - 6px);
+}
+.tk-toolbar .tk-toolbar__sort i {
+    top: calc(50% - 6px);
+}
+.tk-cards.tk-cards,
+.tk-related .tk-cards.tk-cards {
+    gap: var(--tk-gap);
+}
+.tk-catalogue .tk-toolbar.tk-toolbar {
+    gap: 12px;
+}
+.tk-catalogue .tk-found {
+    margin-block: calc(var(--tk-gap) - 8px);
+}
+.tk-chip {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    i {
+        flex: none;
+    }
+}
+// A site without anything to choose from: no column for the filters.
+.tk-catalogue.is-plain {
+    display: block;
+
+    .tk-filters.tk-filters.tk-filters,
+    .tk-toolbar .btn.tk-toolbar__filters.tk-toolbar__filters {
+        display: none;
+    }
+    .tk-toolbar.tk-toolbar.tk-toolbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        @media (max-width: 767.98px) {
+            grid-template-columns: minmax(0, 1fr);
+
+            .tk-toolbar__search {
+                grid-column: auto;
+            }
+        }
+    }
+}
+#page-content#page-content :is(.tk-catalogue, .tk-details, .tk-buybar) .btn:is(.btn-primary, .btn-secondary, .btn-outline-primary, .btn-outline-secondary):not(.btn-sm, .btn-icon) {
+    min-height: var(--tk-btn-medium);
+    padding-block: 4px;
+    border-radius: $tk-btn-radius;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+
+    &:is(a, button, input):not(.d-none, .tk-toolbar__filters, .tk-buy__watch, .tk-filters__submit) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+#page-content#page-content .tk-buy .tk-buy__body .btn.btn {
+    min-height: var(--tk-btn-large);
+    font-size: 17px;
+}
+// The menu of an administrator stands at the end of the row with the search, so the page begins where it does for a visitor.
+#region-main :has(> #action_bar):has(> .tk-catalogue) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    > * {
+        grid-column: 1;
+    }
+    > .tk-catalogue {
+        grid-row: 9;
+    }
+    > #action_bar {
+        grid-row: 9;
+        align-self: start;
+        justify-self: end;
+        z-index: 3;
+        width: auto;
+        margin: 0;
+        padding: 0;
+
+        .action-menu {
+            margin: 0;
+        }
+        [data-bs-toggle="dropdown"] {
+            display: grid;
+            place-items: center;
+            width: var(--tk-btn-medium);
+            height: var(--tk-btn-medium);
+            margin: 0;
+            padding: 0;
+            border: 1px solid var(--tk-cp-line);
+            border-radius: $tk-btn-radius;
+            background: var(--tk-cp-field);
+            color: var(--moon-heading);
+
+            .icon {
+                margin: 0;
+            }
+        }
+    }
+    .tk-toolbar {
+        padding-inline-end: calc(var(--tk-btn-medium) + 12px);
+
+        @media (max-width: 767.98px) {
+            padding-inline-end: 0;
+        }
+    }
+    @media (max-width: 767.98px) {
+        .tk-toolbar__search {
+            margin-inline-end: calc(var(--tk-btn-medium) + 12px);
+        }
+    }
+}
+
+// Banner of the detail page: its words stand on the left, beside the picture.
+#page-content .moon-breadcrumb:has(.tk-coursehead) {
+    text-align: start !important;
+
+    .breadcrumb {
+        justify-content: flex-start;
+        padding: 0;
+    }
+    .breadcrumb-item {
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+    .breadcrumb-heading {
+        max-width: none;
+        padding: 0;
+    }
+    // The main colour cannot be seen on the violet of the banner.
+    .tk-coursehead__facts .tk-label {
+        background: $moon-accent;
+        color: $moon-brand-strong;
+    }
+}
+.tk-buy__play.tk-buy__play i {
+    padding: 0;
+
+    &::before {
+        transform: translateX(.1em);
+    }
+}
+:is(.tk-buy__media > img, .tk-teach__photo img) {
+    object-position: 50% 20%;
+}
+
+// Room below the banner and above the footer.
+html body #page-content#page-content .moon-section:has(#region-main :is(.tk-catalogue, .tk-details)) {
+    padding-block: var(--tk-cp-top) var(--tk-section) !important;
+}
+
+// Search results: the cards of the Courses page in the same columns.
+.courses.course-search-result {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--tk-gap);
+    margin: 0;
+
+    > .coursebox.coursebox {
+        display: flex;
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+    > :not(.coursebox) {
+        grid-column: 1 / -1;
+    }
+    @media (max-width: 1199.98px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 767.98px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -170,6 +170,8 @@ class importer {
             set_config('categorybinenable', $recyclebin, 'tool_recyclebin');
         }
 
+        (new fields($this->dir))->clear();
+
         $categories = $DB->get_records_select(
             'course_categories',
             $DB->sql_like('idnumber', ':prefix'),
@@ -425,6 +427,8 @@ class importer {
         global $DB;
         $teacherrole = $DB->get_field('role', 'id', ['shortname' => 'editingteacher']);
         $start = usergetmidnight(time()) - 30 * DAYSECS;
+        $fields = new fields($this->dir);
+        $fields->create();
         foreach ($this->content['courses'] as $data) {
             $idnumber = self::PREFIX . $data['key'];
             if ($DB->record_exists('course', ['idnumber' => $idnumber])) {
@@ -447,6 +451,7 @@ class importer {
                 'startdate' => $start,
                 'enddate' => 0,
                 'enablecompletion' => 1,
+                'tags' => $data['tags'] ?? [],
             ]);
             $context = context_course::instance($course->id);
 
@@ -465,6 +470,7 @@ class importer {
                 }
             }
             rebuild_course_cache($course->id, true);
+            $fields->fill((int) $course->id, $data);
 
             // The demo instructor teaches every course; learners can enrol themselves.
             $manual = enrol_get_plugin('manual');
@@ -476,8 +482,20 @@ class importer {
                 $manual->enrol_user($instance, $this->instructor->id, $teacherrole);
             }
             $self = enrol_get_plugin('self');
-            if ($self && !$DB->record_exists('enrol', ['courseid' => $course->id, 'enrol' => 'self'])) {
-                $self->add_instance($course, ['status' => ENROL_INSTANCE_ENABLED, 'customint6' => 1]);
+            if ($self) {
+                // Moodle adds this method to every new course, switched off.
+                $instance = $DB->get_record('enrol', ['courseid' => $course->id, 'enrol' => 'self'], '*', IGNORE_MULTIPLE);
+                if (!$instance) {
+                    $self->add_instance($course, ['status' => ENROL_INSTANCE_ENABLED, 'customint6' => 1]);
+                } else if ($instance->status != ENROL_INSTANCE_ENABLED) {
+                    $self->update_status($instance, ENROL_INSTANCE_ENABLED);
+                }
+            }
+            // Demo courses that were not all changed on the same day.
+            if (!empty($data['updateddays'])) {
+                $changed = time() - $data['updateddays'] * DAYSECS;
+                $DB->set_field('course', 'timemodified', $changed, ['id' => $course->id]);
+                $DB->set_field('course_sections', 'timemodified', $changed, ['course' => $course->id]);
             }
             $this->log(get_string('demo_log_course', 'theme_unilearn', $data['fullname']));
         }

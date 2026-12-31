@@ -1,5 +1,6 @@
 {
   "framework": "moon",
+  "coursehead": "video",
   "regions": [
     "side-pre",
     "side-post",

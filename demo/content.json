@@ -98,6 +98,44 @@
       }
      ]
     }
+   ],
+   "level": "Beginner",
+   "label": "Popular",
+   "effort": "3 hours a week",
+   "tags": [
+    "Interface design",
+    "Accessibility"
+   ],
+   "updateddays": 6,
+   "certificate": true,
+   "introvideo": "https://www.youtube.com/watch?v=GbJLsSi7ehY",
+   "about": [
+    "A good screen explains itself. In this course you look at screens you use every day and find out why some of them feel easy and others do not.",
+    "You work on layout, type and colour first, because they decide most of what people see. Then you add feedback, error messages and focus states, so that nobody is left guessing.",
+    "After every section you improve one real screen. Your teacher tells you what works and what to change first."
+   ],
+   "outcomes": [
+    "Explain what makes a screen easy to use",
+    "Build a simple grid and a spacing scale",
+    "Choose type sizes that stay readable",
+    "Write labels and error messages that help",
+    "Check contrast and focus states"
+   ],
+   "requirements": [
+    "A computer and a free design program",
+    "No design experience needed"
+   ],
+   "duration": "18 hours",
+   "language": "English",
+   "faq": [
+    "Which program do I need?",
+    "Any design program will do, a free one too. The lessons show ideas and steps, not the menus of one product.",
+    "How much time do I need?",
+    "Plan 18 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers.",
+    "Do I get a certificate?",
+    "Yes, as soon as you have finished every lesson and handed in your work."
    ]
   },
   {
@@ -158,6 +196,41 @@
       }
      ]
     }
+   ],
+   "level": "Intermediate",
+   "effort": "2 hours a week",
+   "tags": [
+    "Research",
+    "Interviews"
+   ],
+   "updateddays": 12,
+   "certificate": true,
+   "about": [
+    "Every team has opinions about its users. Research replaces them with evidence, and it does not have to be slow or expensive.",
+    "You plan a small study, talk to three people and turn your notes into findings that your team can act on the same week."
+   ],
+   "outcomes": [
+    "Write research questions that can be answered",
+    "Run an interview without leading people",
+    "Test a design with five users",
+    "Sort notes into clear findings",
+    "Present results in ten minutes"
+   ],
+   "requirements": [
+    "Three people who are willing to talk to you",
+    "A way to take notes or record sound"
+   ],
+   "duration": "14 hours",
+   "language": "English",
+   "faq": [
+    "Do I need a product of my own?",
+    "No. You can use an app you know well, or the example from the lessons.",
+    "How much time do I need?",
+    "Plan 14 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers.",
+    "Do I get a certificate?",
+    "Yes, as soon as you have finished every lesson and handed in your work."
    ]
   },
   {
@@ -218,6 +291,42 @@
       }
      ]
     }
+   ],
+   "level": "Intermediate",
+   "label": "New",
+   "effort": "3 hours a week",
+   "tags": [
+    "Prototyping",
+    "Design systems",
+    "Interface design"
+   ],
+   "updateddays": 2,
+   "certificate": true,
+   "about": [
+    "Drawing the same button for the tenth time is not design work. A small system of components gives you that time back.",
+    "You build one step by step: colours and type first, then buttons, inputs and cards, and at the end a prototype that people can click through."
+   ],
+   "outcomes": [
+    "Decide what belongs in a design system",
+    "Name colours and sizes so others understand them",
+    "Build buttons, inputs and cards once",
+    "Turn screens into a clickable prototype"
+   ],
+   "requirements": [
+    "Basic knowledge of a design program",
+    "A computer"
+   ],
+   "duration": "16 hours",
+   "language": "English",
+   "faq": [
+    "Is this course for developers too?",
+    "Yes. You do not write code, and the way of thinking helps both sides of a team.",
+    "How much time do I need?",
+    "Plan 16 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers.",
+    "Do I get a certificate?",
+    "Yes, as soon as you have finished every lesson and handed in your work."
    ]
   },
   {
@@ -278,6 +387,36 @@
       }
      ]
     }
+   ],
+   "level": "Beginner",
+   "effort": "2 hours a week",
+   "tags": [
+    "Sales",
+    "Communication"
+   ],
+   "updateddays": 25,
+   "about": [
+    "Most people do not like cold calls, on either end of the line. Good preparation makes them shorter, friendlier and more useful.",
+    "You learn to research a contact in five minutes, open a conversation without a script and follow up without being a nuisance."
+   ],
+   "outcomes": [
+    "Research a contact in five minutes",
+    "Open a call with a clear reason",
+    "Answer the four most common objections",
+    "Write a follow-up that gets a reply"
+   ],
+   "requirements": [
+    "A phone and a product or service to talk about"
+   ],
+   "duration": "8 hours",
+   "language": "English",
+   "faq": [
+    "Do I have to call real customers?",
+    "Only if you want to. You can practise every call with another learner first.",
+    "How much time do I need?",
+    "Plan 8 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers."
    ]
   },
   {
@@ -343,6 +482,43 @@
       }
      ]
     }
+   ],
+   "level": "Beginner",
+   "label": "Popular",
+   "effort": "3 hours a week",
+   "tags": [
+    "Planning",
+    "Teamwork"
+   ],
+   "updateddays": 9,
+   "certificate": true,
+   "about": [
+    "Projects rarely fail because of one big mistake. They fail because nobody wrote down who does what, and by when.",
+    "You take one project from the first idea to the last meeting. On the way you set goals, build a schedule, talk about risks and keep everyone informed.",
+    "The templates are short on purpose. You can use them at work the next day."
+   ],
+   "outcomes": [
+    "Write a project charter on one page",
+    "Break work into tasks that fit in a week",
+    "Build a schedule with room for surprises",
+    "Spot risks early and talk about them",
+    "Close a project and learn from it"
+   ],
+   "requirements": [
+    "A project you know, at work or at home",
+    "A spreadsheet program, a free one is fine"
+   ],
+   "duration": "20 hours",
+   "language": "English",
+   "faq": [
+    "Does the course prepare me for an exam?",
+    "No. It teaches the everyday work of a project manager and not the terms of one certificate.",
+    "How much time do I need?",
+    "Plan 20 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers.",
+    "Do I get a certificate?",
+    "Yes, as soon as you have finished every lesson and handed in your work."
    ]
   },
   {
@@ -403,6 +579,40 @@
       }
      ]
     }
+   ],
+   "level": "Advanced",
+   "effort": "2 hours a week",
+   "tags": [
+    "Artificial intelligence",
+    "Planning"
+   ],
+   "updateddays": 4,
+   "certificate": true,
+   "about": [
+    "Artificial intelligence is good at some tasks and bad at others. A strategy begins with knowing the difference in your own organisation.",
+    "You collect ideas, choose one that is small enough to try and useful enough to matter, and plan how people will work with it responsibly."
+   ],
+   "outcomes": [
+    "Explain in plain words what AI can do",
+    "Choose a first use case with a clear benefit",
+    "Ask the right questions about data and privacy",
+    "Plan a small trial and measure it"
+   ],
+   "requirements": [
+    "Some experience in leading a team or a project",
+    "No technical knowledge needed"
+   ],
+   "duration": "12 hours",
+   "language": "English",
+   "faq": [
+    "Will I have to write code?",
+    "No. The course is about decisions, people and costs.",
+    "How much time do I need?",
+    "Plan 12 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers.",
+    "Do I get a certificate?",
+    "Yes, as soon as you have finished every lesson and handed in your work."
    ]
   },
   {
@@ -463,6 +673,37 @@
       }
      ]
     }
+   ],
+   "level": "Beginner",
+   "effort": "2 hours a week",
+   "tags": [
+    "Photo editing",
+    "Portraits"
+   ],
+   "updateddays": 17,
+   "about": [
+    "The best retouching is the kind that nobody notices. You learn to improve a photo and keep the person in it.",
+    "All steps work with layers and masks, so you can go back at any time and change your mind."
+   ],
+   "outcomes": [
+    "Work with layers and masks",
+    "Clean skin and keep its texture",
+    "Correct light and colour in a portrait",
+    "Prepare a product photo for a shop"
+   ],
+   "requirements": [
+    "A photo editor that works with layers",
+    "Two or three photos of your own"
+   ],
+   "duration": "10 hours",
+   "language": "English",
+   "faq": [
+    "Do I need a graphics tablet?",
+    "No, a mouse is enough. A tablet makes long sessions more comfortable.",
+    "How much time do I need?",
+    "Plan 10 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers."
    ]
   },
   {
@@ -523,6 +764,41 @@
       }
      ]
     }
+   ],
+   "level": "Advanced",
+   "effort": "4 hours a week",
+   "tags": [
+    "Illustration",
+    "Colour"
+   ],
+   "updateddays": 33,
+   "certificate": true,
+   "about": [
+    "Light tells the eye what is round, what is flat and what is far away. If the values are right, almost any colour will work.",
+    "You start with grey studies and add colour late. At the end you have painted one finished scene and know why it works."
+   ],
+   "outcomes": [
+    "See values before colours",
+    "Paint simple forms in clear light",
+    "Place shadows that make sense",
+    "Choose hard and soft edges with a reason",
+    "Finish a scene with a limited palette"
+   ],
+   "requirements": [
+    "A painting program and a graphics tablet",
+    "Some practice in drawing simple forms"
+   ],
+   "duration": "24 hours",
+   "language": "English",
+   "faq": [
+    "Can I paint on paper instead?",
+    "Yes. The lessons on values and light are the same; take a photo of your work and upload it.",
+    "How much time do I need?",
+    "Plan 24 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers.",
+    "Do I get a certificate?",
+    "Yes, as soon as you have finished every lesson and handed in your work."
    ]
   },
   {
@@ -583,6 +859,43 @@
       }
      ]
     }
+   ],
+   "level": "Advanced",
+   "label": "New",
+   "effort": "4 hours a week",
+   "tags": [
+    "Machine learning",
+    "Python",
+    "Statistics"
+   ],
+   "updateddays": 3,
+   "certificate": true,
+   "about": [
+    "A model in healthcare has to be right for the right reasons. This course shows how such models are built, checked and questioned.",
+    "You prepare a small practice dataset, train a first model and find out where it fails. The last section is about people: consent, fairness and who decides."
+   ],
+   "outcomes": [
+    "Explain how a model learns from examples",
+    "Prepare a dataset and find gaps in it",
+    "Train and evaluate a simple model",
+    "Read sensitivity and specificity",
+    "Discuss fairness and privacy with your team"
+   ],
+   "requirements": [
+    "Basic knowledge of Python",
+    "School-level statistics"
+   ],
+   "duration": "30 hours",
+   "language": "English",
+   "faq": [
+    "Do I work with real patient data?",
+    "No. All exercises use a practice dataset that was made for this course.",
+    "How much time do I need?",
+    "Plan 30 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers.",
+    "Do I get a certificate?",
+    "Yes, as soon as you have finished every lesson and handed in your work."
    ]
   },
   {
@@ -643,6 +956,43 @@
       }
      ]
     }
+   ],
+   "level": "Intermediate",
+   "label": "Popular",
+   "effort": "3 hours a week",
+   "tags": [
+    "Charts",
+    "Python"
+   ],
+   "updateddays": 8,
+   "certificate": true,
+   "introvideo": "https://www.youtube.com/watch?v=lgCNTuLBMK4",
+   "about": [
+    "A chart is an answer, so you need a question first. After that the right form is often the simplest one.",
+    "You draw your first charts with a few lines of Python, remove what distracts and write titles that say something. At the end you put three charts together to tell one story."
+   ],
+   "outcomes": [
+    "Choose a chart that fits the question",
+    "Draw clean charts with Python",
+    "Use colour to point at one thing",
+    "Write a title that says what the chart shows",
+    "Combine charts in a small dashboard"
+   ],
+   "requirements": [
+    "A computer on which you can install Python",
+    "No experience with charts needed"
+   ],
+   "duration": "15 hours",
+   "language": "English",
+   "faq": [
+    "I have never written code. Is that a problem?",
+    "The first lesson explains every line. If you can copy a line and change a number, you can follow.",
+    "How much time do I need?",
+    "Plan 15 hours in total. You choose the days, and every lesson stays open after you have finished it.",
+    "Can I ask the teacher for help?",
+    "Yes. Every course has a forum. Write your question there and the teacher or another learner answers.",
+    "Do I get a certificate?",
+    "Yes, as soon as you have finished every lesson and handed in your work."
    ]
   }
  ],
@@ -832,5 +1182,12 @@
    "enableblogs": "1",
    "bloglevel": "5"
   }
+ },
+ "options": {
+  "level": [
+   "Beginner",
+   "Intermediate",
+   "Advanced"
+  ]
  }
 }

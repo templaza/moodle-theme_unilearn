@@ -16,6 +16,7 @@
 
 /**
  * Moon element breadcrumb: the title of the banner is the main heading of the page (h1). Moon prints an h2.
+ * The detail page of a course has a banner that introduces the course.
  *
  * @package   theme_unilearn
  * @author    Moon Framework Team https://moonframe.work
@@ -25,7 +26,15 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-global $CFG, $PAGE;
+global $CFG, $OUTPUT, $PAGE;
+
+if (\theme_unilearn\local\course_details::is_page($PAGE)) {
+    if (!is_siteadmin() || (int) $this->params->get('show_admin', 0)) {
+        $head = \theme_unilearn\local\course_details::export_head($PAGE->course);
+        echo $OUTPUT->render_from_template('local_moon/kit/course_head', $head);
+    }
+    return;
+}
 
 if ($PAGE->pagetype === 'user-files') {
     // The path of this page ends with the heading of a menu ("Site pages").

@@ -30,6 +30,21 @@ use moodle_page;
  */
 class page extends \local_moon\kit\page {
     /**
+     * The detail page of a course (enrolment page and public page). Call it before Moon chooses the layout.
+     *
+     * @param moodle_page $page
+     */
+    public static function course_details(moodle_page $page): void {
+        if (!course_details::is_page($page)) {
+            return;
+        }
+        // Like Moodle's enrolment page: the menu of the course belongs to the pages inside the course.
+        $page->set_secondary_navigation(false);
+        $page->add_body_class('tk-coursepage');
+        $page->add_body_class('tk-coursehead-' . \local_moon\library\helper\utilities::course_head($page->theme->name));
+    }
+
+    /**
      * Menu on phones: Escape closes it and Tab stays inside; it holds the languages and the edit mode switch, which have no
      * place in the header there. "Home" is marked as the current page on the home page only.
      *
