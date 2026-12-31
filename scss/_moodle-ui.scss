@@ -1944,6 +1944,7 @@ html[data-bs-theme="dark"] #mc-6601f09575c1a496182629 {
 // Photos in frames keep their upper part, where faces are.
 :is(.moon-course-card, .moon-event-card, .moon-post-card-image, .moon-event-detail-media, .moon-member, .block-cards) img,
 .moon-image .as-image,
+.card-img-cover,
 .moon-blog-entry__image {
     object-position: 50% 25%;
 }
@@ -2887,4 +2888,101 @@ body.pagelayout-frontpage #region-main .courses[class*="frontpage-course-list"] 
     @media (max-width: 767.98px) {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+// Course management: buttons of a row at least 24px high; the fields below a list start with their name and have one width.
+#coursecat-management {
+    .item-actions .aabtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 24px;
+    }
+    // Moodle switches these two between "none" and "inline".
+    .item-actions :is(.action-show, .action-hide) {
+        padding-block: 2px;
+    }
+    .bulk-actions {
+        .pair-key {
+            padding-top: 8px;
+            line-height: 24px;
+        }
+        .pair-value > div > div .form-select {
+            width: 100%;
+        }
+    }
+}
+
+// Calendar: buttons, names of the months and the table share the edges of the page.
+.path-calendar #region-main .maincalendar {
+    .header.d-flex {
+        padding-inline: 0 !important;
+
+        .dropdown-toggle {
+            margin-inline-start: 0 !important;
+        }
+        // The list gets narrower, so the button has room beside it on a phone.
+        @media (max-width: 767.98px) {
+            flex-wrap: nowrap !important;
+
+            > .form-select {
+                flex: 0 1 auto;
+                min-width: 0;
+                margin-inline-start: 0 !important;
+                padding-inline: 12px 30px;
+                background-position: right 10px center;
+            }
+            > .btn {
+                flex: none;
+                margin-inline-start: auto !important;
+            }
+        }
+    }
+    .calendarwrapper :is(.controls, .calendartable) {
+        width: 100%;
+        margin-inline: 0;
+    }
+    > .bottom {
+        margin-inline: 0;
+    }
+    @media (max-width: 767.98px) {
+        // The month gets a line of its own, as on a computer; its name and the arrow beside it stay together.
+        .calendar-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+
+            > * {
+                float: none;
+                width: auto;
+                white-space: nowrap;
+            }
+            > .current {
+                order: 1;
+                flex: 0 0 100%;
+                margin: 8px 0;
+            }
+        }
+    }
+}
+
+// Event page on tablets and phones: date, place and button come before the long text, the map after them.
+@media (max-width: 991.98px) {
+    .ul-event-detail-row > .moon-column:has(> .moon-event-sidebar) {
+        order: -1;
+    }
+    .moon-event-side {
+        display: flex;
+        flex-direction: column;
+
+        > .moon-event-map {
+            order: 1;
+            margin-top: 16px;
+        }
+    }
+}
+
+// Flag of a question: a dark drawing.
+html[data-bs-theme="dark"] .que .questionflag img {
+    filter: invert(1) hue-rotate(180deg);
 }

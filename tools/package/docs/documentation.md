@@ -113,7 +113,9 @@ Go to **Site administration › Appearance › Themes › Unilearn** (or open `y
 - **Basic** – preloader, back to top, color mode (light / dark / auto), favicon and web manifest.
 - **Header** – logo, header mode, sticky header, off-canvas menu.
 - **Layouts** – the drag-and-drop layout builder for every page type (see 5.3).
-- **Theming / Colors / Typography** – colors for light and dark mode, fonts, sizes.
+- **Theming / Colors / Typography** – colors for light and dark mode, fonts, sizes. To change the main color, open
+  **Theming** and set the color that **Primary** points to (Blue). Links, banners, footer and dark mode follow it. A light color
+  is made a little darker, so that words on it and in it stay readable. Your logo and your pictures keep their colors.
 - **Social profiles, Contact information, Custom code** (CSS, SCSS, JavaScript), **Presets** – import / export of all settings.
 
 Click **Save** at the top right after each change. Full reference: <https://docs.moonframe.work>.

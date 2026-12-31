@@ -24,6 +24,10 @@ Version 1.1.0 – {{DATE}}
   and Moodle's own course list shows cards beside each other.
 - Long category names, pictures in event and blog texts, discussion controls on phones and the
   title of the course index line up.
+- The main colour (Theming > Blue) reaches links, buttons, banners, footer, soft grounds and
+  dark mode, and stays readable when a light colour is chosen.
+- Calendar, course management: fields, buttons and tables share their edges. Event page on
+  phones: date and place come before the text.
 - Moodle 5.3: no deprecation warning when the demo content is imported.
 
 Version 1.0.0
