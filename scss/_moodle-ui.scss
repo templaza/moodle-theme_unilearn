@@ -2762,3 +2762,50 @@ html[data-bs-theme="dark"] :is(#region-main, .block-region) .card :is(.card-head
         font-size: 14px;
     }
 }
+
+// Dark mode, Moodle 5.1 above all: texts and cells that Moodle paints for a light page.
+html[data-bs-theme="dark"] {
+    .btn-outline-secondary:not(:hover, :active, .active, .show) {
+        color: $moon-dark-ink;
+    }
+    // Moodle 5.1 paints these with rules that are stronger than any selector of a theme should be.
+    .editmode-switch-form :is(label, .form-check-label),
+    .input-group label[for*="editingswitch"],
+    .progress-text,
+    .progress-text span {
+        color: $moon-dark-ink !important;
+    }
+    // The name below a file stands on a white strip of Moodle.
+    .filemanager .fp-filename-field,
+    .filepicker .fp-filename-field {
+        background-color: $moon-dark-card !important;
+
+        .fp-filename {
+            background-color: $moon-dark-card !important;
+            color: $moon-dark-ink !important;
+        }
+    }
+    #page-content {
+        .btn-outline-primary:not(:hover, :active, .active, .show) {
+            color: $moon-dark-accent-strong;
+        }
+        .form-autocomplete-downarrow {
+            color: $moon-dark-ink;
+        }
+        .badge.text-dark {
+            color: $moon-dark-ink !important; // Bootstrap sets the colour with !important.
+        }
+    }
+    :is(.path-grade-report-grader, .path-report-outline) #page-content table {
+        --bs-table-bg: #{$moon-dark-card};
+
+        :is(th, td) {
+            background-color: $moon-dark-card !important;
+            color: $moon-dark-ink !important;
+        }
+        a,
+        h3 {
+            color: $moon-dark-ink;
+        }
+    }
+}

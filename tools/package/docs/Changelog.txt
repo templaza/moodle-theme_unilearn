@@ -18,6 +18,8 @@ Version 1.1.0 – {{DATE}}
   in the top bar. Sites that are already set up keep their settings.
 - After the demo content is removed, links of the home page and the footer no longer lead to
   categories that are gone.
+- Moodle 5.1: readable gradebook, activity report and controls in dark mode.
+- Moodle 5.3: no deprecation warning when the demo content is imported.
 
 Version 1.0.0
 - Initial release.
