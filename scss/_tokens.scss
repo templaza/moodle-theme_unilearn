@@ -23,6 +23,9 @@ $moon-radius-sm: 8px;
 $moon-shadow: 0 16px 40px rgba(29, 0, 97, .12);
 
 // Dark mode ("Midnight purple", HQ1).
+$moon-dark-brand: #5b2bd6;                  // Buttons; from the main colour of the dark mode, if the site has one.
+$moon-dark-brand-hover: #6d3de8;
+$moon-dark-brand-hover-alt: #6d41e6;
 $moon-dark-bg: #17141f;
 $moon-dark-alt: #1e1a29;
 $moon-dark-card: #262136;
