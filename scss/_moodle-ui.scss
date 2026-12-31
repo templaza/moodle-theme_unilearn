@@ -3023,3 +3023,109 @@ html[data-bs-theme="dark"] .que .questionflag img {
 .moon-course-card .moon-course-card__body {
     flex: 1 0 auto;
 }
+
+// Month view of the calendar: a panel of its own with visible lines and dark numbers, easy to read on the page ground.
+.path-calendar #region-main .maincalendar .calendarmonth {
+    background: $moon-surface;
+    border: 1px solid $moon-border-strong;
+    margin-bottom: 0;
+
+    th, td {
+        border: 1px solid $moon-border-strong;
+        color: $moon-heading;
+    }
+    thead th {
+        background: $moon-brand-soft;
+        font-weight: 700;
+    }
+    .day-number, .day-number a, .day-number-circle, .day-number .day {
+        color: $moon-heading;
+        font-weight: 600;
+    }
+    td.today .day-number-circle, td.today .day-number-circle .day-number {
+        color: #fff;
+    }
+}
+html[data-bs-theme="dark"] .path-calendar #region-main .maincalendar .calendarmonth {
+    background: $moon-dark-card;
+    border-color: rgba(255, 255, 255, .12);
+
+    th, td {
+        border-color: rgba(255, 255, 255, .12);
+        color: #fff;
+    }
+    thead th {
+        background: $moon-dark-card-hover;
+    }
+    .day-number, .day-number a, .day-number .day {
+        color: #fff;
+    }
+}
+
+// Home page with Moodle's own list of courses or news: the last row of cards keeps the room of the design above the
+// footer, 100px on computers, 80 on tablets, 60 on phones (the cards bring 38px themselves).
+body.pagelayout-frontpage #ms-64247c1664bddc67130228:has(.moon-course-card, #site-news-forum, [id^="frontpage-category"]) {
+    padding-bottom: 62px !important;
+
+    @media (max-width: 991.98px) {
+        padding-bottom: 42px !important;
+    }
+    @media (max-width: 767.98px) {
+        padding-bottom: 22px !important;
+    }
+}
+
+// The cards of Moodle's own course lists (home page, search) have their own frame: without the one of Boost around it.
+.coursebox.moon-coursebox {
+    border: 0 !important;
+}
+
+// Dark mode: the lines across a page are as quiet as the borders of the cards.
+html[data-bs-theme="dark"] {
+    #page hr,
+    .tertiary-navigation.full-width-bottom-border,
+    .popover-region-header-container,
+    .popover-region-footer-container {
+        border-color: $moon-dark-border !important;
+    }
+    #page hr {
+        opacity: 1;
+    }
+}
+
+// Question of a test: "Flag question" on one line, the flag level with its words; the box beside the question is wide enough.
+.que .info {
+    width: 9em;
+
+    .questionflag :is(a, label) {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+
+        img, .icon {
+            margin: 0;
+        }
+    }
+}
+@media (min-width: 768px) {
+    .que .content {
+        margin-inline-start: 9.6em;
+    }
+}
+html[data-bs-theme="dark"] .que .info {
+    border-color: $moon-dark-border;
+}
+
+// Forum: a post is a card of its own on the page ground.
+.path-mod-forum #region-main .forumpost {
+    background-color: $moon-surface;
+    border-color: $moon-border-strong !important;
+    border-radius: $moon-radius;
+    box-shadow: $moon-course-card-shadow;
+}
+html[data-bs-theme="dark"] .path-mod-forum #region-main .forumpost {
+    background-color: $moon-dark-card;
+    border-color: rgba(255, 255, 255, .12) !important;
+    box-shadow: none;
+}
