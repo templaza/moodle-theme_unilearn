@@ -19,6 +19,7 @@ Version 1.1.0 – {{DATE}}
 - After the demo content is removed, links of the home page and the footer no longer lead to
   categories that are gone.
 - Moodle 5.1: readable gradebook, activity report and controls in dark mode.
+- Phones: the contact form no longer makes the page zoom in.
 - Moodle 5.3: no deprecation warning when the demo content is imported.
 
 Version 1.0.0
