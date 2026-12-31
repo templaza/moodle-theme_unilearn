@@ -1186,7 +1186,8 @@ html[data-bs-theme="dark"] .drawer-primary {
 
 @media (max-width: 991.98px) {
     // HR6: logo centred on screen, menu button on the left.
-    .moon-header .header-wrap {
+    // The header that stays on screen is fixed by Moon and holds the logo just as well.
+    .moon-header:not(.sticky-header-active) > .header-wrap {
         position: relative;
     }
     .moon-header .header-wrap > .header-left-section {
@@ -1195,8 +1196,12 @@ html[data-bs-theme="dark"] .drawer-primary {
         left: 50%;
         transform: translate(-50%, -50%);
     }
+    // Moodle turns "left" into "right" for right-to-left languages, but keeps the movement.
+    [dir="rtl"] .moon-header .header-wrap > .header-left-section {
+        transform: translate(50%, -50%);
+    }
 
-    // HR7: the right corner only keeps SIGN IN (guests) or the avatar (logged in).
+    // HR7: the right corner only keeps SIGN IN (guests) or the avatar and the button of the blocks (logged in).
     .moon-header .header-wrap > .header-right-section {
         display: flex !important;
         margin-left: auto;
@@ -1205,7 +1210,7 @@ html[data-bs-theme="dark"] .drawer-primary {
             display: none !important;
         }
     }
-    #usernavigation > :not(.usermenu-container) {
+    #usernavigation > :not(.usermenu-container, .header-offcanvas-trigger) {
         display: none !important;
     }
     #usernavigation .usermenu .usertext,
@@ -1923,5 +1928,837 @@ html[data-bs-theme="dark"] #mc-6601f09575c1a496182629 {
         width: 100%;
         height: 100%;
         object-fit: cover;
+    }
+}
+
+// =====================================================================
+// 44. Faults found by the check of version 1.0.1.
+// =====================================================================
+// The title of the banner is an h1 (elements/breadcrumb) and looks as before.
+.moon-breadcrumb h1.breadcrumb-heading {
+    margin-bottom: 14px;
+    padding-top: 10px;
+    color: #fff;
+}
+
+// Photos in frames keep their upper part, where faces are.
+:is(.moon-course-card, .moon-event-card, .moon-post-card-image, .moon-event-detail-media, .moon-member, .block-cards) img,
+.moon-image .as-image,
+.moon-blog-entry__image {
+    object-position: 50% 25%;
+}
+
+// Course index: lower rows, the open lesson stands out, and the button that opens the list does not lie over it.
+html #moon-offcanvas-courseindex {
+    --mf-course-index-link-color: #{$moon-ink};
+    --mf-course-index-link-hover-color: #{$moon-brand-text};
+    --mf-course-index-link-bg-hover-color: #{$moon-brand-soft};
+    --mf-course-index-link-bg-color: transparent;
+    --mf-course-index-link-bg-active-color: #{$moon-brand-text};
+    --mf-course-index-link-active-color: #fff;
+}
+html[data-bs-theme="dark"] #moon-offcanvas-courseindex {
+    --mf-course-index-link-color: rgba(255, 255, 255, .86);
+    --mf-course-index-link-hover-color: #{$moon-dark-accent-strong};
+    --mf-course-index-link-bg-hover-color: rgba(255, 255, 255, .08);
+}
+body:has(#moon-offcanvas-courseindex:is(.show, .showing), .drawer-primary.show) .course-index-trigger {
+    visibility: hidden;
+}
+html #moon-offcanvas-courseindex .courseindex {
+    .courseindex-item {
+        margin: 0 0 2px;
+        padding-top: 0;
+        padding-bottom: 0;
+        border: 0;
+        background-color: transparent;
+    }
+    .courseindex-item .courseindex-link {
+        padding-top: 9px;
+        padding-bottom: 9px;
+        line-height: 1.4;
+
+        @media (max-width: 991.98px) {
+            padding-top: 12px;
+            padding-bottom: 12px;
+        }
+    }
+    .courseindex-item.pageitem {
+        background-color: transparent;
+
+        .courseindex-link {
+            background-color: $moon-brand-text;
+            color: #fff;
+            font-weight: 700;
+        }
+    }
+    // The ring of the focus replaces the pale ground, which made the words hard to read.
+    :is(.courseindex-item, .courseindex-link, .courseindex-section):focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+    :is(.courseindex-item:focus-visible, .courseindex-section:focus-visible > .courseindex-section-title) .courseindex-link,
+    .courseindex-link:focus-visible {
+        outline: 2px solid $moon-brand-text;
+        outline-offset: 1px;
+    }
+}
+html[data-bs-theme="dark"] #moon-offcanvas-courseindex .courseindex :is(.courseindex-item, .courseindex-section):focus-visible .courseindex-link {
+    outline-color: $moon-dark-accent;
+}
+
+// The calendar in the panel of the blocks: the month on its own line, the links to the months beside it on one line.
+.moon-offcanvas .calendar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+
+    .current {
+        order: 3;
+        flex: 0 0 100%;
+    }
+    :is(.previous, .next) {
+        flex: none;
+        width: auto;
+        white-space: nowrap;
+    }
+}
+// The cross that closes a panel, in dark mode.
+html[data-bs-theme="dark"] .moon-offcanvas .close-offcanvas .inner {
+    &,
+    &::before,
+    &::after {
+        background-color: $moon-dark-ink;
+    }
+}
+
+// Links that Moodle prints below the page (data retention, mobile app) stand on the ground of the footer.
+#page-footer ~ .tool_dataprivacy,
+.moon-layout ~ div:has(> .mobilelink),
+.tool_dataprivacy,
+div:has(> .mobilelink) {
+    padding: 4px 16px 8px;
+    background-color: $moon-brand-strong;
+    font-size: 14px;
+    text-align: center;
+
+    a {
+        color: rgba(255, 255, 255, .8);
+    }
+}
+html[data-bs-theme="dark"] :is(.tool_dataprivacy, div:has(> .mobilelink)) {
+    background-color: var(--ul-dark-footer);
+}
+
+// Dark mode: grades and assignments keep pale cells of Moodle.
+html[data-bs-theme="dark"] #page-content {
+    .user-grade {
+        tbody tr {
+            background-color: transparent;
+        }
+        :is(td, th) {
+            border-color: $moon-dark-border;
+            background-color: $moon-dark-card !important;
+            color: $moon-dark-ink;
+        }
+        :is(.baggt, .baggb, .category) {
+            background-color: $moon-dark-card-hover !important;
+        }
+    }
+    .generaltable {
+        --bs-table-bg: transparent;
+        --bs-table-color: #{$moon-dark-ink};
+    }
+    .generaltable thead th {
+        background-color: $moon-dark-card-hover;
+        color: $moon-dark-ink;
+    }
+    .user-report-container {
+        background-color: $moon-dark-card;
+    }
+}
+// Pale green, yellow and red of the states of a submission.
+html[data-bs-theme="dark"] body.path-mod-assign :is(td, div):is(.submissionnotgraded, .submissiongraded, .submissionstatus,
+    .submissionstatussubmitted, .earlysubmission, .latesubmission, .overdue) {
+    background-color: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+// Pictures of courses on the dashboard and on My courses: a photo and not a strip of it.
+:is(.block_myoverview, .block_recentlyaccessedcourses, .block_starredcourses) {
+    :is(.course-card .card-img-top, .list-image, .summary-image) {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        background-position: 50% 18%;
+    }
+}
+
+// The triangle of a play button in the middle of the circle, for the eye.
+.video-button i.fa-play {
+    display: grid;
+    place-items: center;
+    transform: translateX(.09em);
+}
+
+// Photos of the section "About": the frames keep their shape with any photo.
+#{$ul-home-about} {
+    :is(#i-6605f64c32ab9c69186968, #i-6605f6a2d28c2496277886, #i-6605f6c393782033359401) img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    @media (max-width: 991.98px) {
+        #i-6605f64c32ab9c69186968 .as-image-wrapper {
+            aspect-ratio: 560 / 720;
+        }
+        #i-6605f6a2d28c2496277886 .as-image-wrapper {
+            aspect-ratio: 560 / 600;
+        }
+        #i-6605f6c393782033359401 .as-image-wrapper {
+            aspect-ratio: 560 / 420;
+        }
+    }
+}
+
+// Menu on phones, opened further down a page: Boost cuts #page while the menu is open; as a flex item it shrank to the height
+// of the window, and the visitor was back at the top.
+.moon-layout #page.drawers {
+    flex-shrink: 0;
+}
+
+// Above an activity: dates and buttons on one line, then the instructions on a card.
+.tk-activity-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 16px;
+
+    &:empty {
+        display: none;
+    }
+}
+.tk-activity-top__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+body.pagelayout-incourse .activity-header:has(.activity-description, .activity-dates, .completion-info > *) {
+    width: 100%;
+    max-width: none !important;
+    margin: 0 0 24px !important;
+    padding: 24px;
+    border: 1px solid var(--moon-border);
+    border-radius: $moon-radius;
+    background-color: var(--moon-surface);
+
+    .activity-details {
+        margin: 0;
+        padding: 0;
+        background: none;
+    }
+    .activity-description {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0;
+        background: none !important;
+
+        .box {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            background: none !important;
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+    }
+}
+
+// Management pages: search of the settings and other buttons of the page.
+.ul-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+// Facts of an event: icons of one width, so the words start on one line.
+:is(.moon-event-facts, .moon-event-detail-meta) i {
+    flex: none;
+    width: 20px;
+    text-align: center;
+}
+
+// Keyboard: the link of the menu that has the focus.
+.moon-header .primary-navigation .nav-link:focus-visible {
+    border-radius: 6px;
+    outline: 2px solid currentcolor;
+    outline-offset: -2px;
+}
+
+// The edit mode switch stands in the menu on phones, without the box it has over the page.
+@media (max-width: 991.98px) {
+    .moon-drawer-editmode .editmode-switch-form.editmode-switch-form {
+        position: static;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+}
+
+// Choice of the theme: the upper part of the picture, not a narrow strip of it.
+.theme-card.card .card-img-top {
+    height: auto;
+    aspect-ratio: 2 / 1;
+    background-position: center top;
+}
+
+// Fields are as high as the button beside them.
+#region-main .btn:is(.btn-primary, .btn-secondary, .btn-outline-primary, .btn-outline-secondary):not(.btn-sm, .btn-icon, .input-group *) {
+    padding-top: 7px;
+    padding-bottom: 7px;
+}
+#region-main .maincalendar .header select {
+    height: 40px;
+}
+
+// Two lists of people with "Add" and "Remove" between them stand below each other on a phone; other wide tables scroll.
+@media (max-width: 767.98px) {
+    #region-main .roleassigntable {
+        &,
+        tbody,
+        tr,
+        td {
+            display: block;
+            width: auto;
+            max-width: none;
+        }
+        select {
+            max-width: 100%;
+        }
+        .userselector > div {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    }
+    .preferences-container,
+    #page-message-notificationpreferences #region-main .table-responsive,
+    #page-message-notificationpreferences #region-main .preference-table {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+// Words that were too light for their ground.
+html:not([data-bs-theme="dark"]) #page-content {
+    .badge.bg-success.text-white {
+        background-color: #1e7e34 !important;
+        color: #fff !important;
+    }
+    .highlight {
+        color: #0c6675;
+    }
+    code {
+        color: #b8123f;
+    }
+    .task-class {
+        color: #636369;
+    }
+}
+html[data-bs-theme="dark"] #page-content {
+    .highlight {
+        color: #7fd3e0;
+    }
+    // The ground of an alert stays pale.
+    .alert code {
+        color: inherit;
+    }
+    .task-class {
+        color: $moon-dark-ink;
+    }
+}
+// Heads of the events in the calendar are pale in both modes.
+html[data-bs-theme="dark"] .calendarwrapper .card-header[class*="calendar_event_"] {
+    &,
+    .name,
+    .name a,
+    .icon {
+        color: $moon-heading !important;
+    }
+}
+
+// Course management: box, name and buttons of a row stand on one line, the number below the name.
+#coursecat-management #course-category-listings {
+    .listitem > div:first-child {
+        display: grid !important;
+        grid-template-columns: repeat(3, auto) minmax(0, 1fr) repeat(3, auto);
+        align-items: start;
+        line-height: 24px;
+
+        &::before,
+        &::after {
+            content: none;
+        }
+        > :is(.float-end, .ms-auto) {
+            display: contents !important;
+        }
+        > .drag-handle {
+            grid-row: 1;
+            grid-column: 1;
+            margin: 0;
+            margin-inline-end: 8px;
+        }
+        > div:has(> .form-check) {
+            grid-row: 1;
+            grid-column: 2;
+            margin-inline-end: 10px;
+        }
+        .form-check {
+            display: flex;
+            align-items: center;
+            height: 24px;
+            min-height: 0;
+            margin: 0 !important;
+            padding: 0;
+        }
+        .form-check-input {
+            float: none;
+            margin: 0;
+        }
+        > :has(> .tree-icon) {
+            grid-row: 1;
+            grid-column: 3;
+            width: 14px;
+            margin-inline: -4px 6px;
+
+            .icon {
+                width: 14px;
+                margin: 0;
+            }
+        }
+        > :is(.categoryname, .coursename) {
+            grid-row: 1;
+            grid-column: 4;
+            justify-self: start;
+            min-width: 0;
+            margin: 0 !important;
+            padding: 0;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+        .idnumber,
+        > .text-muted {
+            grid-row: 2;
+            grid-column: 4;
+            justify-self: start;
+            margin: 0 !important;
+            font-size: 14px;
+            line-height: 20px;
+            text-align: start;
+            overflow-wrap: anywhere;
+        }
+        > .text-muted:not(.idnumber) ~ .float-end .idnumber {
+            grid-row: 3;
+        }
+        .badge {
+            grid-row: 1;
+            grid-column: 5;
+            align-self: center;
+        }
+        .item-actions {
+            display: flex;
+            align-items: center;
+            grid-row: 1;
+            grid-column: 6;
+            height: 24px;
+            margin: 0 !important;
+            margin-inline-start: 12px !important;
+        }
+        .course-count {
+            grid-row: 1;
+            grid-column: 7;
+            min-width: 44px;
+            margin: 0;
+            margin-inline-start: 12px;
+            text-align: end;
+            white-space: nowrap;
+        }
+    }
+    // Without subcategories nobody needs the place for the arrow.
+    ul:not(:has(> [data-expandable="1"])) > .listitem > div:first-child > :has(> .tree-icon) {
+        display: none;
+    }
+    .listing-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 8px 16px;
+    }
+    .bulk-actions .btn {
+        min-height: 40px;
+    }
+    @media (max-width: 575.98px) {
+        // The name has the whole width, the buttons a line of their own.
+        .listitem > div:first-child {
+            > :is(.categoryname, .coursename),
+            .idnumber,
+            > .text-muted {
+                grid-column: #{4} / -1;
+            }
+            .badge {
+                grid-row: 4;
+                grid-column: #{4} / -1;
+                justify-self: start;
+            }
+            .item-actions {
+                grid-row: 5;
+                grid-column: #{4} / 7;
+                justify-self: start;
+                height: 32px;
+                margin-inline-start: -8px !important;
+            }
+            .course-count {
+                grid-row: 5;
+                align-self: center;
+            }
+        }
+    }
+}
+
+// Tables of grades and submissions: rows readable in dark mode; wider than the page, they scroll and the page does not.
+html[data-bs-theme="dark"] body.path-mod-assign .gradingtable {
+    tr:is(.selectedrow, .unselectedrow) td {
+        background-color: $moon-dark-card;
+        color: $moon-dark-ink;
+    }
+    tr.selectedrow td {
+        background-color: $moon-dark-card-hover;
+    }
+}
+.gradingtable:not(:has(.dropdown-menu.show)) {
+    overflow-x: auto;
+}
+@media (max-width: 1199.98px) {
+    #page-grade-report-grader-index :is(.gradereport-grader-table, .gradeparent) {
+        overflow-x: auto;
+    }
+    #page-grade-report-grader-index .gradeparent {
+        position: relative;
+    }
+}
+@media (max-width: 575.98px) {
+    #page-content :is(.form-select, .defaultsnext, .form-control) {
+        min-width: 0 !important;
+        max-width: min(100%, calc(100vw - 40px));
+    }
+    // The box around a select grows with its longest option.
+    #page-content :is(.d-flex, .fitem, .fitem > span):has(> .form-select, > span > .form-select) {
+        max-width: calc(100vw - 40px);
+    }
+    #page-content .fitem .fitem {
+        max-width: calc(100vw - 70px);
+    }
+    #page-content .d-flex > .form-select {
+        margin-inline: 0 !important;
+    }
+}
+
+// A long word in a name goes on in the next line instead of being cut.
+.breadcrumb-heading,
+.moon-course-card__title,
+#page-content h1,
+#page-content h2,
+#page-content h3 {
+    overflow-wrap: anywhere;
+}
+
+// Lists of courses: the name is stronger than the category.
+:is(.block_myoverview, .block_recentlyaccessedcourses, .block_starredcourses) .coursename {
+    font-weight: 700;
+}
+.moon-usermenu-head__email {
+    color: $moon-text-soft;
+}
+html[data-bs-theme="dark"] .moon-usermenu-head__email {
+    color: $moon-dark-ink;
+}
+
+// Grader report that scrolls in a box: the row of averages stays at the end of the table, not over the last learner.
+@media (max-width: 1199.98px) {
+    .path-grade-report-grader .gradeparent tr.lastrow.lastrow:not(.userrow) {
+        position: static;
+    }
+}
+
+// Bar at the end of the window with one button of a form: the button is whole.
+.stickyfooter .fitem.femptylabel:not([data-groupname]) {
+    margin: 0;
+
+    > .col-md-3 {
+        display: none !important;
+    }
+    > .felement {
+        flex: none;
+        width: auto;
+        max-width: none;
+        padding: 0;
+    }
+}
+
+// Icons of a row stay on one line.
+#page-admin-tool-usertours-configure td.c4 {
+    white-space: nowrap;
+}
+
+// Dark mode: black drawings, white shadows and words that were too dark.
+html[data-bs-theme="dark"] {
+    #plugins-control-panel .pluginicon,
+    .fp-content :is(.fp-icon, .fp-thumbnail) img[src*="/f/folder"],
+    .ygtvitem img[src*="/f/folder"],
+    .foldertree img[src*="/f/folder"] {
+        filter: invert(1) hue-rotate(180deg) brightness(1.2);
+    }
+    .reportbuilder-filters-sidebar {
+        background: none;
+    }
+    #page-content {
+        .uninstall a {
+            color: #ff9d9d !important;
+        }
+    }
+}
+html:not([data-bs-theme="dark"]) #page-content {
+    .uninstall a {
+        color: #b02a37 !important;
+    }
+    .text-success {
+        color: #1e7e34 !important;
+    }
+}
+
+// The ground of the inner pages is a little stronger than the background of the settings, so that white cards can be seen on it. The home page,
+// About and the log in page keep the grounds of their own design.
+html:not([data-bs-theme="dark"]) body:not(.pagelayout-frontpage, .pagelayout-about, .pagelayout-login) {
+    --ul-ground: color-mix(in srgb, var(--bs-body-bg), var(--bs-primary) 3%);
+
+    #page-content,
+    &.pagelayout-events .moon-layout-content > .moon-component-section {
+        background-color: var(--ul-ground) !important;
+    }
+}
+
+// Cards and panels stand out from the page. Bootstrap paints them in the colour of the page; here they get the ground, line and shadow of the
+// course and event cards.
+:is(#region-main, .block-region) {
+    --ul-panel: #{$moon-surface};
+    --ul-panel-inner: #{$moon-surface-alt};
+    --ul-panel-line: #d3cce2;
+    --ul-panel-shadow: 0 4px 12px rgba(31, 30, 45, .06);
+    --ul-panel-head: #{$moon-catcount-bg};
+}
+html[data-bs-theme="dark"] :is(#region-main, .block-region) {
+    --ul-panel: #{$moon-dark-card};
+    --ul-panel-inner: #{$moon-dark-card-hover};
+    --ul-panel-line: rgba(255, 255, 255, .17);
+    --ul-panel-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+    --ul-panel-head: #{$moon-dark-card-hover};
+}
+:is(#region-main, .block-region) {
+    .card:not([class*="bg-"]),
+    .loginform,
+    .filter-group.bg-light {
+        --bs-card-bg: var(--ul-panel);
+        --bs-card-border-color: var(--ul-panel-line);
+        --bs-card-cap-bg: var(--ul-panel-head);
+
+        border-color: var(--ul-panel-line);
+        background-color: var(--ul-panel) !important;
+        box-shadow: var(--ul-panel-shadow);
+    }
+    // A card in a card.
+    .card .card:not([class*="bg-"]) {
+        --bs-card-bg: var(--ul-panel-inner);
+
+        background-color: var(--ul-panel-inner) !important;
+        box-shadow: none;
+    }
+    .card .list-group {
+        --bs-list-group-bg: transparent;
+        --bs-list-group-border-color: var(--ul-panel-line);
+    }
+}
+// Assignment and other activities: the same panel around the instructions.
+body.pagelayout-incourse #region-main .activity-header:has(.activity-description, .activity-dates, .completion-info > *) {
+    border-color: var(--ul-panel-line);
+    background-color: var(--ul-panel);
+    box-shadow: var(--ul-panel-shadow);
+}
+:is(#region-main, .block-region) {
+    .card .card-footer {
+        background-color: transparent !important;
+    }
+    // Places kept for cards that are still loading.
+    .card .card.border-0 {
+        border: 1px solid var(--ul-panel-line) !important;
+    }
+    // Fields in a panel do not melt into it.
+    :is(.card, .loginform, .filter-group.bg-light) :is(.form-control, .form-select):not(:disabled, :focus, .is-invalid) {
+        border-color: var(--ul-panel-line);
+        background-color: var(--ul-panel-inner);
+    }
+}
+
+// Words that were too faint: states of a report, commands, the right answer of a question.
+html[data-bs-theme="dark"] #page-content {
+    .badge.bg-success {
+        background-color: #1e7e34 !important;
+        color: #fff !important;
+    }
+    code {
+        background-color: $moon-dark-card-hover;
+        color: #ff9db3;
+    }
+    .alert code {
+        background-color: transparent;
+        color: inherit;
+    }
+}
+html:not([data-bs-theme="dark"]) #page-content .que .outcome :is(.rightanswer, .feedback) {
+    color: #7a5c02;
+}
+// Cards of courses, posts and events, dark mode: the same line as the panels.
+html[data-bs-theme="dark"] #region-main :is(.moon-course-card, .moon-post-card, .moon-event-card) {
+    border: 1px solid rgba(255, 255, 255, .17);
+}
+// Categories on phones: a clear line around the name.
+@media (max-width: 767.98px) {
+    html:not([data-bs-theme="dark"]) #region-main .categoryname.aabtn {
+        border-color: #d3cce2;
+    }
+}
+// Grey words of outlined buttons and links on the ground of the inner pages.
+html:not([data-bs-theme="dark"]) :is(#page-content, #moon-offcanvas-courseindex) {
+    .btn-outline-secondary:not(:hover, :active, .active, .show, :focus-visible),
+    .collapseall,
+    .collapsemenu-text {
+        color: $moon-event-muted;
+    }
+}
+
+// Room between cards: 30 px, 20 px on phones, and the outer cards stand on the edges of the page.
+:is(#region-main, .block-region) {
+    --ul-gap: 30px;
+
+    @media (max-width: 767.98px) {
+        --ul-gap: 20px;
+    }
+    .card-grid.row {
+        --bs-gutter-x: var(--ul-gap);
+
+        margin-inline: calc(var(--ul-gap) / -2) !important;
+        row-gap: var(--ul-gap);
+
+        > .col {
+            margin-bottom: 0 !important;
+            padding-inline: calc(var(--ul-gap) / 2) !important;
+        }
+    }
+    .block.card,
+    .profile_tree > .card,
+    .row > [class*="col-"] > .card.mb-3 {
+        margin-bottom: var(--ul-gap) !important;
+    }
+    .profile_tree {
+        column-gap: var(--ul-gap);
+    }
+    // The preferences.
+    .row:has(> [class*="col-"] > .card.mb-3) {
+        --bs-gutter-x: var(--ul-gap);
+
+        > [class*="col-"] {
+            padding-inline: calc(var(--ul-gap) / 2);
+        }
+    }
+    // Room between the fields of a block and its cards.
+    .block_myoverview [data-region="courses-view"] {
+        margin-top: 20px;
+    }
+}
+#coursecat-management {
+    #course-category-listings {
+        row-gap: var(--ul-gap);
+        margin-inline: calc(var(--ul-gap) / -2);
+
+        > [class*="col-"] {
+            margin-bottom: 0 !important;
+            padding-inline: calc(var(--ul-gap) / 2) !important;
+        }
+    }
+    .category-list {
+        margin-inline-start: 0 !important;
+    }
+    .bulk-actions {
+        margin: 20px 0 0 !important;
+
+        .pair-value,
+        .pair-value div,
+        .form-select {
+            min-width: 0 !important;
+            max-width: 100%;
+        }
+        .detail-pair {
+            row-gap: 8px;
+            margin-block: 0 16px !important;
+        }
+        .pair-value > div {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+
+            > div {
+                flex: 0 0 100%;
+            }
+            > * {
+                margin: 0 !important;
+            }
+        }
+    }
+    .listing-pagination-totals {
+        margin-top: 12px;
+    }
+}
+
+// Titles of cards and panels: darker and stronger than the text below them.
+:is(#region-main, .block-region) .card :is(.card-header, .card-title, h3.lead, h3.h5) {
+    color: $moon-heading;
+    font-weight: 600;
+}
+:is(#region-main, .block-region) .card > .card-header {
+    padding: 12px 16px;
+}
+html[data-bs-theme="dark"] :is(#region-main, .block-region) .card :is(.card-header, .card-title, h3.lead, h3.h5) {
+    color: #fff;
+}
+
+// Courses of a person: the name is larger than the category.
+:is(.block_myoverview, .block_recentlyaccessedcourses, .block_starredcourses, .block_timeline) {
+    .coursename {
+        font-size: 18px;
+        line-height: 1.35;
+    }
+    .categoryname,
+    .card-body .text-muted,
+    .card-footer {
+        font-size: 14px;
     }
 }
