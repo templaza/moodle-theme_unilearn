@@ -13,8 +13,8 @@ Thank you for purchasing **UniLearn**, a modern education theme for Moodle built
 
 | | Minimum |
 |---|---|
-| Moodle | 4.3 or higher (tested on Moodle 4.5 and 5.3) |
-| PHP | The PHP version your Moodle needs (8.1 – 8.3 for Moodle 4.x, 8.3 or higher for Moodle 5.3) |
+| Moodle | 5.1 to 5.3 |
+| PHP | The PHP version your Moodle needs (8.2 or higher for Moodle 5.1 and 5.2, 8.3 or higher for Moodle 5.3) |
 | Database | MySQL / MariaDB or PostgreSQL (any database Moodle supports) |
 | Plugin | Moon Framework `local_moon` {{MOON_RELEASE}} (included in this package) |
 

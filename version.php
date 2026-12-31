@@ -26,10 +26,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'theme_unilearn';
-$plugin->version   = 2026123000;
-$plugin->requires  = 2023100900;
+$plugin->version   = 2026123100;
+$plugin->requires  = 2025100600; // Moodle 5.1.
+$plugin->supported = [501, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.0.1';
+$plugin->release   = '1.1.0';
 $plugin->dependencies = [
     'local_moon' => 2026123005, // Moon Framework 2.1.1.
 ];

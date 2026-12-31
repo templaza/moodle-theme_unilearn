@@ -1,13 +1,24 @@
 UniLearn – Changelog
 ====================
 
-Version {{THEME_RELEASE}} – {{DATE}}
+Version 1.1.0 – {{DATE}}
+- Requires Moodle 5.1 to 5.3 and Moon Framework (local_moon) {{MOON_RELEASE}} (included).
+- Readability: cards and panels stand out from the page in light and dark mode, stronger page
+  ground on inner pages, clearer titles of cards and panels, larger course names, readable
+  grading tables, reports and quiz results in dark mode.
+- Room: the same gap between cards (30 px, 20 px on phones) on the dashboard, profile,
+  preferences, course management and the theme selector.
+- Phones and narrow screens: menu closes with Escape, no empty header bar, button for the
+  blocks, list of participants and grading tables no longer scroll the page sideways.
+- Course index: readable colours, lower rows, the open lesson stands out.
+- Activity pages show instructions, dates and completion conditions.
+- Photos of people keep the face in the picture frames; online events show no map;
+  most pages have a main heading for screen readers.
+- New installations get the colour, font and logo of UniLearn and no sample e-mail address
+  in the top bar. Sites that are already set up keep their settings.
+
+Version 1.0.0
 - Initial release.
-- Requires Moon Framework (local_moon) {{MOON_RELEASE}} (included).
 - Pages: Home, About Us, Courses, Course category, Course, Events, Event detail, Contact,
   Blog, Login, Dashboard.
-- Demo content importer: 4 categories, 10 courses with 72 activities, an instructor, 6 blog
-  entries and 9 events, imported automatically on a new site; import or remove it in
-  Site administration > Appearance > Themes > UniLearn demo content or with
-  theme/unilearn/cli/import_demo.php.
-- Light and dark color mode, RTL support, Moodle 4.3 and later.
+- Demo content importer for courses, an instructor, blog entries and events.
