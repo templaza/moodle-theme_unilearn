@@ -3064,7 +3064,7 @@ html[data-bs-theme="dark"] .path-calendar #region-main .maincalendar .calendarmo
 
 // Home page with Moodle's own list of courses or news: the last row of cards keeps the room of the design above the
 // footer, 100px on computers, 80 on tablets, 60 on phones (the cards bring 38px themselves).
-body.pagelayout-frontpage #ms-64247c1664bddc67130228:has(.moon-course-card, #site-news-forum, [id^="frontpage-category"]) {
+body.pagelayout-frontpage #ms-64247c1664bddc67130228:has(.moon-course-card, #site-news-forum, #frontpage-category-names, #frontpage-category-combo) {
     padding-bottom: 62px !important;
 
     @media (max-width: 991.98px) {
