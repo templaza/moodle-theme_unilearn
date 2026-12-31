@@ -209,6 +209,7 @@ class importer {
         }
 
         $this->restore_layouts();
+        $this->release_links();
         $this->restore_settings();
         // A site that had no menu before the import keeps the UniLearn menu, so the pages stay reachable.
         setup::set_menu();
@@ -264,6 +265,39 @@ class importer {
             }
         }
         unset_config('demo_categorymap', 'theme_unilearn');
+    }
+
+    /**
+     * Point links to categories that are gone at the list of all courses, so that no link of the home page
+     * or the footer leads to an error page. The parameter is renamed to one that Moodle ignores; the next
+     * import turns it back.
+     *
+     * @return void
+     */
+    protected function release_links(): void {
+        global $CFG, $DB;
+        $fs = get_file_storage();
+        $contextid = context_system::instance()->id;
+        $release = function (array $m) use ($DB): string {
+            return $DB->record_exists('course_categories', ['id' => (int) $m[1]]) ? $m[0] : '?demotile=' . $m[1];
+        };
+        foreach (['main_layouts', 'layouts'] as $area) {
+            foreach (glob($CFG->dirroot . '/theme/unilearn/moon/' . $area . '/*.json') as $path) {
+                $name = basename($path);
+                $stored = $fs->get_file($contextid, 'theme_unilearn', $area, 0, '/', $name);
+                $json = $stored ? $stored->get_content() : file_get_contents($path);
+                $new = preg_replace_callback('~\?categoryid=(\d+)(?=\\\\*")~', $release, $json);
+                if ($new === $json) {
+                    continue;
+                }
+                if ($stored) {
+                    $stored->delete();
+                }
+                $fs->create_file_from_string(['contextid' => $contextid, 'component' => 'theme_unilearn',
+                    'filearea' => $area, 'itemid' => 0, 'filepath' => '/', 'filename' => $name], $new);
+                $this->log(get_string('demo_log_layout', 'theme_unilearn', $name));
+            }
+        }
     }
 
     /**
@@ -663,7 +697,7 @@ class importer {
                 $json = $stored ? $stored->get_content() : file_get_contents($path);
                 // Undo the earlier import first: its copies hold the ids it mapped to.
                 $base = $stored && $previous ? self::remap_categories($json, array_flip($previous)) : $json;
-                $new = self::remap_categories($base, $map);
+                $new = self::remap_categories(str_replace('?demotile=', '?categoryid=', $base), $map);
                 if ($new === $json) {
                     continue;
                 }

@@ -16,6 +16,8 @@ Version 1.1.0 – {{DATE}}
   most pages have a main heading for screen readers.
 - New installations get the colour, font and logo of UniLearn and no sample e-mail address
   in the top bar. Sites that are already set up keep their settings.
+- After the demo content is removed, links of the home page and the footer no longer lead to
+  categories that are gone.
 
 Version 1.0.0
 - Initial release.

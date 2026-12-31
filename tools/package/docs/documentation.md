@@ -100,7 +100,7 @@ The import only adds content: nothing on the site is deleted, and running it aga
 
 On the same page click **Remove demo content** (or run `php theme/unilearn/cli/import_demo.php --remove`). It deletes the demo courses, categories, events, blog entries and instructor (marked with the ID number / UUID `unilearn-demo-…`), puts the layouts back as they were and restores the site settings the import replaced. Courses you added to a demo category are kept, and so is that category. "Category 1" is shown again.
 
-**Use it as a starting point.** You can also keep the demo items and edit them like any other Moodle course, event or blog entry.
+**Use it as a starting point.** You can also keep the demo items and edit them like any other Moodle course, event or blog entry. **Remove demo content** deletes them even after you have edited or renamed them: copy what you want to keep into a course, category or event of your own first.
 
 **Images:** all demo images are light placeholders of the right size: layout images in `theme/unilearn/pix/demo`, course, event, blog and instructor images in `theme/unilearn/demo/images`. Replace them with your own in the Moon layout builder (widget › Image › Upload), in each course's settings (Course image), in the events and in the blog entries.
 
