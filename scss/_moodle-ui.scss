@@ -2546,19 +2546,30 @@ html:not([data-bs-theme="dark"]) #page-content {
     }
 }
 
+// The ground of the inner pages is a little stronger than the background of the settings, so that white cards can be seen on it. The home page,
+// About and the log in page keep the grounds of their own design.
+html:not([data-bs-theme="dark"]) body:not(.pagelayout-frontpage, .pagelayout-about, .pagelayout-login) {
+    --ul-ground: color-mix(in srgb, var(--bs-body-bg), var(--bs-primary) 3%);
+
+    #page-content,
+    &.pagelayout-events .moon-layout-content > .moon-component-section {
+        background-color: var(--ul-ground) !important;
+    }
+}
+
 // Cards and panels stand out from the page. Bootstrap paints them in the colour of the page; here they get the ground, line and shadow of the
 // course and event cards.
 :is(#region-main, .block-region) {
     --ul-panel: #{$moon-surface};
     --ul-panel-inner: #{$moon-surface-alt};
-    --ul-panel-line: #{$moon-border-strong};
+    --ul-panel-line: #d3cce2;
     --ul-panel-shadow: 0 4px 12px rgba(31, 30, 45, .06);
-    --ul-panel-head: #{$moon-brand-soft};
+    --ul-panel-head: #{$moon-catcount-bg};
 }
 html[data-bs-theme="dark"] :is(#region-main, .block-region) {
     --ul-panel: #{$moon-dark-card};
     --ul-panel-inner: #{$moon-dark-card-hover};
-    --ul-panel-line: rgba(255, 255, 255, .14);
+    --ul-panel-line: rgba(255, 255, 255, .17);
     --ul-panel-shadow: 0 4px 16px rgba(0, 0, 0, .35);
     --ul-panel-head: #{$moon-dark-card-hover};
 }
@@ -2596,6 +2607,10 @@ body.pagelayout-incourse #region-main .activity-header:has(.activity-description
     .card .card-footer {
         background-color: transparent !important;
     }
+    // Places kept for cards that are still loading.
+    .card .card.border-0 {
+        border: 1px solid var(--ul-panel-line) !important;
+    }
     // Fields in a panel do not melt into it.
     :is(.card, .loginform, .filter-group.bg-light) :is(.form-control, .form-select):not(:disabled, :focus, .is-invalid) {
         border-color: var(--ul-panel-line);
@@ -2620,4 +2635,22 @@ html[data-bs-theme="dark"] #page-content {
 }
 html:not([data-bs-theme="dark"]) #page-content .que .outcome :is(.rightanswer, .feedback) {
     color: #7a5c02;
+}
+// Cards of courses, posts and events, dark mode: the same line as the panels.
+html[data-bs-theme="dark"] #region-main :is(.moon-course-card, .moon-post-card, .moon-event-card) {
+    border: 1px solid rgba(255, 255, 255, .17);
+}
+// Categories on phones: a clear line around the name.
+@media (max-width: 767.98px) {
+    html:not([data-bs-theme="dark"]) #region-main .categoryname.aabtn {
+        border-color: #d3cce2;
+    }
+}
+// Grey words of outlined buttons and links on the ground of the inner pages.
+html:not([data-bs-theme="dark"]) :is(#page-content, #moon-offcanvas-courseindex) {
+    .btn-outline-secondary:not(:hover, :active, .active, .show, :focus-visible),
+    .collapseall,
+    .collapsemenu-text {
+        color: $moon-event-muted;
+    }
 }
