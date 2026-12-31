@@ -28,6 +28,7 @@ defined('MOODLE_INTERNAL') || die();
 
 use local_moon\library\helper\utilities;
 use local_moon\library\helper\media;
+use theme_unilearn\local\palette;
 
 /**
  * Page initialisation (Moodle calls theme_<name>_page_init for every page).
@@ -44,6 +45,7 @@ function theme_unilearn_page_init(moodle_page $page) {
     if (get_config('theme_unilearn', 'setuppending')) {
         \theme_unilearn\local\demo\setup::finish();
     }
+    \theme_unilearn\local\framework::use_document();
     $features = array_diff(\local_moon\library\features::ALL, [\local_moon\library\features::SIGNIN_LABEL]);
     \local_moon\library\features::page_init($page, $features);
     \theme_unilearn\local\page::menus($page);
@@ -298,8 +300,11 @@ function theme_unilearn_get_main_scss_content($theme) {
     // MK1: Moon variables (light values), UniLearn design tokens, Moon styles and the Moon Kit come from
     // local_moon; the theme only adds its own styles.
     $tokens = file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_tokens.scss');
+    // The main colour of the settings page takes the place of the violet of the design, in the tokens and in the styles.
+    $tokens = palette::scss($tokens) . "\n" . palette::primary();
     $scss = \local_moon\library\helper\scss::get_main_scss($theme, $tokens);
-    $scss .= file_get_contents($CFG->dirroot . '/theme/unilearn/scss/style.scss');
+    // Not style.scss, which only imports this file: Moodle reads an import by itself, with the colours of the design.
+    $scss .= palette::scss(file_get_contents($CFG->dirroot . '/theme/unilearn/scss/_moodle-ui.scss')) . palette::rules();
 
     return $scss;
 }

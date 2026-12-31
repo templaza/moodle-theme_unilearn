@@ -23,6 +23,7 @@
  * @copyright Copyright (C) 2026 MoonFrame.work.
  * @license https://www.gnu.org/licenses/gpl-3.0.html GNU/GPLv3 or Later
  */
+$string['demo_words'] = 'The numbers, the names of the instructors and the reviews on the home page are words of the layout, so they are still the ones of the demo. Replace them with your own: <a href="{$a}">open Layout</a>.';
 $string['pluginname'] = 'Unilearn';
 $string['privacy:metadata'] = 'The Unilearn Theme only displays existing Moodle data.';
 
@@ -71,7 +72,7 @@ $string['demo_run'] = 'Import demo content';
 $string['demo_done'] = 'The demo content has been imported.';
 $string['demo_installed'] = 'The demo content is on this site. Edit or delete its items like any other course, event or blog entry, or remove all of them at once.';
 $string['demo_remove'] = 'Remove demo content';
-$string['demo_remove_confirm'] = 'Remove the demo courses, categories, events, blog entries and instructor, and restore the site settings and layouts that the import changed? Courses you added to a demo category are kept, and so is that category.';
+$string['demo_remove_confirm'] = 'Remove the demo courses, categories, events, blog entries and instructor, and restore the site settings and layouts that the import changed? Demo items that you have edited or renamed are deleted too. Courses you added to a demo category are kept, and so is that category.';
 $string['demo_removed'] = 'The demo content has been removed.';
 $string['demo_missing'] = 'The demo data (theme/unilearn/demo/content.json) is missing or damaged.';
 $string['demo_page_more'] = 'This is demo content. Replace it with your own lesson: text, images, videos or files.';

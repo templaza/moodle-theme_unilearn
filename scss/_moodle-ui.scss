@@ -568,8 +568,8 @@ html[data-bs-theme="dark"] #{$ad-about} .btn-custom {
 
     &:hover,
     &:focus-visible {
-        border-color: #6d41e6 !important;
-        background-color: #6d41e6 !important;
+        border-color: $moon-dark-brand-hover-alt !important;
+        background-color: $moon-dark-brand-hover-alt !important;
     }
 }
 
@@ -868,7 +868,7 @@ html[data-bs-theme="dark"] .usermenu .login a {
 
     &:hover,
     &:focus-visible {
-        background-color: #6d3de8;
+        background-color: $moon-dark-brand-hover;
     }
     &:focus-visible {
         outline-color: #c9b8ff;
@@ -973,8 +973,8 @@ html[data-bs-theme="dark"] {
     --bs-link-hover-color: #DDD0FF;
     --bs-link-hover-color-rgb: 221, 208, 255;
     // Main purple one step lighter so buttons stand out on dark (#4A1BB8 → #5B2BD6).
-    --bs-primary: #5B2BD6;
-    --bs-primary-rgb: 91, 43, 214;
+    --bs-primary: #{$moon-dark-brand};
+    --bs-primary-rgb: #{red($moon-dark-brand)}, #{green($moon-dark-brand)}, #{blue($moon-dark-brand)};
 
     // Moon variables: header, menu (previously cyan #6ECDFC), mobile menu.
     --mf-header-bg: #17141F;
@@ -984,12 +984,12 @@ html[data-bs-theme="dark"] {
     --mf-offcanvas-backgroundcolor: #17141F;
 
     .btn-primary {
-        --bs-btn-bg: #5B2BD6;
-        --bs-btn-border-color: #5B2BD6;
-        --bs-btn-hover-bg: #6D3DE8;
-        --bs-btn-hover-border-color: #6D3DE8;
-        --bs-btn-active-bg: #6D3DE8;
-        --bs-btn-active-border-color: #6D3DE8;
+        --bs-btn-bg: #{$moon-dark-brand};
+        --bs-btn-border-color: #{$moon-dark-brand};
+        --bs-btn-hover-bg: #{$moon-dark-brand-hover};
+        --bs-btn-hover-border-color: #{$moon-dark-brand-hover};
+        --bs-btn-active-bg: #{$moon-dark-brand-hover};
+        --bs-btn-active-border-color: #{$moon-dark-brand-hover};
     }
 }
 
@@ -1000,7 +1000,7 @@ html[data-bs-theme="dark"] {
     }
     .moon-course-card__btn:hover,
     .moon-course-card__btn:focus-visible {
-        background-color: #6D3DE8;
+        background-color: $moon-dark-brand-hover;
     }
     #{$hp-faq} .accordion-item {
         border-color: var(--ul-dark-border) !important;
@@ -1311,8 +1311,8 @@ body.pagelayout-frontpage #{$hp-hero} .btn-primary {
 html[data-bs-theme="dark"] body.pagelayout-frontpage #{$hp-hero} .btn-primary {
     &:hover,
     &:focus-visible {
-        border-color: #6d41e6;
-        background-color: #6d41e6;
+        border-color: $moon-dark-brand-hover-alt;
+        background-color: $moon-dark-brand-hover-alt;
     }
 }
 
@@ -1436,11 +1436,11 @@ body #moon-backtotop {
 }
 
 html[data-bs-theme="dark"] body #moon-backtotop {
-    background: #5b2bd6;
+    background: $moon-dark-brand;
     box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
 
     &:hover {
-        background: #6d41e6;
+        background: $moon-dark-brand-hover-alt;
     }
 }
 
@@ -1944,6 +1944,7 @@ html[data-bs-theme="dark"] #mc-6601f09575c1a496182629 {
 // Photos in frames keep their upper part, where faces are.
 :is(.moon-course-card, .moon-event-card, .moon-post-card-image, .moon-event-detail-media, .moon-member, .block-cards) img,
 .moon-image .as-image,
+.card-img-cover,
 .moon-blog-entry__image {
     object-position: 50% 25%;
 }
@@ -2761,4 +2762,227 @@ html[data-bs-theme="dark"] :is(#region-main, .block-region) .card :is(.card-head
     .card-footer {
         font-size: 14px;
     }
+}
+
+// Dark mode, Moodle 5.1 above all: texts and cells that Moodle paints for a light page.
+html[data-bs-theme="dark"] {
+    .btn-outline-secondary:not(:hover, :active, .active, .show) {
+        color: $moon-dark-ink;
+    }
+    // Moodle 5.1 paints these with rules that are stronger than any selector of a theme should be.
+    .editmode-switch-form :is(label, .form-check-label),
+    .input-group label[for*="editingswitch"],
+    .progress-text,
+    .progress-text span {
+        color: $moon-dark-ink !important;
+    }
+    // The name below a file stands on a white strip of Moodle.
+    .filemanager .fp-filename-field,
+    .filepicker .fp-filename-field {
+        background-color: $moon-dark-card !important;
+
+        .fp-filename {
+            background-color: $moon-dark-card !important;
+            color: $moon-dark-ink !important;
+        }
+    }
+    #page-content {
+        .btn-outline-primary:not(:hover, :active, .active, .show) {
+            color: $moon-dark-accent-strong;
+        }
+        .form-autocomplete-downarrow {
+            color: $moon-dark-ink;
+        }
+        .badge.text-dark {
+            color: $moon-dark-ink !important; // Bootstrap sets the colour with !important.
+        }
+    }
+    :is(.path-grade-report-grader, .path-report-outline) #page-content table {
+        --bs-table-bg: #{$moon-dark-card};
+
+        :is(th, td) {
+            background-color: $moon-dark-card !important;
+            color: $moon-dark-ink !important;
+        }
+        a,
+        h3 {
+            color: $moon-dark-ink;
+        }
+    }
+}
+
+// A phone zooms in on a field with letters under 16 px, and the page stays zoomed.
+@media (max-width: 991.98px) {
+    body .moon-contact-form :is(.form-control, .form-select) {
+        font-size: 16px;
+    }
+}
+
+// A very long name of a category breaks inside its card.
+#region-main .categoryname.aabtn {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+// Pictures in the text of an event or a blog entry: as much room above as below.
+:is(.moon-event-detail-text, .moon-blog-entry__content) :is(p, figure):has(> img:only-child, > img + figcaption) {
+    margin-block: 32px;
+
+    img {
+        margin-block: 0;
+    }
+    &:first-child {
+        margin-top: 0;
+    }
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+// Discussion on a phone: its controls stand below each other with room between them.
+@media (max-width: 575.98px) {
+    .path-mod-forum .d-flex.flex-column:has(> [data-container="discussion-tools"]) {
+        gap: 12px;
+
+        > div:empty {
+            display: none;
+        }
+        > .ms-2 {
+            margin-inline-start: 0 !important;
+        }
+        .singleselect {
+            width: 100%;
+        }
+        .urlselect form {
+            gap: 12px;
+
+            .btn {
+                margin: 0 !important;
+            }
+        }
+    }
+}
+// Course index: the title stands above the names of the sections.
+#moon-offcanvas-courseindex .offcanvas-header {
+    padding-inline-start: 31px;
+}
+
+// Front page with Moodle's own list of courses (as after the demo is gone): cards beside each other.
+body.pagelayout-frontpage #region-main .courses[class*="frontpage-course-list"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+    margin-inline: 0;
+
+    > .coursebox.coursebox {
+        width: auto;
+        max-width: none;
+        margin: 0;
+    }
+    > :not(.coursebox) {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+    @media (max-width: 1199.98px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 767.98px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+// Course management: buttons of a row at least 24px high; the fields below a list start with their name and have one width.
+#coursecat-management {
+    .item-actions .aabtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 24px;
+    }
+    // Moodle switches these two between "none" and "inline".
+    .item-actions :is(.action-show, .action-hide) {
+        padding-block: 2px;
+    }
+    .bulk-actions {
+        .pair-key {
+            padding-top: 8px;
+            line-height: 24px;
+        }
+        .pair-value > div > div .form-select {
+            width: 100%;
+        }
+    }
+}
+
+// Calendar: buttons, names of the months and the table share the edges of the page.
+.path-calendar #region-main .maincalendar {
+    .header.d-flex {
+        padding-inline: 0 !important;
+
+        .dropdown-toggle {
+            margin-inline-start: 0 !important;
+        }
+        // The list gets narrower, so the button has room beside it on a phone.
+        @media (max-width: 767.98px) {
+            flex-wrap: nowrap !important;
+
+            > .form-select {
+                flex: 0 1 auto;
+                min-width: 0;
+                margin-inline-start: 0 !important;
+                padding-inline: 12px 30px;
+                background-position: right 10px center;
+            }
+            > .btn {
+                flex: none;
+                margin-inline-start: auto !important;
+            }
+        }
+    }
+    .calendarwrapper :is(.controls, .calendartable) {
+        width: 100%;
+        margin-inline: 0;
+    }
+    > .bottom {
+        margin-inline: 0;
+    }
+    @media (max-width: 767.98px) {
+        // The month gets a line of its own, as on a computer; its name and the arrow beside it stay together.
+        .calendar-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+
+            > * {
+                float: none;
+                width: auto;
+                white-space: nowrap;
+            }
+            > .current {
+                order: 1;
+                flex: 0 0 100%;
+                margin: 8px 0;
+            }
+        }
+    }
+}
+
+// Event page on tablets and phones: date, place and button come before the long text, the map after them.
+@media (max-width: 991.98px) {
+    .ul-event-detail-row > .moon-column:has(> .moon-event-sidebar) {
+        order: -1;
+    }
+    .moon-event-side {
+        display: flex;
+        flex-direction: column;
+
+        > .moon-event-map {
+            order: 1;
+            margin-top: 16px;
+        }
+    }
+}
+
+// Flag of a question: a dark drawing.
+html[data-bs-theme="dark"] .que .questionflag img {
+    filter: invert(1) hue-rotate(180deg);
 }

@@ -13,8 +13,8 @@ Thank you for purchasing **UniLearn**, a modern education theme for Moodle built
 
 | | Minimum |
 |---|---|
-| Moodle | 4.3 or higher (tested on Moodle 4.5 and 5.3) |
-| PHP | The PHP version your Moodle needs (8.1 – 8.3 for Moodle 4.x, 8.3 or higher for Moodle 5.3) |
+| Moodle | 5.1 to 5.3 |
+| PHP | The PHP version your Moodle needs (8.2 or higher for Moodle 5.1 and 5.2, 8.3 or higher for Moodle 5.3) |
 | Database | MySQL / MariaDB or PostgreSQL (any database Moodle supports) |
 | Plugin | Moon Framework `local_moon` {{MOON_RELEASE}} (included in this package) |
 
@@ -100,7 +100,7 @@ The import only adds content: nothing on the site is deleted, and running it aga
 
 On the same page click **Remove demo content** (or run `php theme/unilearn/cli/import_demo.php --remove`). It deletes the demo courses, categories, events, blog entries and instructor (marked with the ID number / UUID `unilearn-demo-…`), puts the layouts back as they were and restores the site settings the import replaced. Courses you added to a demo category are kept, and so is that category. "Category 1" is shown again.
 
-**Use it as a starting point.** You can also keep the demo items and edit them like any other Moodle course, event or blog entry.
+**Use it as a starting point.** You can also keep the demo items and edit them like any other Moodle course, event or blog entry. **Remove demo content** deletes them even after you have edited or renamed them: copy what you want to keep into a course, category or event of your own first.
 
 **Images:** all demo images are light placeholders of the right size: layout images in `theme/unilearn/pix/demo`, course, event, blog and instructor images in `theme/unilearn/demo/images`. Replace them with your own in the Moon layout builder (widget › Image › Upload), in each course's settings (Course image), in the events and in the blog entries.
 
@@ -113,7 +113,9 @@ Go to **Site administration › Appearance › Themes › Unilearn** (or open `y
 - **Basic** – preloader, back to top, color mode (light / dark / auto), favicon and web manifest.
 - **Header** – logo, header mode, sticky header, off-canvas menu.
 - **Layouts** – the drag-and-drop layout builder for every page type (see 5.3).
-- **Theming / Colors / Typography** – colors for light and dark mode, fonts, sizes.
+- **Theming / Colors / Typography** – colors for light and dark mode, fonts, sizes. To change the main color, open
+  **Theming** and set the color that **Primary** points to (Blue). Links, banners, footer and dark mode follow it. A light color
+  is made a little darker, so that words on it and in it stay readable. Your logo and your pictures keep their colors.
 - **Social profiles, Contact information, Custom code** (CSS, SCSS, JavaScript), **Presets** – import / export of all settings.
 
 Click **Save** at the top right after each change. Full reference: <https://docs.moonframe.work>.

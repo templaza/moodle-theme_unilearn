@@ -7,8 +7,7 @@
 UniLearn is an education theme for Moodle LMS, built on Boost and the Moon Framework (`local_moon`).
 
 ## Features
-* Moodle 5 Compatible
-* Built for Moodle 4, Moodle 5
+* Built for Moodle 5.1 to 5.3
 * Drag and Drop Layout Builder
 * Sub-layouts Builder
 * Advanced Responsive Controls
@@ -33,7 +32,7 @@ UniLearn is an education theme for Moodle LMS, built on Boost and the Moon Frame
 * Cursor Effects
 
 ## Requirements
-* Moodle: 4.3 or higher (tested on 5.x)
+* Moodle: 5.1 to 5.3
 * PHP: 8.1+
 * Moon Framework (`local_moon`): 2.1.1 or higher
 

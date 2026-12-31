@@ -17,6 +17,7 @@ Commit your changes first: the theme is taken from `HEAD`.
 ```
 tools/package/build.sh                    # local_moon from main, output in dist/
 tools/package/build.sh --moon-ref=v2.0.0  # a local_moon tag or branch
+tools/package/build.sh --moon-zip=FILE    # a locked zip of local_moon, shipped unchanged
 ```
 
 Needs git, zip, pandoc and python3 (on Windows: run it in Git Bash).
